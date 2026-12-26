@@ -69,7 +69,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - [x] T23 (S24, inline, ed19d15): the Prompts tab, seen in a real session with a real click.
 - [x] T24 (S25, inline, 0c05268): the folded group's line, RED then GREEN, seen in a real session with a real click.
 - [x] T25 (S26, inline, c76e86f): the Files tab, RED then GREEN, seen in real sessions with Opus and Sonnet and after `/clear`.
-- [x] T26 (S27, inline): agents started with `hc`, RED then GREEN, seen live with probe terminals and with a real session's list. An agent at work or blocked was seen in tests only.
+- [x] T26 (S27, inline, d68085a): agents started with `hc`, RED then GREEN, seen live with probe terminals, with a real session's list, and with a gentle-shell at work and a Claude waiting for a permission.
 
 ## Log
 
