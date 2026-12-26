@@ -37,7 +37,7 @@ const block = async (ui: Drawing) => {
   return {
     row: boxes.find(box => box.props.flexDirection === 'row' && box.props.alignItems === 'stretch'),
     bar: boxes.find(box => box.props.width === 1 && typeof box.props.backgroundColor === 'string'),
-    content: boxes.find(box => box.props.paddingX === 2 && typeof box.props.backgroundColor === 'string'),
+    content: boxes.find(box => box.props.paddingRight === 2 && typeof box.props.backgroundColor === 'string'),
   }
 }
 

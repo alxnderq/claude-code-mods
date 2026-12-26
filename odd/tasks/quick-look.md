@@ -36,6 +36,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - S27. The AGENTS card also lists the agents the terminal started with `hc run`: those still open first, then the latest closed, six at most, each with its program, how it stands and how long it was open. A press shows its task and the end of its screen. Outside `hc` nothing changes and nothing is run.
 - S28. The Panel tab's first card has a title, PROJECT, and folds like the others.
 - S29. A Todo tab takes the place of Summary: the plan of the conversation's work, which Claude writes and ticks through a `todo` tool, with pending, in progress, blocked (and what it waits for) and done steps. Another conversation starts empty, a resumed or compacted one keeps its list, and a subagent cannot change it. A finished list goes with the next prompt, and Claude is reminded, once, of an open list it left alone for ten tool calls.
+- S30. A finished folded line starts in the column of the replies. A result with ten lines of code or more shows them as before and ends in a click that hides them, leaving a row for each file; another brings them back. `foldResults`, off, starts them hidden. Errors and ctrl+o always show everything.
 
 ## Tasks
 
@@ -75,6 +76,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - [x] T27 (S28, inline, 4176343): the PROJECT title, seen live.
 - [x] T28 (S29, inline, a1f9ce4): the Todo tab and its tool, RED then GREEN; Claude used it unasked in a real session, and in real sessions the list came back after a compaction and a resume, the reminder came once, at the tenth quiet call, and a finished list went with the next prompt.
 - [x] T29 (S28, S29, inline): the project, the branch, the agents, the meters and the board stay after `/clear` and `/branch`, RED on the previous code then GREEN, seen in real sessions. An independent check found no blocker; a board read under way at the very moment of a `/clear` could still show the old board.
+- [x] T30 (S30, inline): the column and the click, RED then GREEN, seen in a real session with real clicks. ctrl+o is covered by a test only.
 
 ## Log
 
@@ -124,3 +126,4 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - 2026-12-26, user: "y como funciona el TODO de gentle shell? tiene persistencia por conversacion?", then "si" to the reminder, clearing a finished list and keeping it through a compaction and a resume.
 - 2026-12-26, user, after a resume and a fork: "no se ve la info del branch, carpeta y nombre del proyecto". The mod kept a copy of its last write and took the emptied values for unchanged.
 - 2026-12-26, user: "realiza el push y genera la documentacion correspondiente para el readme, el mod y demas que consideres necesario", then "Solo ocultar el email": every commit was rewritten with GitHub's private address, so the hashes here are the new ones.
+- 2026-12-26, user: "he notado que en algunos casos las sangrias de los textos y respuestas no son consistentes. puedes validarlo? lo otro, es posible agregar un modo compacto en las secciones que se muestra mucho codigo", then, on having it on by default: "o que por defecto que aparezca como esta, pero tendria la opcion de ocultar lineas o el ctrl+o".

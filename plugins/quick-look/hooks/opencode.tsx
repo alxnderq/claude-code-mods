@@ -1,6 +1,7 @@
 import type { Elements, EngineInterface, On, RenderChildren } from 'claude-code'
 import { drawFence, ENGINE_GUTTER, type CopyContext, type Segment } from './commands'
 import { drawGroup } from './groups'
+import { drawResult, isFolded, longResult } from './results'
 import { drawTable, splitTables } from './tables'
 import { paint, type Theme } from './theme'
 
@@ -60,9 +61,10 @@ const TEXT_INDENT = GUTTER + 1 + 2
 
 /**
  * A full-width block: a one-column bar in `bar` down the left edge (it stretches to
- * the block's height) and the content on `surface`, `air` rows above and below.
+ * the block's height) and the content on `surface`, `air` rows above and below. `indent` is the
+ * columns between the bar and the content: none for one that brings its own gutter.
  */
-export const drawBlock = ({ Box }: Pick<Ui, 'Box'>, surface: string, bar: string, air: Air, content: RenderChildren) => (
+export const drawBlock = ({ Box }: Pick<Ui, 'Box'>, surface: string, bar: string, air: Air, content: RenderChildren, indent = 2) => (
   <Box flexDirection="row" alignItems="stretch" marginX={GUTTER} marginTop={air.above}>
     <Box width={1} flexShrink={0} backgroundColor={bar} />
     <Box
@@ -70,7 +72,8 @@ export const drawBlock = ({ Box }: Pick<Ui, 'Box'>, surface: string, bar: string
       flexGrow={1}
       flexShrink={1}
       backgroundColor={paint(surface)}
-      paddingX={2}
+      paddingLeft={indent}
+      paddingRight={2}
       paddingTop={air.top}
       paddingBottom={air.bottom}
     >
@@ -143,8 +146,9 @@ const STEP_WORDS = {
 /**
  * The OpenCode look for every row but Claude's replies, which `register` draws itself
  * because one hook has to own them (see there). `isLeftAlone` surfaces keep their own drawing.
+ * `startsFolded`: long results hide their code until a click.
  */
-export const registerOpencode = (on: On, theme: Theme, isLeftAlone: (surface: string) => boolean) => {
+export const registerOpencode = (on: On, theme: Theme, isLeftAlone: (surface: string) => boolean, startsFolded: boolean) => {
   // The person's prompt is drawn whole in every view, so an expanded row loses nothing.
   // A background task's notification is a tool-style block, red when the task failed; ctrl+o
   // shows it whole, as the engine draws it. Other parties' messages keep the engine's drawing.
@@ -180,7 +184,17 @@ export const registerOpencode = (on: On, theme: Theme, isLeftAlone: (surface: st
   on('ui.render', { component: 'ToolResult' }, async ($, e, next) => {
     if (e.surface !== 'terminal') return next(e)
 
-    return drawBlock($.ui.resolve(e), theme.surface, theme.toolBar, { above: 0, top: 0, bottom: 1 }, await next(e))
+    const ui = $.ui.resolve(e)
+    const draw = (content: RenderChildren) => drawBlock(ui, theme.surface, theme.toolBar, { above: 0, top: 0, bottom: 1 }, content)
+    const { tool_use_id: id, output, isErrored, isExpanded } = e.props
+    // An error is always whole, and so is the ctrl+o view.
+    const long = isErrored || isExpanded ? null : longResult(id, output)
+    // Outside fullscreen no click is heard.
+    const isClickable = e.viewport?.isFullscreen !== false
+    if (!long || (!isClickable && !startsFolded)) return draw(await next(e))
+
+    const [folded, cwd] = await Promise.all([isFolded($, id, startsFolded), $.session.cwd().catch(() => '')])
+    return draw(drawResult(ui, $, theme, id, long, cwd, folded ? null : await next(e), isClickable))
   })
 
   // `ctrl+b to run in background`, a row of its own under a running call: it goes on with that block.
@@ -193,13 +207,15 @@ export const registerOpencode = (on: On, theme: Theme, isLeftAlone: (surface: st
     return drawBlock(ui, theme.surface, theme.toolBar, { above: 0, top: 0, bottom: 1 }, <Text color={theme.muted}>{hint}</Text>)
   })
 
-  // An unfolded group draws each call as a ToolUse row, which gets its own block.
+  // An unfolded group draws each call as a ToolUse row, which gets its own block. The line keeps the
+  // two columns of the mark it has while at work: once done, those are the block's padding.
   on('ui.render', { component: 'ToolGroup' }, async ($, e, next) => {
     if (e.surface !== 'terminal' || e.props.isExpanded) return next(e)
 
     const ui = $.ui.resolve(e)
     const [line, cwd] = await Promise.all([next(e), $.session.cwd().catch(() => '')])
-    return drawBlock(ui, theme.surface, theme.toolBar, { ...ROOMY, top: 0 }, drawGroup(ui, theme, e.props, cwd, line))
+    const isAtWork = e.props.isActive || e.props.calls.some(call => call.isRunning)
+    return drawBlock(ui, theme.surface, theme.toolBar, { ...ROOMY, top: 0 }, drawGroup(ui, theme, e.props, cwd, line), isAtWork ? ENGINE_GUTTER : 0)
   })
 
   // What a slash command printed, right under its echo, which the engine alone draws. One that

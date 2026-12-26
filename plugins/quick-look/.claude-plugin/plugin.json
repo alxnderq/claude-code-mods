@@ -1,6 +1,6 @@
 {
   "name": "quick-look",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A new look for the Claude Code CLI: barred transcript blocks, framed shell commands and a tabbed status panel. A fork of openskin.",
   "author": { "name": "alxnderq" },
   "homepage": "https://github.com/alxnderq/claude-code-mods/tree/main/plugins/quick-look",
@@ -24,6 +24,12 @@
       "title": "Command and code frames",
       "description": "Frame the shell commands and code blocks in Claude's replies and ask Claude to tag every command fence with its shell. Off leaves both as plain code blocks.",
       "default": true
+    },
+    "foldResults": {
+      "type": "boolean",
+      "title": "Hide long code",
+      "description": "Start with the code of long results hidden: a row for each changed file, and a click to show its lines. Off shows the code, with a click to hide it. ctrl+o shows everything either way.",
+      "default": false
     },
     "statusPanel": {
       "type": "boolean",

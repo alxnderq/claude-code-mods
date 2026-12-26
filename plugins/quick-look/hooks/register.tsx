@@ -30,7 +30,7 @@ export const register: Register = (on, options) => {
 
   const copyState: CopyState = { copied: new Set() }
 
-  if (opencodeStyle) registerOpencode(on, theme, isLeftAlone)
+  if (opencodeStyle) registerOpencode(on, theme, isLeftAlone, options.foldResults === true)
 
   // The status band above the prompt has its own switch, on unless explicitly false.
   if (options.statusPanel !== false) registerStatusPanel(on, theme, options)

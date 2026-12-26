@@ -74,3 +74,22 @@ test('a group at work, an unfolded one and an app keep the engine drawing alone'
   expect(await drawn($, [bash('ls')], {}, 'desktop')).toEqual(['engine line'])
   expect(await drawn($, [call('mcp__x__y', {})])).toEqual(['engine line'])
 })
+
+/** The columns before a group's own line: the block's padding and the gutter the line has inside. */
+const padding = async ($: Engine, calls: ToolGroupCall[], props: object = {}) => {
+  const ui = await $.ui.mount({
+    plugin: 'quick-look', component: 'ToolGroup', requestId: 'group-1', surface: 'terminal',
+    props: { calls, isActive: false, isExpanded: false, isCallsOnly: true, ...props },
+  } as Parameters<Engine['ui']['mount']>[0])
+  const [block] = (await ui.findAll({ type: 'Box' })).filter(box => box.props.paddingRight === 2)
+  await ui.unmount()
+  return block?.props.paddingLeft
+}
+
+test('a finished group starts where the replies do; one at work keeps room for its mark', async ($, on) => {
+  engine(on)
+  expect(await padding($, [bash('ls')])).toBe(0)
+  expect(await padding($, [bash('a'), bash('b')])).toBe(0)
+  expect(await padding($, [bash('ls')], { isActive: true })).toBe(2)
+  expect(await padding($, [bash('ls', { isRunning: true })])).toBe(2)
+})

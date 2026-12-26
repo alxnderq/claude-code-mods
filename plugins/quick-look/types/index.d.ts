@@ -148,6 +148,7 @@ declare module 'claude-code' {
       usageTick: number
       board: BoardLines
       plan: TodoTask[]
+      toggledResults: string[]
       project: ProjectStatus | null
       tab: PanelTab
       gitView: GitView | null
