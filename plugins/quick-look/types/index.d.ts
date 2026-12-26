@@ -38,6 +38,9 @@ export type Stats = {
 /** What the bar says of the session's model: its name, the last request's effort, and the tokens at which it compacts. */
 export type Engine = { model: string; effort: string; compactAt: number | null }
 
+/** A prompt the person sent: its row's id in the transcript and its text on one line. */
+export type PromptRow = { id: string; text: string }
+
 /** An agent at work, as the AGENTS card shows it. */
 export type AgentRow = { id: string; name: string; label: string; elapsed: string; tokens: number }
 
@@ -51,8 +54,8 @@ export type Fill = { value: number; isEstimate: boolean; tokens?: number; window
 /** One rate-limit window of the subscription, as the last API response reported it. */
 export type Limit = { kind: string; percentUsed: number; resetsAt?: string }
 
-/** The status panel's tab shown: the cards, the Git view, the session summary or the project's docs. */
-export type PanelTab = 'panel' | 'git' | 'summary' | 'docs'
+/** The status panel's tab shown: the cards, the prompts sent, the Git view, the session summary or the project's docs. */
+export type PanelTab = 'panel' | 'prompts' | 'git' | 'summary' | 'docs'
 
 /** Where a file of the Git tab stands: staged in the index, changed in the work tree, or untracked. */
 export type GitGroup = 'staged' | 'unstaged' | 'untracked'
@@ -110,6 +113,7 @@ declare module 'claude-code' {
       stats: Stats
       engine: Engine
       agents: AgentRow[]
+      prompts: PromptRow[]
       title: string
       folded: string[]
       docked: number

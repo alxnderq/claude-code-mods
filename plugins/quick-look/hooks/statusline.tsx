@@ -24,6 +24,7 @@ import { boardSection, startNotes, summarySection } from './notes'
 import { changesSection, GIT_EVERY, inputDir, noteTitle, pollTitle, projectStatus, sessionTitle, shortHome, startProject } from './project'
 import { readSymbol } from './prompt'
 import { drawTabBar, drawTabKeys, showTab, shownTab, tabNamed, TABS } from './tabs'
+import { pollPrompts, promptRows, stalePrompts } from './prompts'
 import { readLeftAlone, paint, type Theme } from './theme'
 import type { PanelTab, StatusLines } from '../types'
 
@@ -314,7 +315,10 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     if (hasBar) void pollBar($).catch(() => undefined)
     if (e.isInteractive) {
       void pollTitle($).catch(() => undefined)
+      stalePrompts()
+      void pollPrompts($).catch(() => undefined)
       $.clock.every(REFRESH_MS, () => {
+        void pollPrompts($).catch(() => undefined)
         void pollAgents($)
         void pollTitle($).catch(() => undefined)
         if (hasBar) void pollBar($).catch(() => undefined)
@@ -416,7 +420,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
 
     await $.command.register({
       name: 'panel',
-      description: 'Open the status panel beside the transcript; /panel panel, git, summary or docs opens it on that tab',
+      description: 'Open the status panel beside the transcript; /panel panel, prompts, git, summary or docs opens it on that tab',
     })
 
     return next(e)
@@ -433,7 +437,13 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     return next(e)
   })
 
+  on('prompt.submit', ($, e, next) => {
+    stalePrompts()
+    return next(e)
+  })
+
   on('turn.complete', async ($, e, next) => {
+    stalePrompts()
     await countTurn($, e)
     return next(e)
   })
@@ -481,6 +491,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   }).catch(($, e, next) => next(e))
 
   on('classic.SessionStart', async ($, e, next) => {
+    stalePrompts()
     await noteTitle($, e.session_title)
     const result = await next(e)
     return { ...result, additionalContext: [...(result.additionalContext ?? []), docsHintOf(DOCS_TOOL)] }
@@ -508,7 +519,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
 
     const tab = tabNamed(e.args)
     if (tab === null) {
-      return { text: `No tab "${e.args.trim()}": /panel opens the panel, /panel panel, /panel git, /panel summary or /panel docs opens it on that tab.` }
+      return { text: `No tab "${e.args.trim()}": /panel opens the panel, /panel panel, /panel prompts, /panel git, /panel summary or /panel docs opens it on that tab.` }
     }
 
     await showTab($, tab)
@@ -583,7 +594,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   })
 
   // The tab bar, then the tab shown. Panel: the project, then a card per section that has something
-  // to show. Summary: the session summary's card, or a card that says there is none. Docs: the index's list,
+  // to show. Summary: the session summary's card, or a card that says there is none. Prompts: a row per prompt sent. Docs: the index's list,
   // then the picked document.
   // A cell beside the prompt, which gives up its columns: empty but for the end of the bar, on the status line's row.
   if (isPromptNarrow) {
@@ -616,7 +627,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     const { Box, Button, Text } = $.ui.resolve(e)
     // The body less each card's bar, padding and indent, and the gutter.
     const columns = Math.max(1, e.props.bodyColumns - CARD_CHROME - INDENT - GUTTER)
-    const [lines, project, title, closed, tab, summary, git, docs, agents, stats, context, usage, integrations, board] = await Promise.all([
+    const [lines, project, title, closed, tab, summary, git, docs, agents, stats, context, usage, integrations, board, sent] = await Promise.all([
       read($, statusLines),
       projectStatus($),
       sessionTitle($),
@@ -631,6 +642,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       usageSection($, columns, theme),
       integrationsSection($, theme),
       boardSection($, theme),
+      promptRows({ Button, Text }, $, theme, columns),
     ])
     const rows = panelRows(lines)
     const sections = [agents, changesSection(project, theme, e.surface), stats, ...(hasBar ? [] : [context, usage]), integrations, board].filter(
@@ -710,6 +722,8 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       ...rows.map(row => drawRow(parseAnsi(row))),
     ].filter((row): row is JSX.Element => row !== null)
 
+    // On the terminal only what is under the tabs scrolls; an app scrolls the whole panel.
+    const isTerminal = e.surface === 'terminal'
     // A color in `panelBackground` paints the whole body, at least as tall as the pane shows.
     const background = paint(theme.panelBackground)
     const fill = background === undefined ? {} : { backgroundColor: background, minHeight: e.props.scroll.bodyRows }
@@ -717,6 +731,8 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     let body: JSX.Element[]
     if (tab === 'summary') {
       body = [summary ? drawSection(summary) : card(null, [<Text dimColor>No summary yet: /summ writes one.</Text>])]
+    } else if (tab === 'prompts') {
+      body = [sent ? card('PROMPTS', sent.rows, sent.note) : card(null, [<Text dimColor>No prompts yet.</Text>])]
     } else if (tab === 'git') {
       // The pane's body less the tab bar's two rows and the clear one under them.
       body = drawGitTab({ Box, Button, Text }, $, theme, git, e.props.scroll.bodyRows - 3, columns, homeDir, card, pollGit)
@@ -730,7 +746,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     return (
       <Box flexDirection="row" paddingLeft={GUTTER} {...fill}>
         {isDividerHidden && e.props.placement === 'dock' ? (
-          <Box position="absolute" top={e.props.scroll.offset} left={-1} width={1} height={e.props.scroll.bodyRows}>
+          <Box position="absolute" top={isTerminal ? 0 : e.props.scroll.offset} left={-1} width={1} height={e.props.scroll.bodyRows}>
             <Text>{Array.from({ length: e.props.scroll.bodyRows }, () => SOLID).join('\n')}</Text>
           </Box>
         ) : null}
@@ -742,7 +758,8 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
             idleColor: theme.muted,
             lineColor: theme.toolBar,
           })}
-          <Box flexDirection="column" marginTop={1}>
+          {isTerminal ? <Box height={1} flexShrink={0} /> : null}
+          <Box flexDirection="column" {...(isTerminal ? { overflowY: 'scroll' as const } : { marginTop: 1 })}>
             {body}
           </Box>
           {drawTabKeys({ Box, Button, Text }, $, onShow)}

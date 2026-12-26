@@ -187,7 +187,7 @@ test('the divider beside a docked panel shows', async $ => {
   expect(await overDivider($)).toEqual([])
 })
 
-test('with hideDivider on a docked panel blanks it, whatever part of it is scrolled to', { options: { hideDivider: true } }, async $ => {
-  expect(await overDivider($)).toEqual([{ top: 3, left: -1, height: 12 }])
+test('with hideDivider on a docked panel blanks it whole, as only what is under the tabs scrolls', { options: { hideDivider: true } }, async $ => {
+  expect(await overDivider($)).toEqual([{ top: 0, left: -1, height: 12 }])
   expect(await overDivider($, 'inline')).toEqual([])
 })

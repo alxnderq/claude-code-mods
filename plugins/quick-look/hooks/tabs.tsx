@@ -3,13 +3,14 @@ import type { Elements, EngineInterface } from 'claude-code'
 import type { PanelTab } from '../types'
 
 /**
- * The status panel's tabs: Panel (the cards), Git (the repository at a glance), Summary (the
+ * The status panel's tabs: Panel (the cards), Prompts (what the person sent), Git (the repository at a glance), Summary (the
  * session summary) and Docs (the project's reference documents). The tab shown is kept in `$.state`, so a press or `/panel <tab>` redraws the
  * panel. A tab's letter presses it while the panel holds the keys (ctrl+x tab, or a click), the
  * engine's rule for a Button's `hotkey`.
  */
 export const TABS: readonly { id: PanelTab; label: string; hotkey: string }[] = [
   { id: 'panel', label: 'Panel', hotkey: 'p' },
+  { id: 'prompts', label: 'Prompts', hotkey: 'r' },
   { id: 'git', label: 'Git', hotkey: 'g' },
   { id: 'summary', label: 'Summary', hotkey: 's' },
   { id: 'docs', label: 'Docs', hotkey: 'd' },
@@ -71,22 +72,27 @@ export function drawTabBar({ Box, Button, Text }: TabBarUi, $: EngineInterface, 
   return (
     <Box flexDirection="column">
       <Box flexDirection="row" gap={tabGap(look.width)} paddingLeft={TAB_START}>
-        {TABS.map(tab => (
-          <Button
-            key={`tab:${tab.id}`}
-            label={tab.label}
-            plain
-            onPress={async () => {
-              await showTab($, tab.id)
-              await onShow(tab.id)
-            }}
-          >
-            <Text bold={tab.id === current} color={tab.id === current ? look.color : look.idleColor}>
-              <Text underline={look.isFocused}>{tab.label.slice(0, 1)}</Text>
-              {tab.label.slice(1)}
-            </Text>
-          </Button>
-        ))}
+        {TABS.map(tab => {
+          const letter = tab.label.toLowerCase().indexOf(tab.hotkey)
+
+          return (
+            <Button
+              key={`tab:${tab.id}`}
+              label={tab.label}
+              plain
+              onPress={async () => {
+                await showTab($, tab.id)
+                await onShow(tab.id)
+              }}
+            >
+              <Text bold={tab.id === current} color={tab.id === current ? look.color : look.idleColor}>
+                {tab.label.slice(0, letter)}
+                <Text underline={look.isFocused}>{tab.label[letter]}</Text>
+                {tab.label.slice(letter + 1)}
+              </Text>
+            </Button>
+          )
+        })}
       </Box>
       <Text color={look.lineColor}>
         {before}

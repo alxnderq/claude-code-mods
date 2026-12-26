@@ -30,6 +30,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - S21. On the terminal, every other fenced block of a reply has a frame like the commands' one, quieter, named after its language (`text` when it has none), with its `[copy]`. Open, empty and indented fences stay in the markdown.
 - S22. In the desktop app: one frame and one copy button per command, no broken icons, a whole bar beside the panel's cards, tool rows as the app draws them. The terminal does not change.
 - S23. `terminalOnly`, on by default: outside the terminal nothing of the mod is drawn and no panel opens unasked; `/panel` still opens it. Off is S22.
+- S24. A Prompts tab lists the prompts the person sent, numbered, newest first; a press takes the transcript to that prompt. The tabs stay in sight while a tab scrolls.
 
 ## Tasks
 
@@ -61,7 +62,8 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - [x] T19 (S20, inline): the background hint, RED then GREEN, seen in a real session.
 - [x] T20 (S21, inline): code frames, RED then GREEN, seen in a real reply.
 - [x] T21 (S22, inline): the app's drawing, RED then GREEN, confirmed by the user's screenshot of the app (grouped tool rows not seen there yet).
-- [ ] T22 (S23, inline): the option, RED then GREEN; to be confirmed by the user in the app.
+- [x] T22 (S23, inline, 2e3450e): the option, RED then GREEN; not confirmed on the app's screen.
+- [x] T23 (S24, inline): the Prompts tab, seen in a real session with a real click.
 
 ## Log
 
@@ -101,3 +103,6 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - 2026-12-26, user: "ok, que otra mejora visual queda pendiente?", then "si" to framing the code blocks.
 - 2026-12-26, user, with a screenshot of the desktop app and asked about five details of its drawing: "si, arreglalo".
 - 2026-12-26, user: "y es posible que este mod solo aplique para la terminal? y no para desktop?", then "si" to the `terminalOnly` option, on, with no panel in the app either.
+- 2026-12-26, user: "realicemos una tarea exploratoria: mods de la comunidada para mejorar la parte visual de claude code terminal", then "ok" to the list of prompts first and the edit cards later. The idea comes from oikon48/prompt-rail; no code was taken.
+- 2026-12-26, user, on the PROMPTS card in the Panel tab: "ese panel de prompts no podria estar en otro tab?". It has a tab of its own, letter `r`.
+- 2026-12-26, user, with a screenshot of the scrolled Prompts tab: "el titulo del tab se pierde cuando bajo el scroll".
