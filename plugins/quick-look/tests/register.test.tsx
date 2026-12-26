@@ -367,7 +367,7 @@ const commandOutput = (isErrored: boolean) => ({
   props: { command: 'deploy', args: '', text: 'Error: deploy failed', isErrored },
 })
 
-test("a slash command's error line is an error-barred block with muted text; other output keeps the engine drawing", async ($, on) => {
+test("a slash command's output is a tool-barred block right under its echo; its error line an error-barred one", async ($, on) => {
   on('ui.render', ($, e) => {
     const { Text } = $.ui.resolve(e)
 
@@ -386,10 +386,27 @@ test("a slash command's error line is an error-barred block with muted text; oth
 
     const plain = await $.ui.mount({ ...commandOutput(false), surface })
 
+    const drawn = await block(plain)
+
     expect(await plain.find({ type: 'Text', text: 'engine' })).toBeDefined()
-    expect(await backgrounds(plain)).toEqual([])
+    expect(drawn.row?.props.marginTop).toBe(0)
+    expect(drawn.bar?.props.backgroundColor).toBe(DEFAULTS.toolBar)
+    expect(drawn.content?.props).toMatchObject({ backgroundColor: DEFAULTS.surface, paddingTop: 1, paddingBottom: 1 })
     await plain.unmount()
   }
+})
+
+test('a command that printed nothing gets no block', async ($, on) => {
+  on('ui.render', ($, e) => {
+    const { Text } = $.ui.resolve(e)
+
+    return <Text>engine</Text>
+  })
+  const { props, ...row } = commandOutput(false)
+  const ui = await $.ui.mount({ ...row, props: { ...props, text: '  ' }, surface: 'terminal' })
+
+  expect(await backgrounds(ui)).toEqual([])
+  await ui.unmount()
 })
 
 // --- Turn footer --------------------------------------------------------------

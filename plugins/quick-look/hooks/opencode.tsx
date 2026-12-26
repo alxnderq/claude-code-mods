@@ -168,12 +168,16 @@ export const registerOpencode = (on: On, theme: Theme, tracker: Tracker) => {
     return e.props.isExpanded ? next(e) : drawBlock($.ui.resolve(e), theme.surface, theme.toolBar, { ...ROOMY, top: toolTop(e.surface) }, await next(e))
   })
 
-  // The transcript's system error line: a slash command that threw.
+  // What a slash command printed, right under its echo, which the engine alone draws. One that
+  // threw is an error block.
   on('ui.render', { component: 'CommandOutput' }, async ($, e, next) => {
     tracker.see(e)
-    if (!e.props.isErrored) return next(e)
-
     const ui = $.ui.resolve(e)
+    if (!e.props.isErrored) {
+      if (!e.props.text.trim()) return next(e)
+      return drawBlock(ui, theme.surface, theme.toolBar, { above: 0, top: 1, bottom: 1 }, await next(e))
+    }
+
     const { Text } = ui
     return drawBlock(ui, theme.surface, theme.error, ROOMY, <Text color={theme.muted}>{e.props.text}</Text>)
   })

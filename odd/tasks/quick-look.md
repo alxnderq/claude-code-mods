@@ -16,6 +16,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - S8. A running tool call closes its own block instead of being cut at the bottom. Above its text there is one blank row, not two.
 - S9. The turn footer shows only the duration (`▣ 56s`); the model goes in the bottom bar.
 - S10. A `panelWidth` option, 48 columns by default, sets the width the panel asks for; a width the user dragged wins.
+- S11. What a slash command prints is a tool-style block right under its echo; errors keep the red bar. The echo itself is drawn by the engine alone.
 - Out of scope: the Subscriptions box and `alt+u` (dropped by the user), and the better-claude behavior plugins.
 
 ## Tasks
@@ -25,6 +26,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - [x] T7 (S8, S9, inline): tool block spacing and turn footer, RED then GREEN. On-screen check by the user pending.
 - [x] T8 (S10, inline): `panelWidth`, RED then GREEN. On-screen check by the user pending.
 - [x] T3 (S3, inline): `promptSurface` option and `plum` preset, colors measured on the reference. RED then GREEN. On-screen check by the user pending.
+- [x] T9 (S11, inline): command output block, RED then GREEN. On-screen check by the user pending.
 - [ ] T4 (S4, inline): panel.
 - [ ] T5 (S5, inline): bottom bar.
 - [ ] T6 (S6, inline): waiting row and placeholder.
