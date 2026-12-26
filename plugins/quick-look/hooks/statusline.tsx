@@ -23,7 +23,7 @@ import { cutStart, drawGitTab, gitTabState, startGitView } from './git'
 import { boardSection, startNotes, summarySection } from './notes'
 import { changesSection, GIT_EVERY, inputDir, noteTitle, pollTitle, projectStatus, sessionTitle, shortHome, startProject } from './project'
 import { readSymbol } from './prompt'
-import { drawTabBar, showTab, shownTab, tabNamed, TABS } from './tabs'
+import { drawTabBar, drawTabKeys, showTab, shownTab, tabNamed, TABS } from './tabs'
 import { paint, type Theme } from './theme'
 import type { PanelTab, StatusLines } from '../types'
 
@@ -703,11 +703,11 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     if (tab === 'summary') {
       body = [summary ? drawSection(summary) : card(null, [<Text dimColor>No summary yet: /summ writes one.</Text>])]
     } else if (tab === 'git') {
-      // The pane's body less the tab bar's row and the clear one under it.
-      body = drawGitTab({ Box, Button, Text }, $, theme, git, e.props.scroll.bodyRows - 2, columns, homeDir, card, pollGit)
+      // The pane's body less the tab bar's two rows and the clear one under them.
+      body = drawGitTab({ Box, Button, Text }, $, theme, git, e.props.scroll.bodyRows - 3, columns, homeDir, card, pollGit)
     } else if (tab === 'docs') {
-      // The pane's body less the tab bar's row and the clear one under it.
-      body = drawDocsTab({ Box, Button, Text }, $, theme, docs, e.props.scroll.bodyRows - 2, columns, card, pollDocs)
+      // The pane's body less the tab bar's two rows and the clear one under them.
+      body = drawDocsTab({ Box, Button, Text }, $, theme, docs, e.props.scroll.bodyRows - 3, columns, card, pollDocs)
     } else {
       body = [...(header.length > 0 ? [card(null, header)] : []), ...sections.map(drawSection)]
     }
@@ -722,14 +722,15 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
         <Box flexDirection="column" flexGrow={1} flexShrink={1}>
           {drawTabBar({ Box, Button, Text }, $, tab, onShow, {
             isFocused: e.props.isFocused,
+            width: Math.max(1, e.props.bodyColumns - GUTTER),
             color: theme.accent,
             idleColor: theme.muted,
-            fill: theme.accent,
-            ink: theme.surface,
+            lineColor: theme.toolBar,
           })}
           <Box flexDirection="column" marginTop={1}>
             {body}
           </Box>
+          {drawTabKeys({ Box, Button, Text }, $, onShow)}
         </Box>
       </Box>
     )

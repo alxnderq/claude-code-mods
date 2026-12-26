@@ -201,7 +201,8 @@ test('the project is a card like the others, without a title, and every titled c
   expect(cards[0]).not.toContain('▾')
   expect(cards.length).toBeGreaterThan(2)
   expect(cards.slice(1).every(text => text.startsWith('▾ '))).toBe(true)
-  expect(boxes.filter(box => box.props.paddingLeft === 2)).toHaveLength(cards.length - 1)
+  // The bodies set in, and the tabs, which start over the cards' text.
+  expect(boxes.filter(box => box.props.paddingLeft === 2)).toHaveLength(cards.length - 1 + 1)
   await ui.unmount()
 })
 

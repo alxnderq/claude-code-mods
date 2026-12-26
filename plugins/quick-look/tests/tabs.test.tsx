@@ -1,39 +1,62 @@
 import { expect, test } from 'claude-code/testing'
 import { readPanelWidth } from '../hooks/statusline'
+import { tabLine } from '../hooks/tabs'
+import { THEME_DEFAULTS } from '../hooks/theme'
 import { BOARD, pane, press, startSession, SUMMARY, texts, typed, world } from './world'
 
 const SUMMARY_TEXT = 'The goal was a parser for the config files.\n\nIt is written and tested; the docs come next.\n'
 
-test('the panel opens on a tab bar of four plain Buttons, Panel shown, each with its letter', async ($, on) => {
+test('the panel opens on a bar of four tabs, Panel shown, a line under them heavier under the shown one', async ($, on) => {
   const { clock } = world(on)
   await startSession($, clock)
 
   const ui = await $.ui.mount(pane())
   const buttons = (await ui.findAll({ type: 'Button' })).filter(button => String(button.props.key).startsWith('tab:'))
   expect(buttons.map(button => button.props.key)).toEqual(['tab:panel', 'tab:git', 'tab:summary', 'tab:docs'])
-  expect(buttons.map(button => button.props.label)).toEqual(['Panel', 'Git', 'Summary', 'Docs'])
-  expect(buttons.map(button => button.props.hotkey)).toEqual(['p', 'g', 's', 'd'])
-  expect(buttons.every(button => button.props.plain === true)).toBe(true)
-  // The shown tab at full strength, the others dim.
-  expect(buttons.map(button => button.props.dimColor === true)).toEqual([false, true, true, true])
+  expect(buttons.map(button => button.text)).toEqual(['Panel', 'Git', 'Summary', 'Docs'])
+  // The engine would write a letter of its own before the label.
+  expect(buttons.every(button => button.props.plain === true && button.props.hotkey === undefined)).toBe(true)
+  const all = (await ui.findAll({ type: 'Text' })).map(text => text.text ?? '')
+  // 60 columns less the gutter.
+  expect(all).toContain(`──━━━━━${'─'.repeat(52)}`)
   await ui.unmount()
+
+  await press($, 'tab:git')
+  // Git starts after Panel and the space between two tabs.
+  expect(await texts($)).toContain(`${'─'.repeat(10)}━━━${'─'.repeat(46)}`)
 })
 
-test('the tab bar starts with a square, empty while the panel lacks the keys and filled once it holds them', async ($, on) => {
+test("each tab's letter shows it, from a Button that takes no room", async ($, on) => {
   const { clock } = world(on)
   await startSession($, clock)
 
-  const idle = await $.ui.mount(pane(30, false))
-  const idleTexts = (await idle.findAll({ type: 'Text' })).map(text => text.text ?? '')
-  expect(idleTexts).toContain('□')
-  expect(idleTexts).not.toContain('■')
-  await idle.unmount()
+  const ui = await $.ui.mount(pane())
+  const keys = (await ui.findAll({ type: 'Button' })).filter(button => String(button.props.key).startsWith('key:'))
+  expect(keys.map(button => button.props.hotkey)).toEqual(['p', 'g', 's', 'd'])
+  const hidden = (await ui.findAll({ type: 'Box' })).find(box => box.props.height === 0)
+  expect(hidden?.props.overflow).toBe('hidden')
+  await ui.unmount()
 
-  const focused = await $.ui.mount(pane(30, true))
-  const focusedTexts = (await focused.findAll({ type: 'Text' })).map(text => text.text ?? '')
-  expect(focusedTexts).toContain('■')
-  expect(focusedTexts).not.toContain('□')
-  await focused.unmount()
+  await press($, 'key:summary')
+  expect((await texts($)).some(text => text.startsWith('No summary yet'))).toBe(true)
+})
+
+test('the letters are underlined while the panel holds the keys, as only then they work', async ($, on) => {
+  const { clock } = world(on)
+  await startSession($, clock)
+  const underlined = async (isFocused: boolean) => {
+    const ui = await $.ui.mount(pane(30, isFocused))
+    const all = (await ui.findAll({ type: 'Text' })).filter(text => text.props.underline === true).map(text => text.text)
+    await ui.unmount()
+    return all
+  }
+  expect(await underlined(false)).toEqual([])
+  expect(await underlined(true)).toEqual(['P', 'G', 'S', 'D'])
+})
+
+test('a narrow panel sets the tabs closer', async () => {
+  expect(tabLine('docs', 24)).toEqual(['─'.repeat(20), '━━━━', ''])
+  expect(tabLine('docs', 47)).toEqual(['─'.repeat(26), '━━━━', '─'.repeat(17)])
 })
 
 test('the Panel tab keeps the Status card and the board, and no longer holds the summary', async ($, on) => {
@@ -67,8 +90,6 @@ test('the Summary tab shows the whole summary, every paragraph wrapped, and noth
   expect(second?.props.wrap).toBe('wrap')
   expect(all).not.toContain('AGENTS')
   expect(all).not.toContain('Add tests')
-  const buttons = (await ui.findAll({ type: 'Button' })).filter(button => String(button.props.key).startsWith('tab:'))
-  expect(buttons.map(button => button.props.dimColor === true)).toEqual([true, true, false, true])
   await ui.unmount()
 })
 
@@ -144,19 +165,19 @@ test('/panel with an unknown tab names the tabs and opens nothing', async ($, on
   expect(await texts($)).toContain('AGENTS')
 })
 
-test('the shown tab is a solid block in the accent color, the others plain dim labels', async ($, on) => {
+test('the shown tab is bold in the accent color, the others muted', async ($, on) => {
   const { clock } = world(on)
   await startSession($, clock)
 
   await press($, 'tab:git')
   const ui = await $.ui.mount(pane())
-  const filled = await ui.findAll({ type: 'Text', text: ' Git ' })
-  expect(filled.map(text => [text.props.backgroundColor, text.props.color])).toEqual([['#f0a6ec', '#24242c']])
-  const others = (await ui.findAll({ type: 'Text' })).filter(text => / (Panel|Summary|Docs) /.test(text.text ?? ''))
-  expect(others.map(text => text.text)).toEqual([' Panel ', ' Summary ', ' Docs '])
-  expect(others.every(text => text.props.backgroundColor === undefined)).toBe(true)
-  const buttons = (await ui.findAll({ type: 'Button' })).filter(button => String(button.props.key).startsWith('tab:'))
-  expect(buttons.map(button => button.props.label)).toEqual(['Panel', 'Git', 'Summary', 'Docs'])
+  const labels = (await ui.findAll({ type: 'Text' })).filter(text => /^(Panel|Git|Summary|Docs)$/.test(text.text ?? ''))
+  expect(labels.map(text => [text.text, text.props.bold === true, text.props.color])).toEqual([
+    ['Panel', false, THEME_DEFAULTS.muted],
+    ['Git', true, THEME_DEFAULTS.accent],
+    ['Summary', false, THEME_DEFAULTS.muted],
+    ['Docs', false, THEME_DEFAULTS.muted],
+  ])
   await ui.unmount()
 })
 

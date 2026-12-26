@@ -23,6 +23,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - S15. The divider beside the docked panel shows and meets the prompt's line at the corner; option `hideDivider` (off) blanks it but for its first and last cells, which the engine keeps. The bar runs across the whole window, its end drawn in the cell beside the prompt. The session title comes from the transcript when the hooks carry none.
 - S16. The panel's top holds a row each, told apart by Nerd Font icons: the project (the repository's name), the worktree when in a linked one, the work tree's top directory (it does not follow the session into its subdirectories), the session title. The bar's branch has an icon. The branch is read again as soon as a tool that may change it ends.
 - S17. Every tab draws the same cards: the project's facts are one without a title, every title folds, and rows are set in under the title's text. An integration's state is written only when it is not connected. A path too long for its row loses its start.
+- S18. The panel's tabs are labels over a line, heavier under the shown one, with no letter before them; each letter still shows its tab and is underlined while the panel has the keys.
 - Out of scope: the Subscriptions box and `alt+u` (dropped by the user), and the better-claude behavior plugins.
 
 ## Tasks
@@ -47,6 +48,8 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - [x] T15 (S16, inline): icon rows, worktree, immediate branch; RED then GREEN, rows checked in a virtual terminal.
 
 - [x] T16 (S17, inline): one card for every tab; RED then GREEN, Panel, Git and Docs checked in a virtual terminal.
+
+- [x] T17 (S18, inline): tab bar, RED then GREEN, clicks and letters tried in a real session.
 
 ## Log
 
@@ -79,3 +82,4 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - 2026-12-26, user: "genera los commits atomicos de lo implementado hasta ahora". The history was rebuilt by replaying the session's recorded edits, one commit per unit; the tests and `validate` pass at each one that holds the mod. `git log` holds which commit made each task.
 - 2026-12-26, user with the whole panel: "podemos darle consistencia al diseño del panel?", then "si" to the proposal.
 - 2026-12-26, found: after a `/reload-plugins` while the session is in a subdirectory, the docs index and the notes are looked up under that subdirectory (`session.start`'s `cwd`), so they come up empty. Fixed with the engine's `CLAUDE_PROJECT_DIR`, seen failing and then working in a real session.
+- 2026-12-26, user with a crop of the tab bar: "y se puede modificar esa seccion [Image #23] se podra mostrar como tabs?"

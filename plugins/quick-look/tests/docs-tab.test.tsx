@@ -54,7 +54,8 @@ test('the tab bar gets a fourth tab, Docs, after Summary, with the letter d', as
   const buttons = (await ui.findAll({ type: 'Button' })).filter(button => String(button.props.key).startsWith('tab:'))
   expect(buttons.map(button => button.props.key)).toEqual(['tab:panel', 'tab:git', 'tab:summary', 'tab:docs'])
   expect(buttons.map(button => button.props.label)).toEqual(['Panel', 'Git', 'Summary', 'Docs'])
-  expect(buttons.map(button => button.props.hotkey)).toEqual(['p', 'g', 's', 'd'])
+  const keys = (await ui.findAll({ type: 'Button' })).filter(button => String(button.props.key).startsWith('key:'))
+  expect(keys.map(button => button.props.hotkey)).toEqual(['p', 'g', 's', 'd'])
   await ui.unmount()
 })
 
@@ -155,9 +156,9 @@ test('a document pressed shows its contents under the list, cut to the pane; pre
   expect((await ui.findAll({ type: 'Text', text: /^docs\/architecture\.md$/ })).some(text => text.props.color === THEME_DEFAULTS.accent)).toBe(true)
   await ui.unmount()
 
-  // 15 rows: the tab bar and the clear row under it 2, the list 2 + 4 and the document's card 4 leave 3
+  // 16 rows: the tab bar, its line and the clear row under them 3, the list 2 + 4 and the document's card 4 leave 3
   // rows inside its card: its first two rows, then how many more there are.
-  const short = await texts($, 15)
+  const short = await texts($, 16)
   expect(short).toContain('# Architecture')
   expect(short).not.toContain('One')
   expect(short).toContain('… 8 more lines')
