@@ -65,6 +65,7 @@ export const register: Register = (on, options) => {
     return drawFramedCommands(ui, $, theme, segments, (text, i) =>
       next({ ...e, props: { ...e.props, text, isFirstOfReply: i === 0 && e.props.isFirstOfReply } }),
       copy,
+      e.surface === 'terminal',
     )
   })
 }

@@ -80,14 +80,11 @@ export const drawBlock = ({ Box }: Pick<Ui, 'Box'>, surface: string, bar: string
 
 const ROOMY: Air = { above: 1, top: 1, bottom: 1 }
 
-/** Air over a tool row: none on the terminal, where the engine's own drawing starts with a blank row. */
-const toolTop = (surface: string) => (surface === 'terminal' ? 0 : 1)
-
 /**
  * A reply on a band of the theme's `background`: no bullet, no bar, the blocks' side
  * gutters, its text starting at TEXT_INDENT as a block's does, its shell commands framed.
  * A row clear above it (see Air) keeps it off a block; a row of air inside, top and
- * bottom, keeps the text off the band's edges. With `tables` (the terminal), the markdown
+ * bottom, keeps the text off the band's edges. On the terminal the markdown
  * tables in the prose are drawn as columns that fit the band (see `tables.tsx`).
  */
 export function drawReply(
@@ -96,7 +93,7 @@ export function drawReply(
   theme: Theme,
   segments: Segment[],
   copy?: CopyContext,
-  tables = false,
+  isTerminal = false,
 ) {
   return (
     <ui.Box
@@ -110,8 +107,8 @@ export function drawReply(
       gap={1}
     >
       {segments.flatMap((segment, i) => {
-        if (segment.kind !== 'prose') return [drawFence(ui, $, theme, segment, `${segment.kind}:${i}`, copy)]
-        if (!tables) return [<ui.Markdown key={`prose:${i}`} text={segment.text} />]
+        if (segment.kind !== 'prose') return [drawFence(ui, $, theme, segment, `${segment.kind}:${i}`, copy, isTerminal)]
+        if (!isTerminal) return [<ui.Markdown key={`prose:${i}`} text={segment.text} />]
 
         return splitTables(segment.text).map((piece, j) =>
           piece.kind === 'prose' ? (
@@ -169,14 +166,19 @@ export const registerOpencode = (on: On, theme: Theme) => {
 
   // A standalone call is two adjacent rows, the call and its result: air above the
   // first and below the second makes them read as one block. A running call has no
-  // result row yet, so it closes the block itself.
+  // result row yet, so it closes the block itself. No air over the call: the engine's own drawing
+  // starts with a blank row. An app fits its tool rows in cards of its own, so it keeps them.
   on('ui.render', { component: 'ToolUse' }, async ($, e, next) => {
-    return drawBlock($.ui.resolve(e), theme.surface, theme.toolBar, { above: 1, top: toolTop(e.surface), bottom: e.props.isRunning ? 1 : 0 }, await next(e))
+    if (e.surface !== 'terminal') return next(e)
+
+    return drawBlock($.ui.resolve(e), theme.surface, theme.toolBar, { above: 1, top: 0, bottom: e.props.isRunning ? 1 : 0 }, await next(e))
   })
 
-  on('ui.render', { component: 'ToolResult' }, async ($, e, next) =>
-    drawBlock($.ui.resolve(e), theme.surface, theme.toolBar, { above: 0, top: 0, bottom: 1 }, await next(e)),
-  )
+  on('ui.render', { component: 'ToolResult' }, async ($, e, next) => {
+    if (e.surface !== 'terminal') return next(e)
+
+    return drawBlock($.ui.resolve(e), theme.surface, theme.toolBar, { above: 0, top: 0, bottom: 1 }, await next(e))
+  })
 
   // `ctrl+b to run in background`, a row of its own under a running call: it goes on with that block.
   on('ui.render', { component: 'ToolProgress' }, async ($, e, next) => {
@@ -190,7 +192,9 @@ export const registerOpencode = (on: On, theme: Theme) => {
 
   // An unfolded group draws each call as a ToolUse row, which gets its own block.
   on('ui.render', { component: 'ToolGroup' }, async ($, e, next) => {
-    return e.props.isExpanded ? next(e) : drawBlock($.ui.resolve(e), theme.surface, theme.toolBar, { ...ROOMY, top: toolTop(e.surface) }, await next(e))
+    if (e.surface !== 'terminal' || e.props.isExpanded) return next(e)
+
+    return drawBlock($.ui.resolve(e), theme.surface, theme.toolBar, { ...ROOMY, top: 0 }, await next(e))
   })
 
   // What a slash command printed, right under its echo, which the engine alone draws. One that

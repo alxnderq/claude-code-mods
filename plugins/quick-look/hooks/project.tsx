@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface } from 'claude-code'
 import type { ProjectStatus } from '../types'
-import { ICONS } from './icons'
+import { iconOn, ICONS } from './icons'
 import type { Section } from './statusline'
 import type { Theme } from './theme'
 
@@ -213,10 +213,11 @@ export async function sessionTitle($: EngineInterface): Promise<string> {
 }
 
 /** The CHANGES card; nothing outside a git work tree. */
-export const changesSection = (project: ProjectStatus | null, theme: Theme): Section | null => {
+export const changesSection = (project: ProjectStatus | null, theme: Theme, surface = 'terminal'): Section | null => {
   if (project === null || project.branch === null) return null
+  const icon = iconOn(surface, ICONS.branch)
   const branch = [
-    { text: `${ICONS.branch} `, color: theme.accent },
+    ...(icon ? [{ text: `${icon} `, color: theme.accent }] : []),
     { text: project.branch, bold: true },
   ]
   if (project.files === 0) return { heading: 'CHANGES', note: 'clean', rows: [branch] }

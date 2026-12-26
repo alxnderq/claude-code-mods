@@ -18,6 +18,9 @@ const message = (text: string, extra: { isSummary?: true } = {}) => ({
 const backgrounds = async (ui: Drawing) =>
   (await ui.findAll({ type: 'Box' })).map(box => box.props.backgroundColor).filter(Boolean)
 
+/** What paints besides the band: in an app, a command's bar; on the terminal its frame stays transparent. */
+const commandBar = (text: string, surface: string) => (surface !== 'terminal' && text.includes('```') ? ['bashBorder'] : [])
+
 const REPLIES = ['No commands here.', 'Run this:\n\n```bash\nsudo pacman -Sc\n```\n\nThen tell me.']
 
 /**
@@ -44,8 +47,7 @@ test('a reply is drawn on a band of the default background, with the blocks\' si
       expect(band?.props.paddingLeft).toBe(5 - 2)
       expect(band?.props.marginBottom).toBeUndefined()
       expect(band?.props.marginY).toBeUndefined()
-      // Only the band paints: the command frame inside it stays transparent.
-      expect(await backgrounds(ui)).toEqual(['#1c1c22'])
+      expect(await backgrounds(ui)).toEqual(['#1c1c22', ...commandBar(text, surface)])
       await ui.unmount()
     }
   }
@@ -73,7 +75,7 @@ test('a reply background of "none" paints nothing but keeps the band\'s layout',
 
       expect(band?.props).toMatchObject(BAND)
       expect(band?.props.backgroundColor).toBeUndefined()
-      expect(await backgrounds(ui)).toEqual([])
+      expect(await backgrounds(ui)).toEqual(commandBar(text, surface))
       await ui.unmount()
     }
   }

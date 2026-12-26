@@ -147,11 +147,11 @@ test(
       expect(await ui.find({ type: 'Markdown' })).toBeUndefined()
 
       const boxes = await ui.findAll({ type: 'Box' })
-      expect(boxes.some(box => box.props.borderStyle === 'round' && box.props.borderColor === 'bashBorder')).toBe(true)
-      // The frame sits behind the engine's 2-column bullet gutter, where its text starts.
+      expect(boxes.some(box => box.props.borderStyle === 'round' && box.props.borderColor === 'bashBorder')).toBe(surface === 'terminal')
+      // The frame, a bar in an app, sits behind the engine's 2-column bullet gutter, where its text starts.
       expect(boxes.some(box => box.props.paddingLeft === 2)).toBe(true)
       expect(boxes.some(box => box.props.paddingLeft === 5)).toBe(false)
-      expect(await backgrounds(ui)).toEqual([])
+      expect(await backgrounds(ui)).toEqual(surface === 'terminal' ? [] : ['bashBorder'])
       await ui.unmount()
     }
   },

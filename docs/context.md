@@ -30,6 +30,7 @@ Checked in the 2.1.358 type definitions or in openskin's source:
 - The permission mode's label under the prompt (`⏵⏵ bypass permissions on`) is the engine's alone: `PromptHint` is handed only what follows it (`(shift+tab to cycle) · esc to interrupt`), and `SessionMode` holds the labels at the right (`focus`).
 - `Spinner` carries its word, not its time, tokens or color: a mod that wants those keeps `next(e)` in its tree.
 - `AskUserQuestion` takes a tree only above the engine's dialog, at most 12 rows counted at 40 columns, and rewritten questions; its options and borders are the engine's. A refused tree still leaves the rewritten question, so nothing the person must read may move out of it.
+- The desktop app loads both mods in a local session. It has no icon font, leaves space between lines (a bar made of glyphs is cut), frames code and copies it itself, and puts tool rows in cards that a taller row makes scroll: there the mod paints its bars, drops the icons and leaves tool rows alone.
 - `ToolProgress` is a row of its own under a running call's block.
 - `InfoNotice` is only the lines under the logo. A background task's notice is a `UserMessage` of origin `task-notification`, whose `task.status` says how it ended.
 - The echo's background and the spinner's color come from the theme, and the person can have one of their own in `~/.claude/themes/<name>.json` (`userMessageBackground`, `claude`), chosen with `/theme`. The prompt that stays at the top while scrolled back is the engine's too, with no component of its own.

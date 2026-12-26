@@ -168,6 +168,20 @@ test('the project heads the panel, then the status line rows, then CHANGES with 
   await ui.unmount()
 })
 
+test('in an app the panel has no icon font: no icon, and a painted bar in place of a line of glyphs', async ($, on) => {
+  const { clock, state } = world(on)
+  state.repo = '/home/test/projects/main-app/.git/worktrees/app\n/home/test/projects/main-app/.git\n/home/test/projects/app\n'
+  await startSession($, clock)
+
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' } as unknown as typeof PANE)
+  const all = (await ui.findAll({ type: 'Text' })).map(text => text.text)
+  expect(all.filter(text => /[\ue000-\uf8ff\u{f0000}-\u{ffffd}▎]/u.test(text))).toEqual([])
+  for (const text of ['main-app', 'app', '~/projects/app', 'feat/cards']) expect(all).toContain(text)
+  const bars = (await ui.findAll({ type: 'Box' })).filter(box => box.props.width === 1 && box.props.backgroundColor === THEME_DEFAULTS.toolBar)
+  expect(bars.length).toBeGreaterThan(2)
+  await ui.unmount()
+})
+
 test('the session title goes under the project once Claude Code names one', async ($, on) => {
   const { clock } = world(on)
   on('classic.UserPromptSubmit', () => ({}))

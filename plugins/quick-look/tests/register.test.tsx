@@ -54,8 +54,12 @@ test('a shell block is drawn as a framed command between the prose, in a reply b
     expect(code?.props.language).toBe('bash')
 
     const frames = await ui.findAll({ type: 'Box' })
-    expect(frames.some(box => box.props.borderStyle === 'round' && box.props.borderColor === 'bashBorder')).toBe(true)
-    expect((await ui.find({ type: 'Text', text: /command/ }))?.props.color).toBe('bashBorder')
+    const isFramed = frames.some(box => box.props.borderStyle === 'round' && box.props.borderColor === 'bashBorder')
+    const isBarred = frames.some(box => box.props.width === 1 && box.props.backgroundColor === 'bashBorder')
+    // An app frames code and copies it itself: there the command has a bar alone.
+    expect([isFramed, isBarred]).toEqual(surface === 'terminal' ? [true, false] : [false, true])
+    expect((await ui.find({ type: 'Text', text: /command/ }))?.props.color).toBe(surface === 'terminal' ? 'bashBorder' : undefined)
+    expect(await ui.findAll({ type: 'Button' })).toHaveLength(surface === 'terminal' ? 1 : 0)
 
     expect((await ui.find({ type: 'Markdown', text: /Run this:/ }))?.text).toBe('Run this:')
     expect((await ui.find({ type: 'Markdown', text: /Then tell me/ }))?.text).toBe('Then tell me.')
@@ -66,7 +70,7 @@ test('a shell block is drawn as a framed command between the prose, in a reply b
     expect(frames[0]?.props.marginBottom).toBeUndefined()
     expect(frames[0]?.props.marginY).toBeUndefined()
     expect(await ui.find({ type: 'Text', text: '●' })).toBeUndefined()
-    expect(await backgrounds(ui)).toEqual([DEFAULTS.background])
+    expect(await backgrounds(ui)).toEqual(surface === 'terminal' ? [DEFAULTS.background] : [DEFAULTS.background, 'bashBorder'])
     await ui.unmount()
   }
 })
@@ -258,9 +262,6 @@ test('user rows that are not the person\'s own prompt keep the engine drawing', 
 
 // --- Tool rows ----------------------------------------------------------------
 
-/** The terminal's own drawing of a tool row starts with a blank row, so the block adds none there. */
-const airOnTop = (surface: string) => (surface === 'terminal' ? 0 : 1)
-
 const toolUse = {
   plugin: 'quick-look',
   component: 'ToolUse' as const,
@@ -294,17 +295,17 @@ const toolGroup = (isExpanded: boolean) => ({
   },
 })
 
-test('a tool call and its result read as one tool-barred block around the engine drawing, on every surface', async ($, on) => {
+test('a tool call and its result read as one tool-barred block around the engine drawing', async ($, on) => {
   on('ui.render', ($, e) => {
     const { Text } = $.ui.resolve(e)
 
     return <Text>engine</Text>
   })
 
-  for (const surface of SURFACES) {
+  for (const surface of ['terminal'] as const) {
     // The call opens a new block, a row clear above it; its result hangs right under it.
     const rows = [
-      [toolUse, 1, { paddingTop: airOnTop(surface), paddingBottom: 0 }],
+      [toolUse, 1, { paddingTop: 0, paddingBottom: 0 }],
       [toolResult, 0, { paddingTop: 0, paddingBottom: 1 }],
     ] as const
     for (const [row, above, air] of rows) {
@@ -327,11 +328,11 @@ test('a running tool call, with no result under it yet, closes its own block', a
     return <Text>engine</Text>
   })
 
-  for (const surface of SURFACES) {
+  for (const surface of ['terminal'] as const) {
     const ui = await $.ui.mount({ ...toolUse, props: { ...toolUse.props, isRunning: true }, surface })
     const { content } = await block(ui)
 
-    expect(content?.props).toMatchObject({ paddingTop: airOnTop(surface), paddingBottom: 1 })
+    expect(content?.props).toMatchObject({ paddingTop: 0, paddingBottom: 1 })
     await ui.unmount()
   }
 })
@@ -343,13 +344,13 @@ test('a folded tool group is one tool block; an unfolded one leaves its calls to
     return <Text>engine</Text>
   })
 
-  for (const surface of SURFACES) {
+  for (const surface of ['terminal'] as const) {
     const folded = await $.ui.mount({ ...toolGroup(false), surface })
     const { bar, content } = await block(folded)
 
     expect(await folded.find({ type: 'Text', text: 'engine' })).toBeDefined()
     expect(bar?.props.backgroundColor).toBe(DEFAULTS.toolBar)
-    expect(content?.props).toMatchObject({ paddingTop: airOnTop(surface), paddingBottom: 1 })
+    expect(content?.props).toMatchObject({ paddingTop: 0, paddingBottom: 1 })
     await folded.unmount()
 
     const unfolded = await $.ui.mount({ ...toolGroup(true), surface })
@@ -357,6 +358,21 @@ test('a folded tool group is one tool block; an unfolded one leaves its calls to
     expect(await unfolded.find({ type: 'Text', text: 'engine' })).toBeDefined()
     expect(await backgrounds(unfolded)).toEqual([])
     await unfolded.unmount()
+  }
+})
+
+test('off the terminal the app fits its tool rows itself: they keep its drawing', async ($, on) => {
+  on('ui.render', ($, e) => {
+    const { Text } = $.ui.resolve(e)
+
+    return <Text>engine</Text>
+  })
+
+  for (const row of [toolUse, toolResult, toolGroup(false)]) {
+    const ui = await $.ui.mount({ ...row, surface: 'desktop' } as Parameters<typeof $.ui.mount>[0])
+    expect(await ui.find({ type: 'Text', text: 'engine' })).toBeDefined()
+    expect(await ui.findAll({ type: 'Box' })).toHaveLength(0)
+    await ui.unmount()
   }
 })
 

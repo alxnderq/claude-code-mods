@@ -11,3 +11,7 @@ export const ICONS = {
   /** nf-md-git */
   branch: '\u{f02a2}',
 }
+
+/** `icon` where it can be drawn: an app's font holds no Nerd Font glyph, so one is left out there. */
+export const iconOn = (surface: string, icon: string) =>
+  surface !== 'terminal' && /[\ue000-\uf8ff\u{f0000}-\u{ffffd}]/u.test(icon) ? '' : icon

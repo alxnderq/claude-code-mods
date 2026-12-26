@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, On, PluginOptions } from 'claude-code'
 import { agentsSection, pollAgents } from './agents'
 import { type BarData, barData, barSpans, noteEffort, pollBar, splitSpans } from './bar'
-import { ICONS } from './icons'
+import { iconOn, ICONS } from './icons'
 import { integrationsSection } from './integrations'
 import { contextSection, measureContext, readThresholds, startContextMeter, stopContextMeter } from './meters/context'
 import { countTool, countTurn, startStats, statsSection } from './meters/stats'
@@ -627,7 +627,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       boardSection($, theme),
     ])
     const rows = panelRows(lines)
-    const sections = [agents, changesSection(project, theme), stats, ...(hasBar ? [] : [context, usage]), integrations, board].filter(
+    const sections = [agents, changesSection(project, theme, e.surface), stats, ...(hasBar ? [] : [context, usage]), integrations, board].filter(
       (section): section is Section => section !== null,
     )
 
@@ -649,11 +649,16 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
 
       return (
         <Box flexDirection="row" alignItems="stretch" marginBottom={1}>
-          <Box width={1} flexShrink={0} backgroundColor={paint(theme.surface)}>
-            <Box position="absolute" top={0} bottom={0} left={0} width={1} overflow="hidden">
-              <Text color={theme.toolBar}>{LINE}</Text>
+          {e.surface === 'terminal' ? (
+            <Box width={1} flexShrink={0} backgroundColor={paint(theme.surface)}>
+              <Box position="absolute" top={0} bottom={0} left={0} width={1} overflow="hidden">
+                <Text color={theme.toolBar}>{LINE}</Text>
+              </Box>
             </Box>
-          </Box>
+          ) : (
+            // An app leaves space between lines, which would cut a bar made of glyphs.
+            <Box width={1} flexShrink={0} backgroundColor={theme.toolBar} />
+          )}
           <Box flexDirection="column" flexGrow={1} flexShrink={1} backgroundColor={paint(theme.surface)} paddingX={1} paddingY={1}>
             {heading === null ? (
               body
@@ -680,13 +685,17 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
 
     // The top of the Panel tab, a row each: the project, the worktree when in one, the directory and
     // the session's title, then the status line's rows, one per part.
-    const fact = (icon: string, color: string, text: JSX.Element, wrap: 'wrap' | 'truncate-end' | 'truncate-start' = 'truncate-end') => (
-      <Text wrap={wrap}>
-        {icon ? <Text color={color}>{icon}</Text> : null}
-        {icon ? ' ' : null}
-        {text}
-      </Text>
-    )
+    const fact = (glyph: string, color: string, text: JSX.Element, wrap: 'wrap' | 'truncate-end' | 'truncate-start' = 'truncate-end') => {
+      const icon = iconOn(e.surface, glyph)
+
+      return (
+        <Text wrap={wrap}>
+          {icon ? <Text color={color}>{icon}</Text> : null}
+          {icon ? ' ' : null}
+          {text}
+        </Text>
+      )
+    }
     const header = [
       project ? fact(symbol, theme.accent, <Text bold>{project.name}</Text>) : null,
       project?.worktree ? fact(ICONS.worktree, theme.accent, <Text>{project.worktree}</Text>) : null,

@@ -141,7 +141,8 @@ export async function pressCopy(
  * has a quieter one, labelled with the language, so a command still stands out. With a
  * `copy` context, a `[copy]` button sits over the right end of the top border: an absolutely
  * positioned sibling after the bordered Box (a Box clips its children to its inside, see the
- * panel's cards), so it paints over the border without moving the frame's content.
+ * panel's cards), so it paints over the border without moving the frame's content. An app frames
+ * code and copies it itself, so there a command has a bar at its side and nothing else.
  */
 export function drawFence(
   { Box, Text, Code, Button }: CommandUi,
@@ -150,7 +151,19 @@ export function drawFence(
   block: Exclude<Segment, { kind: 'prose' }>,
   key?: string,
   copy?: CopyContext,
+  isTerminal = true,
 ) {
+  if (!isTerminal) {
+    return (
+      <Box key={key} flexDirection="row" alignItems="stretch" gap={1}>
+        <Box width={1} flexShrink={0} backgroundColor={theme.command} />
+        <Box flexDirection="column" flexGrow={1} flexShrink={1}>
+          <Code source={block.code} language={block.language} />
+        </Box>
+      </Box>
+    )
+  }
+
   const address = `copy:${key ?? block.kind}`
   const memory = copy && `${copy.requestId}:${address}`
   const isCopied = memory !== undefined && copy!.state.copied.has(memory)
@@ -192,6 +205,7 @@ export async function drawFramedCommands(
   segments: Segment[],
   drawProse: (text: string, index: number) => Promise<RenderChildren>,
   copy?: CopyContext,
+  isTerminal = true,
 ) {
   const { Box } = ui
   const rows = await Promise.all(
@@ -202,7 +216,7 @@ export async function drawFramedCommands(
         </Box>
       ) : (
         <Box key={`command:${i}`} flexDirection="column" paddingLeft={ENGINE_GUTTER} marginTop={1}>
-          {drawFence(ui, $, theme, segment, `command:${i}`, copy)}
+          {drawFence(ui, $, theme, segment, `command:${i}`, copy, isTerminal)}
         </Box>
       ),
     ),
