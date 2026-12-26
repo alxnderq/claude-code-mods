@@ -21,6 +21,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - S13. The panel's cards have a thin line at the left, a row of padding above and below, and a `▾` title that folds the card on a press.
 - S14. The prompt ends where the docked panel starts, and follows its width; option `narrowPrompt`.
 - S15. The divider beside the docked panel shows and meets the prompt's line at the corner; option `hideDivider` (off) blanks it but for its first and last cells, which the engine keeps. The bar runs across the whole window, its end drawn in the cell beside the prompt. The session title comes from the transcript when the hooks carry none.
+- S16. The panel's top row is the project's name with its parent directory at the right edge; the session title stands apart under it.
 - Out of scope: the Subscriptions box and `alt+u` (dropped by the user), and the better-claude behavior plugins.
 
 ## Tasks
@@ -39,6 +40,8 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - [x] T12 (S14, inline): prompt beside the panel, RED then GREEN, checked in a virtual terminal with the panel open and closed.
 
 - [x] T13 (S15, inline): divider, whole-width bar, session title; RED then GREEN, checked in a virtual terminal at 180 and 209 columns.
+
+- [x] T14 (S16, inline): panel header, RED then GREEN, checked in a virtual terminal.
 
 ## Log
 
@@ -64,3 +67,5 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - 2026-12-26, user: "si quitamos ese texto e icon de \"waiting for input\"... tambien se puede reducir el cuadro de texto?"
 - 2026-12-26, user with the reference marked: "se puede cerrar el borde del panel, para que sea similar a [Image #14] ? es posible que la barra de abajo sea una linea aparte?"
 - 2026-12-26, user, asked whether the divider should stay hidden or close the corner with the prompt's line: "si, esquina cerrada". The engine lets no mod paint the corner glyph itself (40 columns from the right at most), so the line ends right under the divider.
+- 2026-12-26, user on the panel's first three lines: "y es posible mejorar esta parte: [Image #16] ? que me quiere decir cada linea ?", then "si" to the proposal.
+- 2026-12-26, user: "ejecute el rename, pero no se actualiza el titulo". The title was read only on a prompt; it now follows the transcript on the panel's timer.

@@ -20,7 +20,7 @@ import {
 } from './docs'
 import { drawGitTab, gitTabState, startGitView } from './git'
 import { boardSection, startNotes, summarySection } from './notes'
-import { changesSection, GIT_EVERY, inputDir, noteTitle, projectStatus, sessionTitle, shortHome, startProject } from './project'
+import { changesSection, GIT_EVERY, inputDir, noteTitle, parentOf, pollTitle, projectStatus, sessionTitle, shortHome, startProject } from './project'
 import { readSymbol } from './prompt'
 import { drawTabBar, showTab, shownTab, tabNamed, TABS } from './tabs'
 import { paint, type Theme } from './theme'
@@ -305,8 +305,10 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     // Counting the compaction threshold takes a moment: the start does not wait for it.
     if (hasBar) void pollBar($).catch(() => undefined)
     if (e.isInteractive) {
+      void pollTitle($).catch(() => undefined)
       $.clock.every(REFRESH_MS, () => {
         void pollAgents($)
+        void pollTitle($).catch(() => undefined)
         if (hasBar) void pollBar($).catch(() => undefined)
       })
     }
@@ -466,12 +468,12 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   }
 
   on('classic.UserPromptSubmit', async ($, e, next) => {
-    await noteTitle($, e.session_title, e.transcript_path)
+    await noteTitle($, e.session_title)
     return next(e)
   }).catch(($, e, next) => next(e))
 
   on('classic.SessionStart', async ($, e, next) => {
-    await noteTitle($, e.session_title, e.transcript_path)
+    await noteTitle($, e.session_title)
     const result = await next(e)
     return { ...result, additionalContext: [...(result.additionalContext ?? []), docsHintOf(DOCS_TOOL)] }
   }).catch(($, e, next) => next(e))
@@ -671,23 +673,31 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       )
     }
 
-    // The top of the Panel tab: the project's name, its directory, the session's title, then the
-    // status line's rows, one per part.
-    const dir = project ? shortHome(project.dir, homeDir) : ''
+    // The top of the Panel tab: the project's name with the directory it is in at the right edge, the
+    // session's title set apart, then the status line's rows, one per part.
+    const parent = project ? parentOf(shortHome(project.dir, homeDir)) : ''
     const header = (
       <Box flexDirection="column" paddingX={1} marginY={1}>
         {project ? (
-          <Text wrap="truncate-end">
-            {symbol ? <Text color={theme.accent}>{`${symbol} `}</Text> : null}
-            <Text bold>{project.dir.split('/').filter(Boolean).at(-1) ?? '/'}</Text>
-          </Text>
+          <Box flexDirection="row" justifyContent="space-between" gap={2}>
+            <Box flexShrink={0}>
+              <Text>
+                {symbol ? <Text color={theme.accent}>{`${symbol} `}</Text> : null}
+                <Text bold>{project.dir.split('/').filter(Boolean).at(-1) ?? '/'}</Text>
+              </Text>
+            </Box>
+            {parent ? (
+              <Text color={theme.muted} wrap="truncate-start">
+                {parent}
+              </Text>
+            ) : null}
+          </Box>
         ) : null}
-        {dir ? (
-          <Text color={theme.muted} wrap="truncate-start">
-            {dir}
-          </Text>
+        {title ? (
+          <Box marginTop={1} paddingLeft={symbol ? [...symbol].length + 1 : 0}>
+            <Text wrap="wrap">{title}</Text>
+          </Box>
         ) : null}
-        {title ? <Text wrap="wrap">{title}</Text> : null}
         {rows.map(row => drawRow(parseAnsi(row)))}
       </Box>
     )

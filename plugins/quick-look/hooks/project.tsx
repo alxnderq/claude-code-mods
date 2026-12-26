@@ -139,6 +139,14 @@ export async function projectStatus($: EngineInterface): Promise<ProjectStatus |
   return read($, project)
 }
 
+/** The directory `dir` is in, as `shortHome` writes it; nothing for the home directory or the root. */
+export const parentOf = (dir: string): string => {
+  const at = dir.lastIndexOf('/')
+  if (at < 0 || dir === '/') return ''
+
+  return dir.slice(0, at) || '/'
+}
+
 /** The title among a transcript's last lines: the one the person gave, or the last Claude Code found. */
 export const titleOf = (text: string): string | undefined => {
   let given: string | undefined
@@ -159,11 +167,35 @@ export const titleOf = (text: string): string | undefined => {
 /** Bytes read from the end of the transcript, where Claude Code writes the title again and again. */
 const TITLE_BYTES = 262_144
 
-/** The session's title: the settings hooks carry one the person gave; Claude Code's own is only in the transcript. */
-export async function noteTitle($: EngineInterface, given: string | undefined, transcript: string | undefined) {
-  const read = given || !transcript ? null : await $.process.run(['tail', '-c', `${TITLE_BYTES}`, transcript], { timeoutMs: 2000 }).catch(() => null)
-  const name = given || (read?.exitCode === 0 ? titleOf(read.stdout) : undefined)
-  if (name) await update($, title, () => name.replace(/\s+/g, ' ').trim())
+const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim()
+
+/** The title the settings hooks carry: one the person gave. */
+export async function noteTitle($: EngineInterface, given: string | undefined) {
+  if (given) await update($, title, () => oneLine(given))
+}
+
+// The transcript the title was last read from, and its size then.
+let titledFrom = ''
+let titledAt = -1
+
+/**
+ * On the panel's timer: reads the title again once the transcript has grown, so a /rename shows with
+ * no prompt sent. Another conversation starts with no title until its transcript holds one.
+ */
+export async function pollTitle($: EngineInterface) {
+  const path = (await $.session.info()).transcriptPath
+  if (!path) return
+  const size = (await $.fs.stat(path).catch(() => null))?.size ?? -1
+  if (path === titledFrom && size === titledAt) return
+  const isOther = titledFrom !== '' && path !== titledFrom
+  titledFrom = path
+  titledAt = size
+
+  const read = size < 0 ? null : await $.process.run(['tail', '-c', `${TITLE_BYTES}`, path], { timeoutMs: 2000 }).catch(() => null)
+  const found = read?.exitCode === 0 ? titleOf(read.stdout) : undefined
+  const next = found ? oneLine(found) : isOther ? '' : null
+  const held = (await $.state.get({ plugin: 'quick-look', key: 'title' })).value ?? ''
+  if (next !== null && next !== held) await update($, title, () => next)
 }
 
 export async function sessionTitle($: EngineInterface): Promise<string> {

@@ -1,7 +1,7 @@
 import { expect, mock, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import type { On } from 'claude-code'
-import { inputDir, parseNumstat, parseStatus, shortHome, titleOf } from '../hooks/project'
+import { inputDir, parseNumstat, parseStatus, shortHome, titleOf, parentOf } from '../hooks/project'
 import { THEME_DEFAULTS } from '../hooks/theme'
 
 const HOME = '/home/test'
@@ -32,14 +32,22 @@ function world(on: On, git: Git = { status: STATUS_DIRTY, numstat: NUMSTAT_DIRTY
   const clock = mock.clock(on, { now: 0 })
   const state = { git, input: { text: '{"workspace":{"current_dir":"/home/test/projects/app"}}', mtimeMs: 1 } }
   const gitRuns: string[][] = []
+  // The conversation's file, none until a test gives its path.
+  const transcript = { path: '', size: 0, text: '', reads: 0 }
+  on('session.info', () => ({ value: { transcriptPath: transcript.path } as never }))
   on('env.get', () => ({ value: HOME }))
   on('session.id', () => ({ value: 'session-1' }))
-  on('fs.stat', ($, e) =>
-    e.path.endsWith('/sessions/session-1.json') ? { value: { mtimeMs: state.input.mtimeMs } as never } : { deny: 'ENOENT' },
-  )
+  on('fs.stat', ($, e) => {
+    if (e.path === transcript.path) return { value: { kind: 'file', size: transcript.size, mtimeMs: 1, isLink: false } }
+    return e.path.endsWith('/sessions/session-1.json') ? { value: { mtimeMs: state.input.mtimeMs } as never } : { deny: 'ENOENT' }
+  })
   on('fs.read', ($, e) => (e.path.endsWith('/sessions/session-1.json') ? { value: state.input.text } : { deny: 'ENOENT' }))
   on('process.run', ($, e) => {
     const argv = [...e.argv]
+    if (argv[0] === 'tail') {
+      transcript.reads++
+      return { value: { exitCode: 0, stdout: transcript.text, stderr: '' } as never }
+    }
     if (argv[0] !== 'git') return { value: { exitCode: 0, stdout: '[Opus 5.5] | v2.1\n', stderr: '' } as never }
     gitRuns.push(argv)
     const { status, numstat, exitCode = 0 } = state.git
@@ -51,7 +59,7 @@ function world(on: On, git: Git = { status: STATUS_DIRTY, numstat: NUMSTAT_DIRTY
   on('session.start', ($, e) => ({ cwd: e.cwd }))
   on('session.usage', () => ({ value: { startedAt: 0, context: { window: 200_000 }, rateLimits: [] } }))
 
-  return { clock, state, gitRuns }
+  return { clock, state, gitRuns, transcript }
 }
 
 /** Starts the session and lets the first, unawaited runs (script, git) settle on the next tick. */
@@ -149,10 +157,10 @@ test('the project heads the panel, then the status line rows, then CHANGES with 
 
   const ui = await $.ui.mount(PANE)
   const all = (await ui.findAll({ type: 'Text' })).map(text => text.text)
-  const order = ['app', '~/projects/app', '[Opus 5.5]', 'v2.1', 'AGENTS', 'CHANGES', '3 files', 'feat/cards']
+  const order = ['app', '~/projects', '[Opus 5.5]', 'v2.1', 'AGENTS', 'CHANGES', '3 files', 'feat/cards']
   expect(order.map(text => all.indexOf(text)).every((at, i, list) => at >= 0 && (i === 0 || at > list[i - 1]!))).toBe(true)
   expect((await exact(ui, 'app'))?.props.bold).toBe(true)
-  expect((await exact(ui, '~/projects/app'))?.props.color).toBe(THEME_DEFAULTS.muted)
+  expect((await exact(ui, '~/projects'))?.props.color).toBe(THEME_DEFAULTS.muted)
   expect((await exact(ui, '+15'))?.props.color).toBe('green')
   expect((await exact(ui, '-4'))?.props.color).toBe(THEME_DEFAULTS.error)
   await ui.unmount()
@@ -163,7 +171,40 @@ test('the session title goes under the project once Claude Code names one', asyn
   on('classic.UserPromptSubmit', () => ({}))
   await startSession($, clock)
   await $.classic.UserPromptSubmit({ prompt: 'hi', session_title: 'Fix the panel' })
-  expect(await texts($)).toContain('Fix the panel')
+  const ui = await $.ui.mount(PANE)
+  const title = (await ui.findAll({ type: 'Box' })).find(box => box.text === 'Fix the panel')
+  // Set apart from the path: a clear row above it, under the project's name rather than its mark.
+  expect(title?.props).toMatchObject({ marginTop: 1, paddingLeft: 2 })
+  await ui.unmount()
+})
+
+test("the directory a project is in, for beside the project's name", async () => {
+  expect(parentOf('~/projects/app')).toBe('~/projects')
+  expect(parentOf('~/app')).toBe('~')
+  expect(parentOf('/srv')).toBe('/')
+  expect(parentOf('~')).toBe('')
+  expect(parentOf('/')).toBe('')
+})
+
+test('the title follows the transcript: at the start, on a rename with no prompt sent, and off with another conversation', async ($, on) => {
+  const { clock, transcript: live } = world(on)
+  Object.assign(live, { path: '/t/one.jsonl', size: 10, text: JSON.stringify({ type: 'ai-title', aiTitle: 'First guess' }) })
+  await startSession($, clock)
+  await clock.advance(1500)
+  expect(await texts($)).toContain('First guess')
+
+  // Unchanged, it is not read again.
+  const reads = live.reads
+  await clock.advance(6000)
+  expect(live.reads).toBe(reads)
+
+  Object.assign(live, { size: 20, text: JSON.stringify({ type: 'custom-title', customTitle: 'Mine' }) })
+  await clock.advance(1500)
+  expect(await texts($)).toContain('Mine')
+
+  Object.assign(live, { path: '/t/two.jsonl', size: 5, text: '' })
+  await clock.advance(1500)
+  expect(await texts($)).not.toContain('Mine')
 })
 
 test('without one from the hooks, the title is the one the transcript holds last', async () => {
@@ -191,7 +232,7 @@ test('a clean tree says so, and a directory outside git has no CHANGES', async (
   state.git = { status: '', numstat: '', exitCode: 128 }
   await clock.advance(1500 * 10)
   const outside = await texts($)
-  expect(outside).toContain('~/projects/app')
+  expect(outside).toContain('~/projects')
   expect(outside).not.toContain('CHANGES')
 })
 
@@ -213,5 +254,5 @@ test('git runs again when the status line input changes, and otherwise every ten
   await clock.advance(1500)
   expect(runs()).toBe(first + 2)
   expect(gitRuns.at(-1)).toContain('/home/test/other')
-  expect(await texts($)).toContain('~/other')
+  expect(await texts($)).toContain('other')
 })
