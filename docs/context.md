@@ -51,6 +51,15 @@ All of commit `5e49fa3` was read except the start of `scrollbar.tsx` and the end
 - Its panel reads `~/.claude/statusline.sh`, which does not exist here. A wrapper script was considered and left out, because its Usage card already shows the quota.
 - Useful patterns to learn from: the fullscreen docking logic and git polling.
 
+## guardrails
+
+A second mod, `plugins/guardrails`, asks before Claude runs a destructive shell command; its README holds the scope and the limits. Kept apart from `quick-look`, which is only looks.
+
+- `$.ui.ask` opens its dialog in `bypass permissions` too; it rejects when dismissed and in `claude -p`.
+- A guard needs `.catch` that refuses: the engine skips a hook that fails and runs the tool.
+- `$.session.cwd()` follows a `cd` made by an earlier Bash call.
+- Replaying the Bash commands kept in `~/.claude/projects` through `findRisks` shows how often it would ask: 53 of 5,525 on 2026-12-26.
+
 ## Next step
 
 None agreed: every task in `odd/tasks/quick-look.md` is closed. Not redrawn yet: `Ask`, `CodeBlock`, `Welcome` and `ToolProgress`.
