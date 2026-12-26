@@ -86,7 +86,7 @@ export type DocsView = {
 
 declare module 'claude-code' {
   interface PluginState {
-    openskin: {
+    'quick-look': {
       statusLines: StatusLines
       tokenTurn: Tokens | null
       tokenSession: Tokens

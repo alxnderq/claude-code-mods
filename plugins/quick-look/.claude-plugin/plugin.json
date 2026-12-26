@@ -1,7 +1,7 @@
 {
-  "name": "openskin",
-  "version": "0.13.0",
-  "description": "An OpenCode-style transcript: prompts, tool calls and errors in barred blocks, Claude's replies on a background band with framed shell commands, and a '▣ Claude · model · duration' footer under each turn. The look and the command frames each have a switch; every color is an option.",
+  "name": "quick-look",
+  "version": "0.1.0",
+  "description": "A new look for the Claude Code CLI: barred transcript blocks, framed shell commands and a tabbed status panel. A fork of openskin.",
   "userConfig": {
     "opencodeStyle": {
       "type": "boolean",

@@ -21,7 +21,7 @@ const WORKTREES =
   `worktree ${ROOT}\nHEAD 0123\nbranch refs/heads/feat/tabs\n\n` +
   'worktree /home/test/projects/app-worktrees/review\nHEAD 4567\nbranch refs/heads/review\n\n' +
   'worktree /home/test/projects/app-worktrees/old\nHEAD 89ab\ndetached\n'
-const LOG = 'a1b2c3d\tfeat(openskin): add tabs\nb2c3d4e\tfix: keep the board\nc3d4e5f\tdocs: panel\nd4e5f6a\tchore: sync\ne5f6a7b\ttest: cards\n'
+const LOG = 'a1b2c3d\tfeat(quick-look): add tabs\nb2c3d4e\tfix: keep the board\nc3d4e5f\tdocs: panel\nd4e5f6a\tchore: sync\ne5f6a7b\ttest: cards\n'
 const README_DIFF =
   'diff --git a/README.md b/README.md\nindex 1111..2222 100644\n--- a/README.md\n+++ b/README.md\n' +
   '@@ -1,3 +1,6 @@\n # App\n-Old line\n+New line\n+Another\n+And more\n+The last\n'
@@ -90,7 +90,7 @@ test('numstat, grep counts, refs, worktrees and the log parse into what the tab 
     { path: '/home/test/projects/app-worktrees/review', branch: 'review' },
     { path: '/home/test/projects/app-worktrees/old', branch: null },
   ])
-  expect(parseLog(LOG)[0]).toEqual({ hash: 'a1b2c3d', subject: 'feat(openskin): add tabs' })
+  expect(parseLog(LOG)[0]).toEqual({ hash: 'a1b2c3d', subject: 'feat(quick-look): add tabs' })
   expect(parseLog(LOG)).toHaveLength(5)
 })
 
@@ -153,7 +153,7 @@ test('Log: the last five commits, short hash and subject on one line each', asyn
 
   const { ui, all } = await gitTab($)
   const commits = all.filter(text => /^[0-9a-f]{7} /.test(text))
-  expect(commits).toEqual(['a1b2c3d feat(openskin): add tabs', 'b2c3d4e fix: keep the board', 'c3d4e5f docs: panel', 'd4e5f6a chore: sync', 'e5f6a7b test: cards'])
+  expect(commits).toEqual(['a1b2c3d feat(quick-look): add tabs', 'b2c3d4e fix: keep the board', 'c3d4e5f docs: panel', 'd4e5f6a chore: sync', 'e5f6a7b test: cards'])
   expect((await ui.findAll({ type: 'Text', text: /^a1b2c3d$/ })).at(-1)?.props.color).toBe(THEME_DEFAULTS.accent)
   await ui.unmount()
 })

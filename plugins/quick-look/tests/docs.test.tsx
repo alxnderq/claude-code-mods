@@ -6,7 +6,7 @@ import { CWD, HOME, startSession, world } from './world'
 /** The project's docs index: beside the session folders, not in one. */
 const INDEX = `${HOME}/.cache/refined-claude-code/projects/-home-test-projects-app/docs.json`
 
-const TOOL = 'mcp__openskin__docs'
+const TOOL = 'mcp__quick-look__docs'
 
 /**
  * The status panel's world, plus what the docs tool needs: the tools registered, the session
@@ -29,7 +29,7 @@ const docsWorld = async ($: Engine, on: On, seed: Record<string, string> = {}) =
   })
   on('tool.register', ($, e) => {
     registered.push(e)
-    return { value: { tool: `mcp__openskin__${e.name}` } }
+    return { value: { tool: `mcp__quick-look__${e.name}` } }
   })
   on('classic.SessionStart', () => ({}))
   await startSession($, w.clock)

@@ -119,8 +119,8 @@ test('once the pane is closed, neither the timer nor a tool call reads git for t
   const shown = tabReads(gitRuns)
   expect(shown).toBe(2)
 
-  closePane('openskin-status')
-  expect(closed).toEqual(['openskin-status'])
+  closePane('quick-look-status')
+  expect(closed).toEqual(['quick-look-status'])
   await clock.advance(2500 * 4)
   await $.tool.call({ tool: 'Bash', command: 'git status' })
   await clock.advance(0)

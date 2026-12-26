@@ -5,7 +5,7 @@
  *
  * Changed for openskin: the meter is a section of the status panel, one row per window,
  * instead of a rotating entry in the prompt footer (so no rotation, display modes or hint
- * trimming), each row fitting the pane's width; its atoms live under openskin's state.
+ * trimming), each row fitting the pane's width; its atoms live under quick-look's state.
  */
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, SessionRateLimit } from 'claude-code'
@@ -13,8 +13,8 @@ import type { Limit } from '../../types'
 import type { Section, Span } from '../statusline'
 import type { Theme } from '../theme'
 
-const limits = atom({ plugin: 'openskin', key: 'usageLimits' } as const, [] as Limit[])
-const tick = atom({ plugin: 'openskin', key: 'usageTick' } as const, 0) // redraws the countdown
+const limits = atom({ plugin: 'quick-look', key: 'usageLimits' } as const, [] as Limit[])
+const tick = atom({ plugin: 'quick-look', key: 'usageTick' } as const, 0) // redraws the countdown
 
 const WINDOWS = ['five_hour', 'seven_day']
 const LABELS: Record<string, string> = { five_hour: '5h', seven_day: 'week' }

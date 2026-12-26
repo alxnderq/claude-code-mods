@@ -13,8 +13,8 @@ import type { Theme } from './theme'
 const PROJECTS = '.cache/refined-claude-code/projects'
 const MARKS = ['✓', '○', '◇']
 
-const board = atom({ plugin: 'openskin', key: 'board' } as const, [] as BoardLines)
-const summary = atom({ plugin: 'openskin', key: 'summary' } as const, '')
+const board = atom({ plugin: 'quick-look', key: 'board' } as const, [] as BoardLines)
+const summary = atom({ plugin: 'quick-look', key: 'summary' } as const, '')
 
 /**
  * The board and the summary of session `id`, in its folder under the project in `cwd` (the

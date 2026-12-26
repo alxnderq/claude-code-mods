@@ -23,11 +23,11 @@ const PROJECTS = '.cache/refined-claude-code/projects'
 /** The group of a document added with none. */
 export const DEFAULT_GROUP = 'Docs'
 
-/** The docs tool's short name; the model calls it as `mcp__openskin__docs`. */
+/** The docs tool's short name; the model calls it as `mcp__quick-look__docs`. */
 export const DOCS_TOOL_NAME = 'docs'
 
 /** The docs tool as the model calls it: `mcp__<plugin>__<name>`. */
-export const DOCS_TOOL = `mcp__openskin__${DOCS_TOOL_NAME}`
+export const DOCS_TOOL = `mcp__quick-look__${DOCS_TOOL_NAME}`
 
 export const DOCS_TOOL_DESCRIPTION = [
   "Keep this project's index of reference documents (architecture, design, notes, ODD files), shown to the user in the Docs tab of the status panel.",
@@ -208,8 +208,8 @@ export async function callDocsTool($: EngineInterface, store: DocsStore, input: 
 /** Document rows kept, at most; the pane shows fewer. */
 const DOC_ROWS = 1000
 
-const view = atom({ plugin: 'openskin', key: 'docsView' } as const, null as DocsView | null)
-const picked = atom({ plugin: 'openskin', key: 'docsPick' } as const, null as string | null)
+const view = atom({ plugin: 'quick-look', key: 'docsView' } as const, null as DocsView | null)
+const picked = atom({ plugin: 'quick-look', key: 'docsPick' } as const, null as string | null)
 
 /**
  * A document's text as the rows the tab shows: carriage returns and control characters gone, a tab

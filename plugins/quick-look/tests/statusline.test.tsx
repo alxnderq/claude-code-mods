@@ -3,11 +3,11 @@ import { outputLines, panelRows, parseAnsi } from '../hooks/statusline'
 
 /** What `~/.claude/statusline.sh` printed for a real session, escape codes and all. */
 const SCRIPT_OUTPUT =
-  '\u001b[36m[Opus 5.5]\u001b[0m 📁 openskin-claude-code | 🌿 main \u001b[32m+15\u001b[0m\n' +
+  '\u001b[36m[Opus 5.5]\u001b[0m 📁 quick-look-claude-code | 🌿 main \u001b[32m+15\u001b[0m\n' +
   '\u001b[32m██░░░░░░░░\u001b[0m 23% (233811/1000000) | \u001b[33m$32.15\u001b[0m | ⏱ 213m38s (api 77m12s) | \u001b[32m+1999\u001b[0m/\u001b[31m-401\u001b[0m\n'
 
 const BAND = {
-  plugin: 'openskin',
+  plugin: 'quick-look',
   component: 'AbovePrompt',
   requestId: 'above-prompt',
   props: {
@@ -27,7 +27,7 @@ test("the status line script's output becomes styled spans, escape codes gone", 
 
   expect(first).toEqual([
     { text: '[Opus 5.5]', color: 'cyan' },
-    { text: ' 📁 openskin-claude-code | 🌿 main ' },
+    { text: ' 📁 quick-look-claude-code | 🌿 main ' },
     { text: '+15', color: 'green' },
   ])
   expect(second?.map(span => span.color)).toEqual(['green', undefined, 'yellow', undefined, 'green', undefined, 'red'])
@@ -78,9 +78,9 @@ test('the panel draws the status line without its 5h and 7d parts', async ($, on
   // The first run of the script is not awaited by the start; the next tick finds it done.
   await clock.advance(1500)
   const ui = await $.ui.mount({
-    plugin: 'openskin',
+    plugin: 'quick-look',
     component: 'Pane',
-    requestId: 'openskin-status',
+    requestId: 'quick-look-status',
     surface: 'terminal',
     props: { title: 'Status', isFocused: false, bodyColumns: 40, placement: 'dock', scroll: { offset: 0, bodyRows: 30 }, view: {} },
   })
@@ -90,7 +90,7 @@ test('the panel draws the status line without its 5h and 7d parts', async ($, on
   expect(texts).toContain('$1.20')
   expect(texts.some(text => /5h:|7d:/.test(text ?? ''))).toBe(false)
   // The panel asks the script for its lines, which it leaves out of the docked session's own status line.
-  expect(JSON.stringify(runs[0])).toContain('"OPENSKIN_PANEL":"1"')
+  expect(JSON.stringify(runs[0])).toContain('"QUICK_LOOK_PANEL":"1"')
   await ui.unmount()
 })
 
@@ -123,7 +123,7 @@ test('docked in fullscreen, the panel marks the session so the script leaves the
   const ui = await $.ui.mount({ ...FULLSCREEN_BAND, surface: 'terminal' })
   await ui.findAll({ type: 'Text' })
 
-  expect(writes).toEqual(['/home/test/.cache/openskin/docked/session-1'])
+  expect(writes).toEqual(['/home/test/.cache/quick-look/docked/session-1'])
   await ui.unmount()
 })
 
@@ -152,7 +152,7 @@ const narrowing = async ($: Parameters<Parameters<typeof test>[1]>[0], on: Param
     calls.push('close')
     return { value: undefined }
   })
-  on('ui.panes', () => ({ value: isOpen ? [{ id: 'openskin-status', title: 'Status', isShown: true, isFocused: false, isPlaced }] : [] }))
+  on('ui.panes', () => ({ value: isOpen ? [{ id: 'quick-look-status', title: 'Status', isShown: true, isFocused: false, isPlaced }] : [] }))
   on('command.register', () => ({ value: { command: 'panel' } }))
   on('store.get', () => ({ value: undefined }))
   on('session.start', ($, e) => ({ cwd: e.cwd }))
@@ -171,7 +171,7 @@ const narrowing = async ($: Parameters<Parameters<typeof test>[1]>[0], on: Param
   return { calls, band, place: (placed: boolean) => (isPlaced = placed), closeByHand: () => (isOpen = false) }
 }
 
-const MARK = '/home/test/.cache/openskin/docked/session-1'
+const MARK = '/home/test/.cache/quick-look/docked/session-1'
 
 test('a terminal narrowed under the dock hides the panel until it widens, and the status line comes back whole', async ($, on) => {
   const { calls, band, place } = await narrowing($, on)

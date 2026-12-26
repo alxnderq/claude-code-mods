@@ -11,7 +11,7 @@ import type { ProjectStatus } from '../types'
  */
 export const GIT_EVERY = 10
 
-const project = atom({ plugin: 'openskin', key: 'project' } as const, null as ProjectStatus | null)
+const project = atom({ plugin: 'quick-look', key: 'project' } as const, null as ProjectStatus | null)
 
 /** `$HOME` and what is under it as `~`. */
 export const shortHome = (dir: string, home: string) =>

@@ -19,7 +19,7 @@ type Drawing = {
 }
 
 const message = (text: string, extra: { isSummary?: true } = {}) => ({
-  plugin: 'openskin',
+  plugin: 'quick-look',
   component: 'AssistantMessage' as const,
   requestId: 'msg-1',
   props: { text, isFirstOfReply: true, ...extra },
@@ -163,7 +163,7 @@ test('the system prompt asks Claude to tag every shell command fence, after the 
     traits: [],
   })
 
-  expect(sections.map(section => section.id)).toEqual(['intro', 'openskin:shell-fences'])
+  expect(sections.map(section => section.id)).toEqual(['intro', 'quick-look:shell-fences'])
   expect(sections.at(-1)).toMatchObject({ scope: 'session', text: expect.stringContaining('```bash') })
 })
 
@@ -195,7 +195,7 @@ test(
 
 function prompt(text: string, kind: 'composer' | 'bridge' | 'task-notification' | 'peer' = 'composer', isExpanded = false) {
   return {
-    plugin: 'openskin',
+    plugin: 'quick-look',
     component: 'UserMessage' as const,
     requestId: 'user-1',
     props: { text, origin: { kind }, isExpanded },
@@ -245,7 +245,7 @@ test('user rows that are not the person\'s own prompt keep the engine drawing', 
 // --- Tool rows ----------------------------------------------------------------
 
 const toolUse = {
-  plugin: 'openskin',
+  plugin: 'quick-look',
   component: 'ToolUse' as const,
   requestId: 'tool-1',
   props: {
@@ -260,14 +260,14 @@ const toolUse = {
 }
 
 const toolResult = {
-  plugin: 'openskin',
+  plugin: 'quick-look',
   component: 'ToolResult' as const,
   requestId: 'tool-1',
   props: { tool_use_id: 'tool-1', tool: 'Bash', output: { stdout: 'a\nb', stderr: '' }, isErrored: false, isExpanded: true },
 }
 
 const toolGroup = (isExpanded: boolean) => ({
-  plugin: 'openskin',
+  plugin: 'quick-look',
   component: 'ToolGroup' as const,
   requestId: 'group-1',
   props: {
@@ -330,7 +330,7 @@ test('a folded tool group is one tool block; an unfolded one leaves its calls to
 // --- Error rows ---------------------------------------------------------------
 
 const commandOutput = (isErrored: boolean) => ({
-  plugin: 'openskin',
+  plugin: 'quick-look',
   component: 'CommandOutput' as const,
   requestId: 'cmd-1',
   props: { command: 'deploy', args: '', text: 'Error: deploy failed', isErrored },
@@ -364,7 +364,7 @@ test("a slash command's error line is an error-barred block with muted text; oth
 // --- Turn footer --------------------------------------------------------------
 
 const turnDuration = (durationMs: number, extra: Record<string, unknown> = {}) => ({
-  plugin: 'openskin',
+  plugin: 'quick-look',
   component: 'TurnDuration' as const,
   requestId: 'turn-1',
   props: { word: 'Baked', durationMs, isExpanded: true, ...extra },

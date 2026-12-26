@@ -15,7 +15,7 @@ export const TABS: readonly { id: PanelTab; label: string; hotkey: string }[] = 
   { id: 'docs', label: 'Docs', hotkey: 'd' },
 ]
 
-const shown = atom({ plugin: 'openskin', key: 'tab' } as const, 'panel' as PanelTab)
+const shown = atom({ plugin: 'quick-look', key: 'tab' } as const, 'panel' as PanelTab)
 
 /** The tab `/panel` names (any case, spaces around ignored), null for none of them. */
 export const tabNamed = (name: string): PanelTab | null => {

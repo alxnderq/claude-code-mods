@@ -25,7 +25,7 @@ export const register: Register = (on, options) => {
     })
   }
 
-  // Where the transcript's viewport is, for the panel's scrollbar. The rows openskin draws note it in
+  // Where the transcript's viewport is, for the panel's scrollbar. The rows quick-look draws note it in
   // their own hooks (a component takes one hook, so a second mod could sit above and never run);
   // the others get a hook that only notes it.
   const tracker = createTracker()

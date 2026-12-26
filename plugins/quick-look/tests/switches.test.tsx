@@ -10,7 +10,7 @@ type Drawing = {
 }
 
 const message = (text: string, extra: { isSummary?: true } = {}) => ({
-  plugin: 'openskin',
+  plugin: 'quick-look',
   component: 'AssistantMessage' as const,
   requestId: 'msg-1',
   props: { text, isFirstOfReply: true, ...extra },
@@ -89,7 +89,7 @@ const rows = [
 
 /** Mounts one of `rows`; its props are a union the kit's per-component typing can't narrow. */
 const mountRow = ($: Engine, row: (typeof rows)[number], surface: (typeof SURFACES)[number]) =>
-  $.ui.mount({ plugin: 'openskin', requestId: 'row-1', ...row, surface } as Parameters<Engine['ui']['mount']>[0])
+  $.ui.mount({ plugin: 'quick-look', requestId: 'row-1', ...row, surface } as Parameters<Engine['ui']['mount']>[0])
 
 test('with opencodeStyle off, prompts, tool rows, errors and the turn line keep the engine drawing', { options: { opencodeStyle: false } }, async ($, on) => {
   on('session.model', () => ({ value: 'claude-opus-5-5' }))
@@ -171,7 +171,7 @@ test('with opencodeStyle off, a summary row keeps the engine drawing untouched',
 test('with opencodeStyle off, the system prompt still asks for tagged shell fences', { options: { opencodeStyle: false } }, async ($, on) => {
   on('prompt.compose', () => ({ sections: [{ id: 'intro', text: 'You are Claude Code.', scope: 'shared' as const }] }))
 
-  expect(await compose($)).toEqual(['intro', 'openskin:shell-fences'])
+  expect(await compose($)).toEqual(['intro', 'quick-look:shell-fences'])
 })
 
 // --- commandFrames off ------------------------------------------------------------

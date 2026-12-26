@@ -10,9 +10,9 @@ const BOARD = `${PROJECT}/session-1/board.md`
 const SUMMARY = `${PROJECT}/session-1/summary.md`
 
 const PANE = {
-  plugin: 'openskin',
+  plugin: 'quick-look',
   component: 'Pane',
-  requestId: 'openskin-status',
+  requestId: 'quick-look-status',
   surface: 'terminal',
   props: { title: 'Status', isFocused: false, bodyColumns: 40, placement: 'dock', scroll: { offset: 0, bodyRows: 30 }, view: {} },
 } as const

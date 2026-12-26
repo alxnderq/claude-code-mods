@@ -6,7 +6,7 @@
  * Changed for openskin: the meter is a card of the status panel instead of a line at
  * the right end of the band above the prompt, drawn as the status line's ten-cell bar in the
  * theme's colors; its thresholds are the `contextWarnAt` and `contextDangerAt` options, and its
- * atom lives under openskin's state.
+ * atom lives under quick-look's state.
  */
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, PluginOptions, SessionContextUsage, SessionMeasureInput, Timer } from 'claude-code'
@@ -19,7 +19,7 @@ const WARN_AT = 50
 const DANGER_AT = 75
 const CELLS = 10
 
-const percent = atom({ plugin: 'openskin', key: 'contextFill' } as const, null as Fill)
+const percent = atom({ plugin: 'quick-look', key: 'contextFill' } as const, null as Fill)
 
 /** The bar's color: the accent while there is room, yellow when it is time to /compact, the error color for a new session. */
 export const contextColor = (value: number, warnAt: number, dangerAt: number, theme: Theme) =>

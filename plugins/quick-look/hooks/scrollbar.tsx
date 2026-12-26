@@ -171,7 +171,7 @@ export function drawScrollbar(
 /** The transcript's components that report `onScreen` and are worth a place on the bar. */
 export const TRACKED = ['UserMessage', 'AssistantMessage', 'ToolUse', 'ToolGroup', 'CommandOutput'] as const
 
-/** Hooks that only note the position of the rows no other openskin hook owns (`skip` names those). */
+/** Hooks that only note the position of the rows no other quick-look hook owns (`skip` names those). */
 export const trackRows = (on: On, tracker: Tracker, skip: readonly string[]) => {
   for (const component of TRACKED) {
     if (skip.includes(component)) continue

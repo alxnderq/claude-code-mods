@@ -100,7 +100,7 @@ test('/panel with no tab opens the panel as before: at once, without asking for 
 
   const { text } = await $.command.run(typed(''))
   expect(text).toBe('Status panel opened.')
-  expect(opened).toEqual([{ id: 'openskin-status', title: 'Status' }])
+  expect(opened).toEqual([{ id: 'quick-look-status', title: 'Status' }])
   await clock.advance(100)
   expect(opened).toHaveLength(1)
   expect(closed).toEqual([])
@@ -116,7 +116,7 @@ test('/panel <tab> shows that tab and opens the panel with the keys once the com
   // Focus asked inside the command is refused (the composer is busy): the open comes after.
   expect(opened).toEqual([])
   await clock.advance(100)
-  expect(opened).toEqual([{ id: 'openskin-status', title: 'Status', focus: true }])
+  expect(opened).toEqual([{ id: 'quick-look-status', title: 'Status', focus: true }])
   expect(await texts($)).toContain('No summary yet: /summ writes one.')
 })
 
@@ -127,8 +127,8 @@ test('/panel <tab> while the panel is open closes it first, so the new opening g
 
   await $.command.run(typed('git'))
   await clock.advance(100)
-  expect(closed).toEqual(['openskin-status'])
-  expect(opened.at(-1)).toEqual({ id: 'openskin-status', title: 'Status', focus: true })
+  expect(closed).toEqual(['quick-look-status'])
+  expect(opened.at(-1)).toEqual({ id: 'quick-look-status', title: 'Status', focus: true })
   expect(await texts($)).not.toContain('✿ Status')
 })
 

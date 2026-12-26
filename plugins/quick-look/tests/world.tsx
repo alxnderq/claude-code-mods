@@ -12,9 +12,9 @@ export const BOARD = `${HOME}/.cache/refined-claude-code/projects/-home-test-pro
 /** The panel as a docked, unfocused pane `rows` tall. */
 export const pane = (rows = 30, isFocused = false) =>
   ({
-    plugin: 'openskin',
+    plugin: 'quick-look',
     component: 'Pane',
-    requestId: 'openskin-status',
+    requestId: 'quick-look-status',
     surface: 'terminal',
     props: { title: 'Status', isFocused, bodyColumns: 60, placement: 'dock', scroll: { offset: 0, bodyRows: rows }, view: {} },
   }) as const

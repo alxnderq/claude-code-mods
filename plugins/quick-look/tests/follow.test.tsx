@@ -8,7 +8,7 @@ const HOME = '/home/test'
 const SETTINGS = `${HOME}/.claude/settings.json`
 const TICK = 1500
 
-/** The options a session registered openskin with in these tests: the manifest's defaults, panel off. */
+/** The options a session registered quick-look with in these tests: the manifest's defaults, panel off. */
 const OPTIONS = { statusPanel: false } as const
 const REGISTERED = { ...THEME_DEFAULTS, statusPanel: false }
 
@@ -16,9 +16,9 @@ const REGISTERED = { ...THEME_DEFAULTS, statusPanel: false }
 const typed = (args: string) =>
   ({ command: 'skin', args, origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 100 } }) as const
 
-/** A settings file holding openskin's options under its installed id, and Claude Code's theme. */
+/** A settings file holding quick-look's options under its installed id, and Claude Code's theme. */
 const settings = (options: Record<string, unknown>, theme = 'dark') =>
-  JSON.stringify({ theme, pluginConfigs: { 'openskin@refined-claude-code': { options } }, permissions: { allow: [] } }, null, 2)
+  JSON.stringify({ theme, pluginConfigs: { 'quick-look@refined-claude-code': { options } }, permissions: { allow: [] } }, null, 2)
 
 /**
  * Everything beneath the mod: the clock, the home, the session id, a store, a file system in memory
@@ -69,9 +69,9 @@ function world(on: On, env: Record<string, string> = { HOME }) {
 
 const startSession = ($: Engine) => $.session.start({ cwd: '/project', surface: 'terminal', isInteractive: true })
 
-test("openskin's options are read from its installed id, whatever the marketplace", async () => {
-  expect(ownOptions({ pluginConfigs: { 'openskin@refined-claude-code': { options: { accent: '#fff' } } } })).toEqual({ accent: '#fff' })
-  expect(ownOptions({ pluginConfigs: { openskin: { options: { accent: '#000' } } } })).toEqual({ accent: '#000' })
+test("quick-look's options are read from its installed id, whatever the marketplace", async () => {
+  expect(ownOptions({ pluginConfigs: { 'quick-look@refined-claude-code': { options: { accent: '#fff' } } } })).toEqual({ accent: '#fff' })
+  expect(ownOptions({ pluginConfigs: { 'quick-look': { options: { accent: '#000' } } } })).toEqual({ accent: '#000' })
   expect(ownOptions({ pluginConfigs: { 'other@x': { options: { accent: '#000' } } } })).toBeUndefined()
   expect(ownOptions({})).toBeUndefined()
   expect(ownOptions(null)).toBeUndefined()
@@ -83,7 +83,7 @@ test('only the options whose values differ from the registered ones drift', asyn
   expect(driftedKeys({}, REGISTERED)).toEqual([])
 })
 
-test("an edit of openskin's options outside the session reloads it, once, within a couple of ticks", { options: OPTIONS }, async ($, on) => {
+test("an edit of quick-look's options outside the session reloads it, once, within a couple of ticks", { options: OPTIONS }, async ($, on) => {
   const w = world(on)
   w.write(SETTINGS, settings({ ...THEME_DEFAULTS }))
   await startSession($)
@@ -102,7 +102,7 @@ test("an edit of openskin's options outside the session reloads it, once, within
   expect(w.sets).toEqual({})
 })
 
-test('a file rewritten with the values openskin already has changes nothing', { options: OPTIONS }, async ($, on) => {
+test('a file rewritten with the values quick-look already has changes nothing', { options: OPTIONS }, async ($, on) => {
   const w = world(on)
   w.write(SETTINGS, settings({ accent: THEME_DEFAULTS.accent }))
   await startSession($)
@@ -144,7 +144,7 @@ test('a file that is missing or not JSON (caught mid-write) changes nothing', { 
   await startSession($)
   await w.clock.advance(TICK * 2)
 
-  w.write(SETTINGS, '{ "pluginConfigs": { "openskin@refined-claude-code": { "options": { "accent": "#bb')
+  w.write(SETTINGS, '{ "pluginConfigs": { "quick-look@refined-claude-code": { "options": { "accent": "#bb')
   await w.clock.advance(TICK * 4)
   expect(w.reloads).toEqual([])
 })
@@ -185,8 +185,8 @@ test('/skin with settings in step sets the preset, never the panel background', 
   await $.command.run(typed('nord'))
 
   expect(w.reloads).toEqual([])
-  expect(Object.keys(w.sets)).not.toContain('openskin.panelBackground')
-  expect(w.sets['openskin.accent']).toBe('#88c0d0')
+  expect(Object.keys(w.sets)).not.toContain('quick-look.panelBackground')
+  expect(w.sets['quick-look.accent']).toBe('#88c0d0')
 })
 
 test('/skin goes ahead when the drift was already reloaded and stays (another settings layer wins)', { options: OPTIONS }, async ($, on) => {
@@ -202,5 +202,5 @@ test('/skin goes ahead when the drift was already reloaded and stays (another se
 
   await $.command.run(typed('nord'))
   expect(w.reloads).toEqual(['reload-plugins'])
-  expect(w.sets['openskin.accent']).toBe('#88c0d0')
+  expect(w.sets['quick-look.accent']).toBe('#88c0d0')
 })

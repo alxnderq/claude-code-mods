@@ -2,7 +2,7 @@ import type { Elements, RenderChildren } from 'claude-code'
 import type { Theme } from './theme'
 
 /**
- * Markdown tables in a reply, drawn by openskin on the terminal. The engine lays a table out for
+ * Markdown tables in a reply, drawn by quick-look on the terminal. The engine lays a table out for
  * the whole screen, not for the transcript column beside a docked pane, so a wide one breaks
  * every row there. Drawn as boxes, each column starts at its natural width and shrinks with the
  * column it sits in, its cells wrapping inside themselves: the layout fits it, with no state on

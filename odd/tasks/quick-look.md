@@ -1,0 +1,34 @@
+# quick-look
+
+Objective: a fork of openskin that makes Claude Code look like `docs/reference/gentle-shell.png`.
+Branch: `main`, no commits yet (the user has not asked for one). Delivery: ask-on-risk.
+Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/quick-look`.
+
+## Specs
+
+- S1. Fork openskin as `plugins/quick-look`, renamed, with its tests passing and the MIT credits kept.
+- S2. Swap the plugins: openskin disabled, `quick-look` enabled, never both.
+- S3. Transcript colors follow the reference; the user's prompts get a background of their own, separate from tool blocks. A `plum` preset joins `/skin`.
+- S4. The panel's main tab shows the project and session title, then AGENTS, CHANGES and STATS; INTEGRATIONS only if a mod can read a status for it (to investigate). The Git, Summary and Docs tabs and the scrollbar stay.
+- S5. Bottom bar: branch, model, effort, `ctx` meter, cost, and `usage 5h` / `week` with their reset times. No profile. In a narrow window the reset times hide first. `ai-usage claude-statusline` keeps running.
+- S6. `✿ waiting for input` above the prompt and the placeholder `type, or / for commands`; the symbol and both texts are options.
+- S7. The mod is agnostic: no mention of Gentle Shell in its name, code or texts.
+- Out of scope: the Subscriptions box and `alt+u` (dropped by the user), and the better-claude behavior plugins.
+
+## Tasks
+
+- [x] T1 (S1, inline): copy, rename, credits, marketplace entry. Evidence in the log.
+- [ ] T2 (S2, inline): swap the installed plugins.
+- [ ] T3 (S3, inline): colors and preset.
+- [ ] T4 (S4, inline): panel.
+- [ ] T5 (S5, inline): bottom bar.
+- [ ] T6 (S6, inline): waiting row and placeholder.
+
+## Log
+
+- L1 (2026-12-26), user: "y como reemplazariamos openskin, manteniendo sus features?"
+- 2026-12-26, user on the Subscriptions box: "pero, seria necesario? si aqui es claude code y es la unica suscripcion. para que me serviria esto?"
+- 2026-12-26, user on "¿Arranco con el paso 1: copiar openskin, renombrarlo y correr sus tests?": "si"
+- 2026-12-26, T1: openskin's 197 tests passed before the copy. The rename broke two test fixtures (an unquoted `gentle-look` key, and a column width that depends on the name's length); both were corrected. The 18 type warnings of `validate` are the original's.
+- 2026-12-26, user on the first name, `gentle-look`: "gentle-look no me suena, porque no quiero que este amarrado a gentle-shell, sino que sea lo mas agnostico posible"
+- 2026-12-26, user: "quick-lock, llamalo asi..." The fork was renamed from `gentle-look`.

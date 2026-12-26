@@ -179,9 +179,9 @@ test('a click with no message known scrolls nothing', async () => {
 // --- the panel's column ------------------------------------------------------
 
 const PANE = {
-  plugin: 'openskin',
+  plugin: 'quick-look',
   component: 'Pane' as const,
-  requestId: 'openskin-status',
+  requestId: 'quick-look-status',
   surface: 'terminal' as const,
   props: {
     title: 'Status',
@@ -194,7 +194,7 @@ const PANE = {
 }
 
 const prompt = (requestId: string, onScreen: { first: number; last: number; of: number } | null) => ({
-  plugin: 'openskin',
+  plugin: 'quick-look',
   component: 'UserMessage' as const,
   requestId,
   surface: 'terminal' as const,

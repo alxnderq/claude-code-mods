@@ -26,7 +26,7 @@ import type { PanelTab, StatusLines } from '../types'
 /**
  * The status panel docked beside the transcript in fullscreen. Claude Code runs the person's
  * `~/.claude/statusline.sh`, which keeps each session's latest input in SESSIONS; a timer
- * runs the script again on this session's input whenever it changes (with OPENSKIN_PANEL
+ * runs the script again on this session's input whenever it changes (with QUICK_LOOK_PANEL
  * set, so it prints) and keeps the output in `$.state`, which the panel draws from (a render
  * hook cannot write state itself). Once docked, the panel marks the session in DOCKED and the
  * script prints nothing for Claude Code's own status line, which would repeat the panel.
@@ -42,8 +42,8 @@ import type { PanelTab, StatusLines } from '../types'
  * Status, is the mod's own: the project's directory, branch and uncommitted changes from
  * `./project` (git run on the same timer), then the status line's rows.
  */
-const SESSIONS = '.cache/openskin/sessions'
-const DOCKED = '.cache/openskin/docked'
+const SESSIONS = '.cache/quick-look/sessions'
+const DOCKED = '.cache/quick-look/docked'
 const SCRIPT = '.claude/statusline.sh'
 const REFRESH_MS = 1500
 const SCROLLBAR_MS = 250
@@ -51,16 +51,16 @@ const SCROLLBAR_MS = 250
 const GIT_TAB_MS = 2500
 /** How often the Docs tab reads the index and the open document while it is shown; never while another tab is. */
 const DOCS_TAB_MS = 2500
-const PANE = 'openskin-status'
+const PANE = 'quick-look-status'
 /** The fullscreen terminal's width from which the engine docks a pane beside the transcript. */
 const DOCK_COLUMNS = 110
 /** How long `/panel <tab>` waits after answering before it opens the panel with the keys. */
 const OPEN_DELAY_MS = 100
 const SEPARATOR = / \| /
 
-const statusLines = atom({ plugin: 'openskin', key: 'statusLines' } as const, [])
+const statusLines = atom({ plugin: 'quick-look', key: 'statusLines' } as const, [])
 // Counts the changes of the transcript scrollbar's tracker: a render hook cannot write state, so a timer does.
-const scrollbarTick = atom({ plugin: 'openskin', key: 'scrollbarTick' } as const, 0)
+const scrollbarTick = atom({ plugin: 'quick-look', key: 'scrollbarTick' } as const, 0)
 
 /** A run of text in one style, as the ANSI codes before it left the style. */
 export type Span = {
@@ -286,7 +286,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
 
         const { exitCode, stdout } = await $.process.run([script], {
           stdin: json,
-          env: { OPENSKIN_PANEL: '1' },
+          env: { QUICK_LOOK_PANEL: '1' },
           timeoutMs: 10_000,
         })
         if (exitCode !== 0) return

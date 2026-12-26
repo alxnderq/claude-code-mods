@@ -6,7 +6,7 @@ const MUTED = '#7f7f8a'
 type Found = { props: Record<string, unknown>; text: string }
 
 const message = (text: string) => ({
-  plugin: 'openskin',
+  plugin: 'quick-look',
   component: 'AssistantMessage' as const,
   requestId: 'msg-1',
   props: { text, isFirstOfReply: true },
@@ -17,7 +17,7 @@ const TABLE = [
   '',
   '| Mod | What it does |',
   '|-----|:------------:|',
-  '| openskin | The **OpenCode** look and the panel |',
+  '| quick-look | The **OpenCode** look and the panel |',
   '| board | `/board` keeps a list |',
   '| summarize | A summary |',
   '',
@@ -48,7 +48,7 @@ test('a table in a terminal reply is drawn as a grid of columns that start at th
   // Each cell is its column's longest text plus a column of padding each side, and may shrink,
   // so a row narrower than that wraps inside its cells instead of breaking.
   const all = cells(await ui.findAll({ type: 'Box' }))
-  expect(all.map(cell => cell.props.width)).toEqual([11, 33, 11, 33, 11, 33, 11, 33])
+  expect(all.map(cell => cell.props.width)).toEqual([12, 33, 12, 33, 12, 33, 12, 33])
   expect(all.every(cell => typeof cell.props.minWidth === 'number' && (cell.props.minWidth as number) >= 3)).toBe(true)
 
   // The grid, in the muted color: a rule above the table, under the header, between the rows
@@ -56,7 +56,7 @@ test('a table in a terminal reply is drawn as a grid of columns that start at th
   const joints = await ui.findAll({ type: 'Text', text: /^[┌┬┐├┼┤└┴┘]$/ })
   expect(joints.map(joint => joint.text).join('')).toBe('┌┬┐├┼┤├┼┤├┼┤└┴┘')
   const rules = await ui.findAll({ type: 'Text', text: /^─+$/ })
-  expect(rules.map(rule => rule.text.length)).toEqual([11, 33, 11, 33, 11, 33, 11, 33, 11, 33])
+  expect(rules.map(rule => rule.text.length)).toEqual([12, 33, 12, 33, 12, 33, 12, 33, 12, 33])
 
   // A column line on each side of every cell, as tall as the row: as many lines as the longest
   // cell could wrap to, cut to the row's height by the Box that holds it.

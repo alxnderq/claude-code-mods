@@ -19,8 +19,8 @@ const COUNTED = 50
 /** Diff rows kept, at most; the pane shows fewer. */
 const DIFF_ROWS = 1000
 
-const view = atom({ plugin: 'openskin', key: 'gitView' } as const, null as GitView | null)
-const picked = atom({ plugin: 'openskin', key: 'gitPick' } as const, null as GitPick | null)
+const view = atom({ plugin: 'quick-look', key: 'gitView' } as const, null as GitView | null)
+const picked = atom({ plugin: 'quick-look', key: 'gitPick' } as const, null as GitPick | null)
 
 type Entry = { code: string; path: string }
 type Branch = NonNullable<GitView['branch']>

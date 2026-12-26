@@ -4,7 +4,7 @@
  * Copyright (c) 2026 Miguel Ángel Durán (midudev), MIT License (see ../../NOTICE).
  *
  * Changed for openskin: the meter is a section of the status panel instead of a suffix
- * of the hint line, and its atoms live under openskin's state.
+ * of the hint line, and its atoms live under quick-look's state.
  */
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, ModelUsage } from 'claude-code'
@@ -12,8 +12,8 @@ import type { Tokens } from '../../types'
 import type { Section, Span } from '../statusline'
 
 const ZERO: Tokens = { input: 0, output: 0, cached: 0 }
-const turn = atom({ plugin: 'openskin', key: 'tokenTurn' } as const, null as Tokens | null)
-const session = atom({ plugin: 'openskin', key: 'tokenSession' } as const, ZERO)
+const turn = atom({ plugin: 'quick-look', key: 'tokenTurn' } as const, null as Tokens | null)
+const session = atom({ plugin: 'quick-look', key: 'tokenSession' } as const, ZERO)
 
 /** "340", "1.2k": a count as the meter writes it. */
 export const short = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : `${n}`)

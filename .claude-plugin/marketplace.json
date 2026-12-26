@@ -2,5 +2,11 @@
   "name": "claude-code-mods",
   "owner": { "name": "alxnderq" },
   "metadata": { "description": "Personal mods for the Claude Code CLI." },
-  "plugins": []
+  "plugins": [
+    {
+      "name": "quick-look",
+      "source": "./plugins/quick-look",
+      "description": "A new look for the Claude Code CLI. A fork of openskin."
+    }
+  ]
 }

@@ -29,7 +29,7 @@ const docsWorld = (on: On) => {
     w.write(e.path, e.text)
     return { value: undefined }
   })
-  on('tool.register', ($, e) => ({ value: { tool: `mcp__openskin__${e.name}` } }))
+  on('tool.register', ($, e) => ({ value: { tool: `mcp__quick-look__${e.name}` } }))
   return { ...w, writes }
 }
 
@@ -65,7 +65,7 @@ test('/panel docs opens the panel on the Docs tab with the keys, and names every
   const { text } = await $.command.run(typed('docs'))
   expect(text).toBe('Status panel opened on Docs: p, g, s and d switch tabs while it has the keys.')
   await clock.advance(100)
-  expect(opened).toEqual([{ id: 'openskin-status', title: 'Status', focus: true }])
+  expect(opened).toEqual([{ id: 'quick-look-status', title: 'Status', focus: true }])
   expect(await texts($)).toContain('No documents yet: Claude adds them with the docs tool.')
 })
 
@@ -206,7 +206,7 @@ test('a docs tool call while the Docs tab is shown redraws the list at once', as
   await startSession($, clock)
   await openDocs($)
 
-  await $.tool.call({ tool: 'mcp__openskin__docs', action: 'add', path: 'docs/architecture.md', group: 'Architecture' })
+  await $.tool.call({ tool: 'mcp__quick-look__docs', action: 'add', path: 'docs/architecture.md', group: 'Architecture' })
   await clock.advance(0)
   expect(await texts($)).toContain('docs/architecture.md missing')
 })
@@ -232,7 +232,7 @@ test('while another tab is shown, or the pane is closed, the Docs tab reads noth
 
   await press($, 'tab:docs')
   const again = indexReads(reads)
-  closePane('openskin-status')
+  closePane('quick-look-status')
   await clock.advance(2500 * 4)
   await $.tool.call({ tool: 'Bash', command: 'ls' })
   await clock.advance(0)

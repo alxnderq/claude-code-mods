@@ -77,13 +77,13 @@ test('/skin <name> sets the theme and every color option of that preset', async 
 
   expect(sets).toEqual({
     theme: 'dark',
-    'openskin.accent': '#88c0d0',
-    'openskin.surface': '#3b4252',
-    'openskin.toolBar': '#4c566a',
-    'openskin.error': '#bf616a',
-    'openskin.muted': '#81a1c1',
-    'openskin.command': '#a3be8c',
-    'openskin.background': '#2e3440',
+    'quick-look.accent': '#88c0d0',
+    'quick-look.surface': '#3b4252',
+    'quick-look.toolBar': '#4c566a',
+    'quick-look.error': '#bf616a',
+    'quick-look.muted': '#81a1c1',
+    'quick-look.command': '#a3be8c',
+    'quick-look.background': '#2e3440',
   })
   expect(text).toMatch(/nord/)
 })
@@ -98,7 +98,7 @@ test('a light preset switches Claude Code to its light theme', async ($, on) => 
   await $.command.run(typed('catppuccin-latte'))
 
   expect(sets.theme).toBe('light')
-  expect(sets['openskin.background']).toBe('#e6e9ef')
+  expect(sets['quick-look.background']).toBe('#e6e9ef')
 })
 
 test('/skin alone lists every preset and changes nothing', async ($, on) => {

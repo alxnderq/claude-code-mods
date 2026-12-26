@@ -3,7 +3,7 @@ import { catchUp, startFollowing } from './follow'
 import { THEME_DEFAULTS, type Theme, UNSKINNED } from './theme'
 
 /**
- * A color preset: every openskin color option but those the person keeps whatever the preset
+ * A color preset: every quick-look color option but those the person keeps whatever the preset
  * (UNSKINNED), plus Claude Code's own `theme` to match.
  */
 export type Preset = Omit<Theme, (typeof UNSKINNED)[number]> & { theme: 'dark' | 'light' }
@@ -31,12 +31,12 @@ const presetList = () =>
     .join('\n')
 
 /**
- * Sets Claude Code's theme first (a row of its own, no reload), then each openskin color
+ * Sets Claude Code's theme first (a row of its own, no reload), then each quick-look color
  * option, which reloads the mod with the new colors. A refused row is named, the rest applied.
  */
 async function applyPreset($: EngineInterface, name: string, preset: Preset) {
   const { theme, ...colors } = preset
-  const rows: [string, string][] = [['theme', theme], ...Object.entries(colors).map(([field, value]): [string, string] => [`openskin.${field}`, value])]
+  const rows: [string, string][] = [['theme', theme], ...Object.entries(colors).map(([field, value]): [string, string] => [`quick-look.${field}`, value])]
   const refused: string[] = []
 
   for (const [key, value] of rows) {
@@ -63,7 +63,7 @@ export const registerSkin = (on: On, options: PluginOptions) => {
   let isApplying = false
 
   on('session.start', { isInteractive: true }, async ($, e, next) => {
-    await $.command.register({ name: 'skin', description: "Switch openskin's colors to a preset", argumentHint: '[preset]' })
+    await $.command.register({ name: 'skin', description: "Switch quick-look's colors to a preset", argumentHint: '[preset]' })
     await startFollowing($, options, () => isApplying).catch(() => undefined)
     return next(e)
   })

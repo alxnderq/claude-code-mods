@@ -32,9 +32,9 @@ const USAGE = {
 }
 
 const PANE = {
-  plugin: 'openskin',
+  plugin: 'quick-look',
   component: 'Pane',
-  requestId: 'openskin-status',
+  requestId: 'quick-look-status',
   surface: 'terminal',
   props: {
     title: 'Status',

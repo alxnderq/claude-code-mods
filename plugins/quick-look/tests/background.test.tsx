@@ -9,7 +9,7 @@ type Drawing = {
 }
 
 const message = (text: string, extra: { isSummary?: true } = {}) => ({
-  plugin: 'openskin',
+  plugin: 'quick-look',
   component: 'AssistantMessage' as const,
   requestId: 'msg-1',
   props: { text, isFirstOfReply: true, ...extra },

@@ -4,7 +4,7 @@ const FULLSCREEN = { columns: 200, rows: 50, isFullscreen: true }
 const MAIN_SCREEN = { columns: 120, rows: 40, isFullscreen: false }
 
 const reply = (text: string, extra: Record<string, unknown> = {}) => ({
-  plugin: 'openskin',
+  plugin: 'quick-look',
   surface: 'terminal' as const,
   component: 'AssistantMessage' as const,
   requestId: 'msg-1',

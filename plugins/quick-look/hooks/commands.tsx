@@ -9,7 +9,7 @@ const LOOKS_LIKE_COMMAND = /^\s*(!|\$\s|sudo\s)/
 
 // Asks for tagged fences at the source, so commands that open with none of those still get framed.
 export const SHELL_FENCE_RULE = {
-  id: 'openskin:shell-fences',
+  id: 'quick-look:shell-fences',
   text:
     'When you give the person a shell command to run, put it in its own fenced code block tagged with ' +
     'its shell language (```bash), never an untagged fence or inline code, so the interface frames it as a command.',

@@ -1,7 +1,7 @@
 import type { EngineInterface, PluginOptions } from 'claude-code'
 
 /**
- * Keeps an open session in step with openskin's options as `settings.json` holds them.
+ * Keeps an open session in step with quick-look's options as `settings.json` holds them.
  *
  * Claude Code reloads the mod by itself when its options change in that file, but only while it
  * still watches the file: a session started before `settings.json` was replaced (say, by a symlink
@@ -9,7 +9,7 @@ import type { EngineInterface, PluginOptions } from 'claude-code'
  * colors and, worse, writes its stale copy back whole on the next settings change it makes, `/skin`
  * included, undoing what was edited outside it.
  *
- * So a timer reads the file whenever its mtime changes and compares openskin's options there, and
+ * So a timer reads the file whenever its mtime changes and compares quick-look's options there, and
  * Claude Code's `theme`, with what the session holds. A difference that outlasts one tick (time for
  * Claude Code's own reload) runs `/reload-plugins`, which re-reads the settings without writing
  * anything. Each difference is reloaded once per session, so one another settings layer keeps in
@@ -32,15 +32,15 @@ export type Drift = { signature: string }
 const isRecord = (value: unknown): value is Settings => typeof value === 'object' && value !== null && !Array.isArray(value)
 
 /**
- * openskin's options in the settings file: under its installed id (`openskin@<marketplace>`), or
- * `openskin` / `openskin@inline` when loaded from a folder. `undefined` when there are none.
+ * quick-look's options in the settings file: under its installed id (`quick-look@<marketplace>`), or
+ * `quick-look` / `quick-look@inline` when loaded from a folder. `undefined` when there are none.
  */
 export const ownOptions = (settings: unknown): Settings | undefined => {
   if (!isRecord(settings) || !isRecord(settings.pluginConfigs)) return undefined
   const configs = settings.pluginConfigs
-  const ids = Object.keys(configs).filter(id => id === 'openskin' || id.startsWith('openskin@'))
+  const ids = Object.keys(configs).filter(id => id === 'quick-look' || id.startsWith('quick-look@'))
   // An installed id first: that is the one Claude Code reads for an installed plugin.
-  const id = ids.find(id => id.startsWith('openskin@') && id !== 'openskin@inline') ?? ids[0]
+  const id = ids.find(id => id.startsWith('quick-look@') && id !== 'quick-look@inline') ?? ids[0]
   const entry = id === undefined ? undefined : configs[id]
   return isRecord(entry) && isRecord(entry.options) ? entry.options : undefined
 }
@@ -58,7 +58,7 @@ export async function settingsPath($: EngineInterface): Promise<string | undefin
 }
 
 /**
- * Reads the settings file and compares openskin's options and the theme there with the session's:
+ * Reads the settings file and compares quick-look's options and the theme there with the session's:
  * `null` when they agree or the file cannot be read or parsed (a write caught halfway).
  */
 export async function readDrift($: EngineInterface, path: string, registered: PluginOptions): Promise<Drift | null> {
@@ -110,7 +110,7 @@ export async function reloadOnce($: EngineInterface, drift: Drift): Promise<bool
 }
 
 /**
- * Whether the session holds openskin's options or theme behind the settings file, after asking for
+ * Whether the session holds quick-look's options or theme behind the settings file, after asking for
  * a reload when it does. `false` too once that difference was reloaded and stayed (another settings
  * layer wins), so a caller can go on.
  */
@@ -122,7 +122,7 @@ export async function catchUp($: EngineInterface, registered: PluginOptions): Pr
 }
 
 /**
- * Starts the timer that follows the settings file. `isPaused` holds it while openskin itself
+ * Starts the timer that follows the settings file. `isPaused` holds it while quick-look itself
  * changes settings (`/skin`), whose writes reload the mod anyway.
  */
 export async function startFollowing($: EngineInterface, registered: PluginOptions, isPaused: () => boolean) {
