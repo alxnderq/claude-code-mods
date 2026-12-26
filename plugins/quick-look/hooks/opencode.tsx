@@ -1,6 +1,5 @@
 import type { Elements, EngineInterface, On, RenderChildren } from 'claude-code'
 import { drawCommand, ENGINE_GUTTER, type CopyContext, type Segment } from './commands'
-import type { Tracker } from './scrollbar'
 import { drawTable, splitTables } from './tables'
 import { paint, type Theme } from './theme'
 
@@ -138,11 +137,10 @@ export const drawSummary = ({ Box }: Pick<Ui, 'Box'>, drawn: RenderChildren) => 
  * The OpenCode look for every row but Claude's replies, which `register` draws itself
  * because one hook has to own them (see there).
  */
-export const registerOpencode = (on: On, theme: Theme, tracker: Tracker) => {
+export const registerOpencode = (on: On, theme: Theme) => {
   // The person's prompt is drawn whole in every view, so an expanded row loses nothing.
   // Notifications and other parties' messages keep the engine's drawing.
   on('ui.render', { component: 'UserMessage' }, async ($, e, next) => {
-    tracker.see(e)
     if (!OWN_PROMPT_ORIGINS.has(e.props.origin.kind) || !e.props.text.trim()) return next(e)
 
     const ui = $.ui.resolve(e)
@@ -154,7 +152,6 @@ export const registerOpencode = (on: On, theme: Theme, tracker: Tracker) => {
   // first and below the second makes them read as one block. A running call has no
   // result row yet, so it closes the block itself.
   on('ui.render', { component: 'ToolUse' }, async ($, e, next) => {
-    tracker.see(e)
     return drawBlock($.ui.resolve(e), theme.surface, theme.toolBar, { above: 1, top: toolTop(e.surface), bottom: e.props.isRunning ? 1 : 0 }, await next(e))
   })
 
@@ -164,14 +161,12 @@ export const registerOpencode = (on: On, theme: Theme, tracker: Tracker) => {
 
   // An unfolded group draws each call as a ToolUse row, which gets its own block.
   on('ui.render', { component: 'ToolGroup' }, async ($, e, next) => {
-    tracker.see(e)
     return e.props.isExpanded ? next(e) : drawBlock($.ui.resolve(e), theme.surface, theme.toolBar, { ...ROOMY, top: toolTop(e.surface) }, await next(e))
   })
 
   // What a slash command printed, right under its echo, which the engine alone draws. One that
   // threw is an error block.
   on('ui.render', { component: 'CommandOutput' }, async ($, e, next) => {
-    tracker.see(e)
     const ui = $.ui.resolve(e)
     if (!e.props.isErrored) {
       if (!e.props.text.trim()) return next(e)

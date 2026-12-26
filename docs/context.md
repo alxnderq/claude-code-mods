@@ -29,6 +29,8 @@ Checked in the 2.1.358 type definitions or in openskin's source:
 - `$.state.get({ plugin: 'engine', key: 'servers' })` gives the MCP servers and their state; `$.state.set(..., { lasts: 'transcript' })` keeps a value with the conversation.
 - The echo of a slash command (`❯ /skin`) is no component a mod can redraw; its output is `CommandOutput`.
 - `$.session.usage({ breakdown: 'summary' })` counts locally and gives `autoCompactThreshold`. The effort comes with the settings hooks (`classic.Stop`, `classic.PostToolUse`).
+- In a docked pane, a Box with `position="absolute" left={-1}` paints over the engine's divider; further left is clipped.
+- A mod cannot scroll the transcript from a drag: a `Client` hears the pointer, but `$.ui.scroll` to a transcript row answers `not person-initiated` (tried in a virtual terminal). Only a press, a pick or a key counts, and it goes to a message, never to a row.
 - `ui.key` lets a mod hear keys at the prompt, 50 ms at most to answer.
 - A module may hook an event only once without a matcher. Two mods that redraw the same component have no fixed order, so `quick-look` and openskin must never be enabled together.
 - Functions that receive `$` must be declared at the module's top level, or the engine refuses the mod.

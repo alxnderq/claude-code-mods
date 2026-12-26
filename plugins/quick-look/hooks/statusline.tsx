@@ -21,7 +21,6 @@ import {
 import { drawGitTab, gitTabState, startGitView } from './git'
 import { boardSection, startNotes, summarySection } from './notes'
 import { changesSection, GIT_EVERY, inputDir, noteTitle, projectStatus, sessionTitle, shortHome, startProject } from './project'
-import { drawScrollbar, type Tracker } from './scrollbar'
 import { drawTabBar, showTab, shownTab, tabNamed, TABS } from './tabs'
 import { paint, type Theme } from './theme'
 import type { PanelTab, StatusLines } from '../types'
@@ -37,7 +36,6 @@ import type { PanelTab, StatusLines } from '../types'
  * (`./project`), the meters of `./meters/` (stats, context fill, subscription usage) and the MCP
  * servers (`./integrations`). Their hooks are registered here: a module takes one hook per event.
  * Last come the board and the session summary of `./notes`, polled on the same timer.
- * Down the panel's left edge runs a scrollbar for the transcript (`./scrollbar`): click a cell to jump there.
  * Over the cards runs a tab bar (`./tabs`): Panel holds the cards, Git the repository (`./git`),
  * Summary the session summary, Docs the project's docs index (`./docs`), which Claude keeps through
  * the `docs` tool.
@@ -49,7 +47,6 @@ const SESSIONS = '.cache/quick-look/sessions'
 const DOCKED = '.cache/quick-look/docked'
 const SCRIPT = '.claude/statusline.sh'
 const REFRESH_MS = 1500
-const SCROLLBAR_MS = 250
 /** How often the Git tab reads git while it is shown; never while another tab is. */
 const GIT_TAB_MS = 2500
 /** How often the Docs tab reads the index and the open document while it is shown; never while another tab is. */
@@ -62,8 +59,6 @@ const OPEN_DELAY_MS = 100
 const SEPARATOR = / \| /
 
 const statusLines = atom({ plugin: 'quick-look', key: 'statusLines' } as const, [])
-// Counts the changes of the transcript scrollbar's tracker: a render hook cannot write state, so a timer does.
-const scrollbarTick = atom({ plugin: 'quick-look', key: 'scrollbarTick' } as const, 0)
 
 /** A run of text in one style, as the ANSI codes before it left the style. */
 export type Span = {
@@ -179,8 +174,8 @@ const BLOCK_CHROME = 2 + 1 + 2 + 2 + 2
 /** Columns a card of the panel adds around its rows: the bar and the padding on each side. */
 const CARD_CHROME = 1 + 2
 
-/** The scrollbar's column at the panel's left edge. */
-const BAR_WIDTH = 1
+/** The clear column between the engine's divider and the cards. */
+const GUTTER = 1
 
 /**
  * Columns a status line takes on screen: its text without escape codes, an emoji
@@ -232,7 +227,7 @@ export const readPanelWidth = (options: PluginOptions): number => {
   return width > 0 ? width : PANEL_WIDTH
 }
 
-export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions, tracker: Tracker) => {
+export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions) => {
   const thresholds = readThresholds(options)
   const width = readPanelWidth(options)
   const hasBar = options.statusBar !== false
@@ -349,13 +344,6 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     // The Docs tab follows the index and the open document while it is shown.
     $.clock.every(DOCS_TAB_MS, () => {
       void shownPaneTab($).then(tab => (tab === 'docs' ? pollDocs() : undefined))
-    })
-    // The scrollbar follows the transcript's viewport: draw it again whenever the tracker moved.
-    let seenVersion = tracker.version
-    $.clock.every(SCROLLBAR_MS, () => {
-      if (tracker.version === seenVersion) return
-      seenVersion = tracker.version
-      void update($, scrollbarTick, n => n + 1)
     })
 
     await $.command.register({
@@ -525,13 +513,12 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   // then the picked document.
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Button, Text } = $.ui.resolve(e)
-    // The body less each card's bar and padding, and the scrollbar.
-    const columns = Math.max(1, e.props.bodyColumns - CARD_CHROME - BAR_WIDTH)
-    const [lines, project, title, , tab, summary, git, docs, agents, stats, context, usage, integrations, board] = await Promise.all([
+    // The body less each card's bar and padding, and the gutter.
+    const columns = Math.max(1, e.props.bodyColumns - CARD_CHROME - GUTTER)
+    const [lines, project, title, tab, summary, git, docs, agents, stats, context, usage, integrations, board] = await Promise.all([
       read($, statusLines),
       projectStatus($),
       sessionTitle($),
-      read($, scrollbarTick),
       shownTab($),
       summarySection($),
       gitTabState($),
@@ -598,9 +585,6 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     const background = paint(theme.panelBackground)
     const fill = background === undefined ? {} : { backgroundColor: background, minHeight: e.props.scroll.bodyRows }
 
-    // The transcript's scrollbar runs down the left edge, a cell per row of the pane's body, then the cards.
-    const bar = drawScrollbar({ Box, Button, Text }, $, tracker, Math.max(1, e.props.scroll.bodyRows), theme)
-
     let body: JSX.Element[]
     if (tab === 'summary') {
       body = [summary ? drawSection(summary) : <Text dimColor>No summary yet: /summ writes one.</Text>]
@@ -615,8 +599,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     }
 
     return (
-      <Box flexDirection="row" {...fill}>
-        {bar}
+      <Box flexDirection="row" paddingLeft={GUTTER} {...fill}>
         <Box flexDirection="column" flexGrow={1} flexShrink={1}>
           {drawTabBar({ Box, Button, Text }, $, tab, onShow, {
             isFocused: e.props.isFocused,

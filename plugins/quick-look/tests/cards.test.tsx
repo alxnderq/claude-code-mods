@@ -126,3 +126,18 @@ test('INTEGRATIONS lists the MCP servers, the ones in trouble first, without the
   expect(many.rows).toHaveLength(7)
   expect(many.rows.at(-1)?.[0]?.text).toBe('… 3 more')
 })
+
+test('the panel draws no scrollbar: its buttons are the tabs, and nothing sits over the divider', async $ => {
+  const ui = await $.ui.mount({
+    plugin: 'quick-look',
+    component: 'Pane',
+    requestId: 'quick-look-status',
+    surface: 'terminal',
+    props: { title: 'Status', isFocused: false, bodyColumns: 48, placement: 'dock', scroll: { offset: 0, bodyRows: 12 }, view: {} },
+  })
+  const keys = (await ui.findAll({ type: 'Button' })).map(button => String(button.key))
+  expect(keys.length).toBeGreaterThan(0)
+  expect(keys.every(key => key.startsWith('tab:'))).toBe(true)
+  expect((await ui.findAll({ type: 'Box' })).filter(box => box.props.position === 'absolute')).toHaveLength(0)
+  await ui.unmount()
+})
