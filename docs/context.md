@@ -27,6 +27,9 @@ Checked in the 2.1.358 type definitions or in openskin's source:
 - A pane docks beside the transcript only in fullscreen (`/tui fullscreen`): from 144 columns when opened unasked, 110 when the person opened it.
 - `$.session.usage()` gives `cost.usd` (an estimate at API prices), `context.tokens/window/percent` and `rateLimits` with `percentUsed` and `resetsAt`.
 - `$.state.get({ plugin: 'engine', key: 'servers' })` gives the MCP servers and their state; `$.state.set(..., { lasts: 'transcript' })` keeps a value with the conversation.
+- The permission mode's label under the prompt (`⏵⏵ bypass permissions on`) is the engine's alone: `PromptHint` is handed only what follows it (`(shift+tab to cycle) · esc to interrupt`), and `SessionMode` holds the labels at the right (`focus`).
+- `Spinner` carries its word, not its time, tokens or color: a mod that wants those keeps `next(e)` in its tree.
+- `InfoNotice` is only the lines under the logo. A background task's notice is a `UserMessage` of origin `task-notification`, whose `task.status` says how it ended.
 - The echo of a slash command (`❯ /skin`) is no component a mod can redraw; its output is `CommandOutput`.
 - `$.session.usage({ breakdown: 'summary' })` counts locally and gives `autoCompactThreshold`. The effort comes with the settings hooks (`classic.Stop`, `classic.PostToolUse`).
 - In a docked pane, a Box with `position="absolute" left={-1}` paints over the engine's divider; further left is clipped.

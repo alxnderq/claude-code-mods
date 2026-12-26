@@ -133,14 +133,33 @@ export const drawSummary = ({ Box }: Pick<Ui, 'Box'>, drawn: RenderChildren) => 
   <Box paddingLeft={TEXT_INDENT - ENGINE_GUTTER}>{drawn}</Box>
 )
 
+/** What each step of a turn is called, in place of the engine's random word. */
+const STEP_WORDS = {
+  requesting: 'Thinking',
+  thinking: 'Thinking',
+  'tool-input': 'Preparing',
+  'tool-use': 'Working',
+  responding: 'Writing',
+} as const
+
 /**
  * The OpenCode look for every row but Claude's replies, which `register` draws itself
  * because one hook has to own them (see there).
  */
 export const registerOpencode = (on: On, theme: Theme) => {
   // The person's prompt is drawn whole in every view, so an expanded row loses nothing.
-  // Notifications and other parties' messages keep the engine's drawing.
+  // A background task's notification is a tool-style block, red when the task failed; ctrl+o
+  // shows it whole, as the engine draws it. Other parties' messages keep the engine's drawing.
   on('ui.render', { component: 'UserMessage' }, async ($, e, next) => {
+    if (e.props.origin.kind === 'task-notification' && !e.props.isExpanded && e.props.text.trim()) {
+      const ui = $.ui.resolve(e)
+      const { Text } = ui
+      const { status, durationMs } = e.props.task ?? {}
+      const text = durationMs === undefined ? e.props.text : `${e.props.text} · ${formatDuration(durationMs)}`
+
+      return drawBlock(ui, theme.surface, status === 'failed' ? theme.error : theme.toolBar, ROOMY, <Text color={theme.muted}>{text}</Text>)
+    }
+
     if (!OWN_PROMPT_ORIGINS.has(e.props.origin.kind) || !e.props.text.trim()) return next(e)
 
     const ui = $.ui.resolve(e)
@@ -191,5 +210,16 @@ export const registerOpencode = (on: On, theme: Theme) => {
         </Text>
       </Box>
     )
+  })
+
+  // The spinner starts where the replies' text does and says what the turn is doing. The engine
+  // keeps drawing the line: no prop carries its time, its tokens or its color.
+  on('ui.render', { component: 'Spinner' }, async ($, e, next) => {
+    if (e.surface !== 'terminal') return next(e)
+
+    const { Box } = $.ui.resolve(e)
+    const word = STEP_WORDS[e.props.mode] ?? e.props.word
+
+    return <Box paddingLeft={TEXT_INDENT}>{await next({ ...e, props: { ...e.props, word } })}</Box>
   })
 }

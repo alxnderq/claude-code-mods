@@ -3,6 +3,7 @@
 A Claude Code mod that redraws the CLI: the transcript and a status panel. It is a fork of [openskin](https://github.com/nahuel893/refined-claude-code) 0.13.0 and, for now, looks and behaves the same.
 
 - Prompts, tool calls and errors in barred blocks, and replies on a background band.
+- A background task's notification in a block, its bar red when the task failed, and a spinner that says what the turn is doing.
 - Shell commands in a frame with a `[copy]` button, and tables fitted to the transcript.
 - A status panel with Panel, Git, Summary and Docs tabs: `/panel`, or `/panel git` for one tab. Panel shows the agents at work, the uncommitted changes, the session's turns, tokens and estimated cost, and the MCP servers. A click shows a tab, and so does its letter, underlined while the panel has the keys. Every tab is made of the same cards: press a card's title to fold it.
 - A bar under the prompt, in the status line's place: branch, model and effort, context window, estimated cost and subscription usage. Your status line command keeps running. The `statusBar` option turns it off.

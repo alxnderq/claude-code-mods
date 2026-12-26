@@ -25,6 +25,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - S17. Every tab draws the same cards: the project's facts are one without a title, every title folds, and rows are set in under the title's text. An integration's state is written only when it is not connected. A path too long for its row loses its start.
 - S18. The panel's tabs are labels over a line, heavier under the shown one, with no letter before them; each letter still shows its tab and is underlined while the panel has the keys.
 - Out of scope: the Subscriptions box and `alt+u` (dropped by the user), and the better-claude behavior plugins.
+- S19. A background task's notification is a tool-style block, its bar the error color when the task failed. The spinner starts where the replies' text does and says what the turn is doing, keeping the engine's time and tokens. The permission mode's label stays the engine's: no mod can redraw it.
 
 ## Tasks
 
@@ -50,6 +51,8 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - [x] T16 (S17, inline): one card for every tab; RED then GREEN, Panel, Git and Docs checked in a virtual terminal.
 
 - [x] T17 (S18, inline): tab bar, RED then GREEN, clicks and letters tried in a real session.
+
+- [x] T18 (S19, inline): notifications and spinner, RED then GREEN, both seen in a real session.
 
 ## Log
 
@@ -83,3 +86,4 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - 2026-12-26, user with the whole panel: "podemos darle consistencia al diseño del panel?", then "si" to the proposal.
 - 2026-12-26, found: after a `/reload-plugins` while the session is in a subdirectory, the docs index and the notes are looked up under that subdirectory (`session.start`'s `cwd`), so they come up empty. Fixed with the engine's `CLAUDE_PROJECT_DIR`, seen failing and then working in a real session.
 - 2026-12-26, user with a crop of the tab bar: "y se puede modificar esa seccion [Image #23] se podra mostrar como tabs?"
+- 2026-12-26, user: "que mas se puede editar o personalizar en claude code?", then "si" to restyling the permission mode, the notices and the spinner. A probe mod showed that the engine never hands over the mode's label, so that part was removed.

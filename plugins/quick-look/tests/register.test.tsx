@@ -244,7 +244,7 @@ test('user rows that are not the person\'s own prompt keep the engine drawing', 
   })
 
   for (const surface of SURFACES) {
-    for (const kind of ['task-notification', 'peer'] as const) {
+    for (const kind of ['peer', 'channel'] as const) {
       const ui = await $.ui.mount({ ...prompt('Task done', kind), surface })
 
       expect(await ui.find({ type: 'Text', text: 'engine' })).toBeDefined()
