@@ -67,13 +67,13 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - [x] T19 (S20, inline): the background hint, RED then GREEN, seen in a real session.
 - [x] T20 (S21, inline): code frames, RED then GREEN, seen in a real reply.
 - [x] T21 (S22, inline): the app's drawing, RED then GREEN, confirmed by the user's screenshot of the app (grouped tool rows not seen there yet).
-- [x] T22 (S23, inline, 2e3450e): the option, RED then GREEN; not confirmed on the app's screen.
-- [x] T23 (S24, inline, ed19d15): the Prompts tab, seen in a real session with a real click.
-- [x] T24 (S25, inline, 0c05268): the folded group's line, RED then GREEN, seen in a real session with a real click.
-- [x] T25 (S26, inline, c76e86f): the Files tab, RED then GREEN, seen in real sessions with Opus and Sonnet and after `/clear`.
-- [x] T26 (S27, inline, d68085a): agents started with `hc`, RED then GREEN, seen live with probe terminals, with a real session's list, and with a gentle-shell at work and a Claude waiting for a permission.
-- [x] T27 (S28, inline, 78e7f42): the PROJECT title, seen live.
-- [x] T28 (S29, inline, 106acf7): the Todo tab and its tool, RED then GREEN; Claude used it unasked in a real session, and in real sessions the list came back after a compaction and a resume, the reminder came once, at the tenth quiet call, and a finished list went with the next prompt.
+- [x] T22 (S23, inline, b6f2ce9): the option, RED then GREEN; not confirmed on the app's screen.
+- [x] T23 (S24, inline, ae418ed): the Prompts tab, seen in a real session with a real click.
+- [x] T24 (S25, inline, 95e174b): the folded group's line, RED then GREEN, seen in a real session with a real click.
+- [x] T25 (S26, inline, 5b88641): the Files tab, RED then GREEN, seen in real sessions with Opus and Sonnet and after `/clear`.
+- [x] T26 (S27, inline, a6e2304): agents started with `hc`, RED then GREEN, seen live with probe terminals, with a real session's list, and with a gentle-shell at work and a Claude waiting for a permission.
+- [x] T27 (S28, inline, 4176343): the PROJECT title, seen live.
+- [x] T28 (S29, inline, a1f9ce4): the Todo tab and its tool, RED then GREEN; Claude used it unasked in a real session, and in real sessions the list came back after a compaction and a resume, the reminder came once, at the tenth quiet call, and a finished list went with the next prompt.
 - [x] T29 (S28, S29, inline): the project, the branch, the agents, the meters and the board stay after `/clear` and `/branch`, RED on the previous code then GREEN, seen in real sessions. An independent check found no blocker; a board read under way at the very moment of a `/clear` could still show the old board.
 
 ## Log
@@ -123,3 +123,4 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - 2026-12-26, user, with a screenshot of the Panel tab: "puede tener la misma forma que los otros cards: title, details, etc. ?", "nos sirve la seccion summary del panel? se podria reemplazar por un TODO (como funciona en gentle shell)?" and "Se puede quitar esa X del panel?". The title is done; the close mark is the engine's and stays; the TODO got a "si" and took the place of Summary, which had never had a file to show.
 - 2026-12-26, user: "y como funciona el TODO de gentle shell? tiene persistencia por conversacion?", then "si" to the reminder, clearing a finished list and keeping it through a compaction and a resume.
 - 2026-12-26, user, after a resume and a fork: "no se ve la info del branch, carpeta y nombre del proyecto". The mod kept a copy of its last write and took the emptied values for unchanged.
+- 2026-12-26, user: "realiza el push y genera la documentacion correspondiente para el readme, el mod y demas que consideres necesario", then "Solo ocultar el email": every commit was rewritten with GitHub's private address, so the hashes here are the new ones.
