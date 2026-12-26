@@ -1,5 +1,6 @@
 import type { Elements, EngineInterface, On, RenderChildren } from 'claude-code'
 import { drawFence, ENGINE_GUTTER, type CopyContext, type Segment } from './commands'
+import { drawGroup } from './groups'
 import { drawTable, splitTables } from './tables'
 import { paint, type Theme } from './theme'
 
@@ -196,7 +197,9 @@ export const registerOpencode = (on: On, theme: Theme, isLeftAlone: (surface: st
   on('ui.render', { component: 'ToolGroup' }, async ($, e, next) => {
     if (e.surface !== 'terminal' || e.props.isExpanded) return next(e)
 
-    return drawBlock($.ui.resolve(e), theme.surface, theme.toolBar, { ...ROOMY, top: 0 }, await next(e))
+    const ui = $.ui.resolve(e)
+    const [line, cwd] = await Promise.all([next(e), $.session.cwd().catch(() => '')])
+    return drawBlock(ui, theme.surface, theme.toolBar, { ...ROOMY, top: 0 }, drawGroup(ui, theme, e.props, cwd, line))
   })
 
   // What a slash command printed, right under its echo, which the engine alone draws. One that

@@ -31,6 +31,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - S22. In the desktop app: one frame and one copy button per command, no broken icons, a whole bar beside the panel's cards, tool rows as the app draws them. The terminal does not change.
 - S23. `terminalOnly`, on by default: outside the terminal nothing of the mod is drawn and no panel opens unasked; `/panel` still opens it. Off is S22.
 - S24. A Prompts tab lists the prompts the person sent, numbered, newest first; a press takes the transcript to that prompt. The tabs stay in sight while a tab scrolls.
+- S25. On the terminal a folded run of tool calls says what it did: a single call that went well by its command or file; otherwise the engine's count, then the last call that failed or else the last one. A click still opens it, and nothing shown before is hidden.
 
 ## Tasks
 
@@ -63,7 +64,8 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - [x] T20 (S21, inline): code frames, RED then GREEN, seen in a real reply.
 - [x] T21 (S22, inline): the app's drawing, RED then GREEN, confirmed by the user's screenshot of the app (grouped tool rows not seen there yet).
 - [x] T22 (S23, inline, 2e3450e): the option, RED then GREEN; not confirmed on the app's screen.
-- [x] T23 (S24, inline): the Prompts tab, seen in a real session with a real click.
+- [x] T23 (S24, inline, ed19d15): the Prompts tab, seen in a real session with a real click.
+- [x] T24 (S25, inline): the folded group's line, RED then GREEN, seen in a real session with a real click.
 
 ## Log
 
@@ -106,3 +108,4 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - 2026-12-26, user: "realicemos una tarea exploratoria: mods de la comunidada para mejorar la parte visual de claude code terminal", then "ok" to the list of prompts first and the edit cards later. The idea comes from oikon48/prompt-rail; no code was taken.
 - 2026-12-26, user, on the PROMPTS card in the Panel tab: "ese panel de prompts no podria estar en otro tab?". It has a tab of its own, letter `r`.
 - 2026-12-26, user, with a screenshot of the scrolled Prompts tab: "el titulo del tab se pierde cuando bajo el scroll".
+- 2026-12-26, user, asked about other ideas in community mods: "ok" to quieter tools, then "si" to saying which command or file a folded line was, as Claude Code already folds them. The idea of the last call comes from NahumLitvin/prismantis; no code was taken.
