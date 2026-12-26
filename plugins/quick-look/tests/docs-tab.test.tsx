@@ -65,7 +65,7 @@ test('/panel docs opens the panel on the Docs tab with the keys, and names every
   const { text } = await $.command.run(typed('docs'))
   expect(text).toBe('Status panel opened on Docs: p, g, s and d switch tabs while it has the keys.')
   await clock.advance(100)
-  expect(opened).toEqual([{ id: 'quick-look-status', title: 'Status', columns: 48, focus: true }])
+  expect(opened).toEqual([{ id: 'quick-look-status', title: 'Status', columns: 48, backgroundColor: 'transparent', focus: true }])
   expect(await texts($)).toContain('No documents yet: Claude adds them with the docs tool.')
 })
 
@@ -98,7 +98,7 @@ test('an empty index shows one dim line', async ($, on) => {
   const line = await ui.find({ type: 'Text', text: /^No documents yet/ })
   expect(line?.text).toBe('No documents yet: Claude adds them with the docs tool.')
   expect(line?.props.dimColor).toBe(true)
-  expect((await ui.findAll({ type: 'Text' })).map(each => each.text)).not.toContain('✿ Status')
+  expect((await ui.findAll({ type: 'Text' })).map(each => each.text)).not.toContain('AGENTS')
   await ui.unmount()
 })
 
@@ -112,7 +112,7 @@ test('the index is drawn as a list grouped like the Git status, a missing file d
 
   const ui = await $.ui.mount(pane())
   const all = (await ui.findAll({ type: 'Text' })).map(text => text.text ?? '')
-  expect(inOrder(all, ['ODD', 'odd/tasks/docs-tab.md', 'Architecture', 'docs/architecture.md', 'docs/gone.md missing', '§ Docs'])).toBe(true)
+  expect(inOrder(all, ['§ Docs', 'ODD', 'odd/tasks/docs-tab.md', 'Architecture', 'docs/architecture.md', 'docs/gone.md missing'])).toBe(true)
   expect((await ui.findAll({ type: 'Text', text: /^ODD$/ }))[0]?.props.color).toBe(THEME_DEFAULTS.muted)
   const missing = (await ui.findAll({ type: 'Text', text: /^docs\/gone\.md missing$/ }))[0]
   expect(missing?.props.dimColor).toBe(true)
@@ -135,7 +135,7 @@ test('a document pressed shows its contents under the list, cut to the pane; pre
   await clock.advance(0)
   await tall.unmount()
   const all = await texts($, 40)
-  expect(inOrder(all, ['§ Docs', '# Architecture', 'One', 'Eight', '▸ docs/architecture.md'])).toBe(true)
+  expect(inOrder(all, ['§ Docs', '▸ docs/architecture.md', '# Architecture', 'One', 'Eight'])).toBe(true)
   const ui = await $.ui.mount(pane(40))
   expect((await ui.findAll({ type: 'Text', text: /^docs\/architecture\.md$/ })).at(-1)?.props.color).toBe(THEME_DEFAULTS.accent)
   await ui.unmount()

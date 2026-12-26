@@ -43,7 +43,7 @@ test('the Panel tab keeps the Status card and the board, and no longer holds the
   await startSession($, clock)
 
   const all = await texts($)
-  expect(all).toContain('✿ Status')
+  expect(all).toContain('AGENTS')
   expect(all).toContain('≡ Board · 0 of 1')
   expect(all).toContain('Add tests')
   expect(all).not.toContain('¶ Summary')
@@ -65,7 +65,7 @@ test('the Summary tab shows the whole summary, every paragraph wrapped, and noth
   const second = (await ui.findAll({ type: 'Text', text: /^It is written and tested; the docs come next\.$/ }))[0]
   expect(first?.props.wrap).toBe('wrap')
   expect(second?.props.wrap).toBe('wrap')
-  expect(all).not.toContain('✿ Status')
+  expect(all).not.toContain('AGENTS')
   expect(all).not.toContain('Add tests')
   const buttons = (await ui.findAll({ type: 'Button' })).filter(button => String(button.props.key).startsWith('tab:'))
   expect(buttons.map(button => button.props.dimColor === true)).toEqual([true, true, false, true])
@@ -90,9 +90,9 @@ test('pressing a tab shows it, and Panel brings the cards back', async ($, on) =
   await startSession($, clock)
 
   await press($, 'tab:git')
-  expect(await texts($)).not.toContain('✿ Status')
+  expect(await texts($)).not.toContain('AGENTS')
   await press($, 'tab:panel')
-  expect(await texts($)).toContain('✿ Status')
+  expect(await texts($)).toContain('AGENTS')
 })
 
 test('/panel with no tab opens the panel as before: at once, without asking for the keys, on the tab shown', async ($, on) => {
@@ -101,11 +101,11 @@ test('/panel with no tab opens the panel as before: at once, without asking for 
 
   const { text } = await $.command.run(typed(''))
   expect(text).toBe('Status panel opened.')
-  expect(opened).toEqual([{ id: 'quick-look-status', title: 'Status', columns: 48 }])
+  expect(opened).toEqual([{ id: 'quick-look-status', title: 'Status', columns: 48, backgroundColor: 'transparent' }])
   await clock.advance(100)
   expect(opened).toHaveLength(1)
   expect(closed).toEqual([])
-  expect(await texts($)).toContain('✿ Status')
+  expect(await texts($)).toContain('AGENTS')
 })
 
 test('/panel <tab> shows that tab and opens the panel with the keys once the command has returned', async ($, on) => {
@@ -117,7 +117,7 @@ test('/panel <tab> shows that tab and opens the panel with the keys once the com
   // Focus asked inside the command is refused (the composer is busy): the open comes after.
   expect(opened).toEqual([])
   await clock.advance(100)
-  expect(opened).toEqual([{ id: 'quick-look-status', title: 'Status', columns: 48, focus: true }])
+  expect(opened).toEqual([{ id: 'quick-look-status', title: 'Status', columns: 48, backgroundColor: 'transparent', focus: true }])
   expect(await texts($)).toContain('No summary yet: /summ writes one.')
 })
 
@@ -129,8 +129,8 @@ test('/panel <tab> while the panel is open closes it first, so the new opening g
   await $.command.run(typed('git'))
   await clock.advance(100)
   expect(closed).toEqual(['quick-look-status'])
-  expect(opened.at(-1)).toEqual({ id: 'quick-look-status', title: 'Status', columns: 48, focus: true })
-  expect(await texts($)).not.toContain('✿ Status')
+  expect(opened.at(-1)).toEqual({ id: 'quick-look-status', title: 'Status', columns: 48, backgroundColor: 'transparent', focus: true })
+  expect(await texts($)).not.toContain('AGENTS')
 })
 
 test('/panel with an unknown tab names the tabs and opens nothing', async ($, on) => {
@@ -141,7 +141,7 @@ test('/panel with an unknown tab names the tabs and opens nothing', async ($, on
   expect(text).toBe('No tab "logs": /panel opens the panel, /panel panel, /panel git, /panel summary or /panel docs opens it on that tab.')
   await clock.advance(100)
   expect(opened).toEqual([])
-  expect(await texts($)).toContain('✿ Status')
+  expect(await texts($)).toContain('AGENTS')
 })
 
 test('the shown tab is a solid block in the accent color, the others plain dim labels', async ($, on) => {
@@ -165,7 +165,7 @@ test('the panel asks for the width the panelWidth option names', { options: { pa
   await startSession($, clock)
 
   await $.command.run(typed(''))
-  expect(opened).toEqual([{ id: 'quick-look-status', title: 'Status', columns: 60 }])
+  expect(opened).toEqual([{ id: 'quick-look-status', title: 'Status', columns: 60, backgroundColor: 'transparent' }])
 })
 
 test('a panelWidth that is no width keeps the default', async () => {

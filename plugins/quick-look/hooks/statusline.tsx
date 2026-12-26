@@ -1,7 +1,9 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, On, PluginOptions } from 'claude-code'
+import { agentsSection, pollAgents } from './agents'
+import { integrationsSection } from './integrations'
 import { contextSection, measureContext, readThresholds, startContextMeter, stopContextMeter } from './meters/context'
-import { countTurn, startTokenMeter, tokenSection } from './meters/tokens'
+import { countTool, countTurn, startStats, statsSection } from './meters/stats'
 import { measureUsage, startUsageMeter, stopUsageMeter, usageSection } from './meters/usage'
 import {
   callDocsTool,
@@ -17,7 +19,7 @@ import {
 } from './docs'
 import { drawGitTab, gitTabState, startGitView } from './git'
 import { boardSection, startNotes, summarySection } from './notes'
-import { GIT_EVERY, inputDir, projectStatus, shortHome, startProject } from './project'
+import { changesSection, GIT_EVERY, inputDir, noteTitle, projectStatus, sessionTitle, shortHome, startProject } from './project'
 import { drawScrollbar, type Tracker } from './scrollbar'
 import { drawTabBar, showTab, shownTab, tabNamed, TABS } from './tabs'
 import { paint, type Theme } from './theme'
@@ -30,17 +32,17 @@ import type { PanelTab, StatusLines } from '../types'
  * set, so it prints) and keeps the output in `$.state`, which the panel draws from (a render
  * hook cannot write state itself). Once docked, the panel marks the session in DOCKED and the
  * script prints nothing for Claude Code's own status line, which would repeat the panel.
- * Under the status line the panel draws the meters of `./meters/` (context fill, tokens,
- * subscription usage), whose hooks are registered here: a module takes one hook per event.
+ * Under the project's name the panel draws its cards: the agents (`./agents`), the changes
+ * (`./project`), the meters of `./meters/` (stats, context fill, subscription usage) and the MCP
+ * servers (`./integrations`). Their hooks are registered here: a module takes one hook per event.
  * Last come the board and the session summary of `./notes`, polled on the same timer.
  * Down the panel's left edge runs a scrollbar for the transcript (`./scrollbar`): click a cell to jump there.
  * Over the cards runs a tab bar (`./tabs`): Panel holds the cards, Git the repository (`./git`),
  * Summary the session summary, Docs the project's docs index (`./docs`), which Claude keeps through
  * the `docs` tool.
  *
- * Each part is a card: a round border with its title drawn over the top edge. The first card,
- * Status, is the mod's own: the project's directory, branch and uncommitted changes from
- * `./project` (git run on the same timer), then the status line's rows.
+ * Each card is a one-column bar beside a surface, its title on the first row with a note at the right
+ * edge, and a row clear under it.
  */
 const SESSIONS = '.cache/quick-look/sessions'
 const DOCKED = '.cache/quick-look/docked'
@@ -75,10 +77,10 @@ export type Span = {
 type Style = Omit<Span, 'text'>
 
 /**
- * A block of the panel under the status line: a muted heading over rows of styled spans, each row
+ * A card of the panel: a heading, with a `note` at the right edge, over rows of styled spans, each row
  * cut at the panel's edge, or wrapped onto the next lines with `wrap`.
  */
-export type Section = { heading: string; rows: Span[][]; wrap?: 'wrap' }
+export type Section = { heading: string; note?: string; rows: Span[][]; wrap?: 'wrap' }
 
 /** The eight standard colors by name, so they follow the terminal's own palette. */
 const STANDARD = ['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white']
@@ -173,8 +175,8 @@ export const parseAnsi = (line: string): Span[] => {
 /** Columns a block adds around its text: both gutters, the bar and the content padding. */
 const BLOCK_CHROME = 2 + 1 + 2 + 2 + 2
 
-/** Columns a card of the panel adds around its rows: the border and the padding on each side. */
-const CARD_CHROME = 2 + 2
+/** Columns a card of the panel adds around its rows: the bar and the padding on each side. */
+const CARD_CHROME = 1 + 2
 
 /** The scrollbar's column at the panel's left edge. */
 const BAR_WIDTH = 1
@@ -232,6 +234,13 @@ export const readPanelWidth = (options: PluginOptions): number => {
 export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions, tracker: Tracker) => {
   const thresholds = readThresholds(options)
   const width = readPanelWidth(options)
+  // What every opening of the panel asks for. A color of the person's own is painted by the panel itself.
+  const seat = {
+    id: PANE,
+    title: 'Status',
+    columns: width,
+    ...(theme.panelBackground.toLowerCase() === 'transparent' ? { backgroundColor: 'transparent' } : {}),
+  }
   // This session's mark in DOCKED, known once session.start has read the home and session id.
   let dockedMark = ''
   // The home directory, which the Status card writes as `~`.
@@ -255,7 +264,12 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
 
   on('session.start', async ($, e, next) => {
     // The meters drawn under the status line; one that fails leaves the others and the status line be.
-    await Promise.allSettled([startContextMeter($), startTokenMeter($), startUsageMeter($, e.isInteractive)])
+    await Promise.allSettled([startContextMeter($), startStats($), startUsageMeter($, e.isInteractive), pollAgents($)])
+    if (e.isInteractive) {
+      $.clock.every(REFRESH_MS, () => {
+        void pollAgents($)
+      })
+    }
 
     // A session whose host takes no tools keeps the rest of the panel.
     await $.tool.register({ name: DOCS_TOOL_NAME, description: DOCS_TOOL_DESCRIPTION, inputSchema: DOCS_TOOL_SCHEMA }).catch(() => undefined)
@@ -359,12 +373,18 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   })
 
   on('turn.complete', async ($, e, next) => {
-    await countTurn($, e.usage)
+    await countTurn($, e)
     return next(e)
   })
 
   // MCP tools may wait behind ToolSearch, where the model sees the name alone: one line says when to use it.
+  on('classic.UserPromptSubmit', async ($, e, next) => {
+    await noteTitle($, e.session_title)
+    return next(e)
+  }).catch(($, e, next) => next(e))
+
   on('classic.SessionStart', async ($, e, next) => {
+    await noteTitle($, e.session_title)
     const result = await next(e)
     return { ...result, additionalContext: [...(result.additionalContext ?? []), docsHintOf(DOCS_TOOL)] }
   }).catch(($, e, next) => next(e))
@@ -373,6 +393,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   // have changed the repository, the index or a document: the tab shown reads again at once, without
   // holding the call's result. Should this hook fail, the call settles as it would without it.
   on('tool.call', async ($, e, next) => {
+    void countTool($).catch(() => undefined)
     const result = e.tool === DOCS_TOOL ? { result: await callDocsTool($, docsStore, e as Record<string, unknown>) } : await next(e)
     const tab = await shownPaneTab($)
     if (tab === 'git') void pollGit()
@@ -382,7 +403,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
 
   on('command.run', { command: 'panel' }, async ($, e) => {
     if (!e.args.trim()) {
-      await $.ui.open({ id: PANE, title: 'Status', columns: width })
+      await $.ui.open(seat)
 
       return { text: 'Status panel opened.' }
     }
@@ -397,7 +418,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     // The surface grants the keys only while the composer is idle, which it is not while this
     // command runs: open once it has returned.
     $.clock.after(OPEN_DELAY_MS, () => {
-      void openFocused($, width)
+      void openFocused($, seat)
     })
     const label = TABS.find(each => each.id === tab)!.label
 
@@ -421,7 +442,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
 
     if (columns > 0 && !isOpened) {
       isOpened = true
-      void $.ui.open({ id: PANE, title: 'Status', columns: width })
+      void $.ui.open(seat)
     }
 
     // Under the dock's width the engine seats an open pane over the prompt, the whole panel
@@ -436,7 +457,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
         if (!panes.some(pane => pane.id === PANE && pane.isPlaced)) return
         isHidden = true
         await $.ui.close({ id: PANE }).catch(() => undefined)
-        await $.ui.open({ id: PANE, title: 'Status', columns: width }).catch(() => undefined)
+        await $.ui.open(seat).catch(() => undefined)
         if (dockedMark) await $.process.run(['rm', '-f', dockedMark], { timeoutMs: 5000 }).catch(() => null)
         isMarked = false
       })().finally(() => {
@@ -460,31 +481,33 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     return next(e)
   })
 
-  // The tab bar, then the tab shown. Panel: the Status card (the project, then the status line's
-  // parts, one row each), then a card per section that has something to show, stacked with no
-  // blank row between them. Summary: the session summary's card, or a dim line without one. Docs: the
-  // index's list, then the picked document.
+  // The tab bar, then the tab shown. Panel: the project, then a card per section that has something
+  // to show. Summary: the session summary's card, or a dim line without one. Docs: the index's list,
+  // then the picked document.
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Button, Text } = $.ui.resolve(e)
-    // The body less each card's border and padding on both sides.
+    // The body less each card's bar and padding, and the scrollbar.
     const columns = Math.max(1, e.props.bodyColumns - CARD_CHROME - BAR_WIDTH)
-    // After the Status card, in this order: the context window, the tokens, the subscription,
-    // the board.
-    const [lines, project, , tab, summary, git, docs, ...drawn] = await Promise.all([
+    const [lines, project, title, , tab, summary, git, docs, agents, stats, context, usage, integrations, board] = await Promise.all([
       read($, statusLines),
       projectStatus($),
+      sessionTitle($),
       read($, scrollbarTick),
       shownTab($),
       summarySection($),
       gitTabState($),
       docsTabState($),
+      agentsSection($, theme),
+      statsSection($, theme),
       contextSection($, thresholds, theme),
-      tokenSection($),
       usageSection($, columns, theme),
+      integrationsSection($, theme),
       boardSection($, theme),
     ])
     const rows = panelRows(lines)
-    const sections = drawn.filter((section): section is Section => section !== null)
+    const sections = [agents, changesSection(project, theme), stats, context, usage, integrations, board].filter(
+      (section): section is Section => section !== null,
+    )
 
     const drawRow = (spans: Span[], wrap: 'wrap' | 'truncate-end' = 'truncate-end') => (
       <Text wrap={wrap}>
@@ -493,51 +516,46 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
         ))}
       </Text>
     )
-    const label = (text: string) => <Text color={theme.muted}>{text}</Text>
-
-    // A round border in a quiet color, its title laid over the top edge. The title is a sibling of
-    // the bordered Box, after it so it paints over it, at the wrapper's row 0 (the border row) two
-    // columns in (`╭─` before it): a Box clips what it holds to the inside of its own border.
-    const card = (title: string, body: JSX.Element[]) => (
-      <Box flexDirection="column">
-        <Box flexDirection="column" borderStyle="round" borderColor={theme.toolBar} paddingX={1}>
+    const card = (heading: string, body: JSX.Element[], note = '') => (
+      <Box flexDirection="row" alignItems="stretch" marginBottom={1}>
+        <Box width={1} flexShrink={0} backgroundColor={theme.toolBar} />
+        <Box flexDirection="column" flexGrow={1} flexShrink={1} backgroundColor={paint(theme.surface)} paddingX={1}>
+          <Box flexDirection="row" justifyContent="space-between">
+            <Text bold wrap="truncate-end">
+              {heading}
+            </Text>
+            {note ? <Text color={theme.muted}>{note}</Text> : null}
+          </Box>
           {body}
-        </Box>
-        <Box position="absolute" top={0} left={2} right={2}>
-          <Text wrap="truncate-end">
-            {' '}
-            <Text color={theme.accent}>{title}</Text>{' '}
-          </Text>
         </Box>
       </Box>
     )
 
-    const drawSection = (section: Section) => card(section.heading, section.rows.map(row => drawRow(row, section.wrap)))
+    const drawSection = (section: Section) =>
+      card(section.heading, section.rows.map(row => drawRow(row, section.wrap)), section.note)
 
-    const status: JSX.Element[] = []
-    if (project) {
-      status.push(label('Project'), <Text bold wrap="wrap">{shortHome(project.dir, homeDir)}</Text>)
-      if (project.branch !== null) {
-        status.push(
+    // The top of the Panel tab: the project's name, its directory, the session's title, then the
+    // status line's rows, one per part.
+    const dir = project ? shortHome(project.dir, homeDir) : ''
+    const header = (
+      <Box flexDirection="column" paddingX={1} marginY={1}>
+        {project ? (
           <Text wrap="truncate-end">
-            {label('Branch')} <Text bold>{project.branch}</Text>
-          </Text>,
-        )
-      }
-      if (project.files > 0) {
-        status.push(
-          label('Changes'),
-          <Text wrap="truncate-end">
-            <Text>{`${project.files} ${project.files === 1 ? 'file' : 'files'} · `}</Text>
-            <Text color="green">{`+${project.added}`}</Text> <Text color={theme.error}>{`-${project.deleted}`}</Text>
-          </Text>,
-        )
-      }
-    }
-    status.push(...rows.map(row => drawRow(parseAnsi(row))))
-    if (status.length === 0) status.push(<Text color={theme.muted}>Waiting for the status line…</Text>)
+            <Text color={theme.accent}>✿</Text> <Text bold>{project.dir.split('/').filter(Boolean).at(-1) ?? '/'}</Text>
+          </Text>
+        ) : null}
+        {dir ? (
+          <Text color={theme.muted} wrap="truncate-start">
+            {dir}
+          </Text>
+        ) : null}
+        {title ? <Text wrap="wrap">{title}</Text> : null}
+        {rows.map(row => drawRow(parseAnsi(row)))}
+      </Box>
+    )
+    const hasHeader = project !== null || title !== '' || rows.length > 0
 
-    // `panelBackground` paints the whole body, at least as tall as the pane shows; `none` paints nothing.
+    // A color in `panelBackground` paints the whole body, at least as tall as the pane shows.
     const background = paint(theme.panelBackground)
     const fill = background === undefined ? {} : { backgroundColor: background, minHeight: e.props.scroll.bodyRows }
 
@@ -554,7 +572,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       // The pane's body less the tab bar's row.
       body = drawDocsTab({ Box, Button, Text }, $, theme, docs, e.props.scroll.bodyRows - 1, card, pollDocs)
     } else {
-      body = [card('✿ Status', status), ...sections.map(drawSection)]
+      body = [...(hasHeader ? [header] : []), ...sections.map(drawSection)]
     }
 
     return (
@@ -580,9 +598,9 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
  * Opens the panel with the keys. Opening an id that is already open only retitles it and does not
  * grant them: close it first.
  */
-async function openFocused($: EngineInterface, width: number) {
+async function openFocused($: EngineInterface, seat: Parameters<EngineInterface['ui']['open']>[0]) {
   if ((await $.ui.panes()).some(pane => pane.id === PANE)) await $.ui.close({ id: PANE })
-  await $.ui.open({ id: PANE, title: 'Status', columns: width, focus: true })
+  await $.ui.open({ ...seat, focus: true })
 }
 
 /**

@@ -108,7 +108,7 @@ test('a file rewritten with the values quick-look already has changes nothing', 
   await startSession($)
   await w.clock.advance(TICK * 2)
 
-  w.write(SETTINGS, settings({ accent: THEME_DEFAULTS.accent, panelBackground: 'none' }))
+  w.write(SETTINGS, settings({ accent: THEME_DEFAULTS.accent, panelBackground: 'transparent' }))
   await w.clock.advance(TICK * 4)
 
   expect(w.reloads).toEqual([])

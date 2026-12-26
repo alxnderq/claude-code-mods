@@ -26,6 +26,8 @@ Checked in the 2.1.358 type definitions or in openskin's source:
 - Data: `$.agent.list()`, `$.session.usage()` (context and rate limits), the `SessionCost` type (`usd`), `turn.complete` (tokens per turn), `$.process.run` (git).
 - A pane docks beside the transcript only in fullscreen (`/tui fullscreen`): from 144 columns when opened unasked, 110 when the person opened it.
 - `$.session.usage()` gives `cost.usd` (an estimate at API prices), `context.tokens/window/percent` and `rateLimits` with `percentUsed` and `resetsAt`.
+- `$.state.get({ plugin: 'engine', key: 'servers' })` gives the MCP servers and their state; `$.state.set(..., { lasts: 'transcript' })` keeps a value with the conversation.
+- The echo of a slash command (`❯ /skin`) is no component a mod can redraw; its output is `CommandOutput`.
 - `ui.key` lets a mod hear keys at the prompt, 50 ms at most to answer.
 - A module may hook an event only once without a matcher. Two mods that redraw the same component have no fixed order, so `quick-look` and openskin must never be enabled together.
 - Functions that receive `$` must be declared at the module's top level, or the engine refuses the mod.

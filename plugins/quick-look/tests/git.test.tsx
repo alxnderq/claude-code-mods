@@ -105,7 +105,7 @@ test('the Git tab: Status with each file and its line counts, then Branches, the
   await press($, 'tab:git')
 
   const { ui, all } = await gitTab($)
-  expect(inOrder(all, ['Staged', 'Unstaged', 'Untracked', '± Status', '⎇ Branches', '◆ Log'])).toBe(true)
+  expect(inOrder(all, ['± Status', 'Staged', 'Unstaged', 'Untracked', '⎇ Branches', '◆ Log'])).toBe(true)
   // Each file is a Button: its group's code, its path, then its counts.
   const files = (await ui.findAll({ type: 'Button' })).filter(button => String(button.props.key).startsWith('file:'))
   expect(files.map(button => button.props.key)).toEqual([
@@ -189,7 +189,7 @@ test('a file pressed shows its diff, cut to the rows the pane has; pressed again
   const tall = await $.ui.mount(pane(60))
   await tall.press({ key: 'file:unstaged:README.md' })
   const shown = (await tall.findAll({ type: 'Text' })).map(text => text.text ?? '')
-  expect(inOrder(shown, ['◆ Log', '@@ -1,3 +1,6 @@', ' # App', '-Old line', '+New line', '+The last', 'Δ README.md'])).toBe(true)
+  expect(inOrder(shown, ['◆ Log', 'Δ README.md', '@@ -1,3 +1,6 @@', ' # App', '-Old line', '+New line', '+The last'])).toBe(true)
   expect((await tall.findAll({ type: 'Text', text: /^\+New line$/ })).at(-1)?.props.color).toBe('green')
   expect((await tall.findAll({ type: 'Text', text: /^-Old line$/ })).at(-1)?.props.color).toBe(THEME_DEFAULTS.error)
   await tall.unmount()
@@ -213,7 +213,7 @@ test('an untracked file shows its whole text as added', async ($, on) => {
   await press($, 'file:untracked:notes.txt')
 
   const all = await texts($, 60)
-  expect(inOrder(all, ['@@ -0,0 +1,2 @@', '+one', '+two', 'Δ notes.txt'])).toBe(true)
+  expect(inOrder(all, ['Δ notes.txt', '@@ -0,0 +1,2 @@', '+one', '+two'])).toBe(true)
 })
 
 test('the Git tab is read-only: every git it runs reads, with no optional locks', async ($, on) => {

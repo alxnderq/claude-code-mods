@@ -90,8 +90,8 @@
     "panelBackground": {
       "type": "string",
       "title": "Status panel background",
-      "description": "The background of the whole status panel: a hex such as #000000, a color name, a Claude Code theme key, or none to paint nothing and keep what Claude Code draws there. /skin presets leave it as it is.",
-      "default": "none"
+      "description": "The background of the whole status panel: a hex such as #000000, a color name, a Claude Code theme key, transparent to let the terminal's own background through, or none to keep what Claude Code draws there. /skin presets leave it as it is.",
+      "default": "transparent"
     }
   },
   "types": "./types/index.d.ts"

@@ -1,5 +1,5 @@
 /*
- * Tokens, Fill and Limit are ported from better-claude:
+ * Stats (from Tokens), Fill and Limit are ported from better-claude:
  * https://github.com/midudev/better-claude/blob/main/plugins/token-meter/types/index.d.ts
  * https://github.com/midudev/better-claude/blob/main/plugins/context-meter/types/index.d.ts
  * https://github.com/midudev/better-claude/blob/main/plugins/sub-meter/types/index.d.ts
@@ -19,8 +19,24 @@ export type BoardLines = string[]
  */
 export type ProjectStatus = { dir: string; branch: string | null; files: number; added: number; deleted: number }
 
-/** Token counts of one turn, or summed over the session. */
-export type Tokens = { input: number; output: number; cached: number }
+/**
+ * What the STATS card counts in `session`: the conversation's turns and their length, every
+ * request's tokens, the tool calls, and the cost as /cost estimates it (null where the host keeps none).
+ */
+export type Stats = {
+  session: string
+  turns: number
+  durationMs: number
+  input: number
+  output: number
+  cacheRead: number
+  cacheWrite: number
+  tools: number
+  usd: number | null
+}
+
+/** An agent at work, as the AGENTS card shows it. */
+export type AgentRow = { id: string; name: string; label: string; elapsed: string; tokens: number }
 
 /**
  * The context window's fill, 0 to 100: the engine's figure from the last response, or, while it has
@@ -88,8 +104,9 @@ declare module 'claude-code' {
   interface PluginState {
     'quick-look': {
       statusLines: StatusLines
-      tokenTurn: Tokens | null
-      tokenSession: Tokens
+      stats: Stats
+      agents: AgentRow[]
+      title: string
       contextFill: Fill
       usageLimits: Limit[]
       usageTick: number

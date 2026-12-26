@@ -14,10 +14,11 @@ export const THEME_DEFAULTS = {
   /** The band behind each reply; `none` draws it unpainted (see `paint`). */
   background: '#1c1c22',
   /**
-   * Behind the whole status panel; `none` paints nothing, leaving what the engine draws there.
+   * Behind the whole status panel; `transparent` lets the terminal show through, `none` leaves what
+   * the engine draws there.
    * The person's own, to match their terminal: `/skin` presets leave it as it is.
    */
-  panelBackground: 'none',
+  panelBackground: 'transparent',
 }
 
 /** The theme's colors a `/skin` preset leaves alone. */
@@ -37,10 +38,10 @@ export const readTheme = (options: PluginOptions): Theme => {
 }
 
 /**
- * A color as a `backgroundColor` prop: `none` (any case) is no color at all, so the box
+ * A color as a `backgroundColor` prop: `none` (any case) or `transparent` is no color at all, so the box
  * is left out of the painting rather than handed a value the surface would reject.
  */
-export const paint = (color: string): string | undefined => (color.toLowerCase() === 'none' ? undefined : color)
+export const paint = (color: string): string | undefined => (/^(none|transparent)$/i.test(color) ? undefined : color)
 
 /** The two parts of the mod, each one its own switch in the manifest. */
 export type Switches = { opencodeStyle: boolean; commandFrames: boolean }

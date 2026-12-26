@@ -155,5 +155,5 @@ export async function usageSection($: EngineInterface, columns: number, theme: T
   const [, now] = await Promise.all([read($, tick), $.clock.now()])
   const labelWidth = Math.max(...all.map(limit => widthOf(labelOf(limit))))
 
-  return { heading: '◷ Usage', rows: all.map(limit => usageRow(limit, now, columns, labelWidth, theme)) }
+  return { heading: 'USAGE', rows: all.map(limit => usageRow(limit, now, columns, labelWidth, theme)) }
 }

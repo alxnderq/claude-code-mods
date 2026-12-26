@@ -1,10 +1,12 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface } from 'claude-code'
 import type { ProjectStatus } from '../types'
+import type { Section } from './statusline'
+import type { Theme } from './theme'
 
 /**
- * What the Status card says about the session's project: its directory, and where that is a git
- * work tree, the branch and the uncommitted changes. Git runs on the status panel's timer, never a
+ * What the panel says about the session's project: its directory and the session's title at the top,
+ * and where that is a git work tree, the CHANGES card with the branch and the uncommitted changes. Git runs on the status panel's timer, never a
  * timer of its own: when the status line input changes (a new turn, another directory) and
  * otherwise every GIT_EVERY ticks, so edits made outside the session show up too. The result is
  * kept in `$.state` and written only when it changed, so an idle panel is not redrawn.
@@ -12,6 +14,7 @@ import type { ProjectStatus } from '../types'
 export const GIT_EVERY = 10
 
 const project = atom({ plugin: 'quick-look', key: 'project' } as const, null as ProjectStatus | null)
+const title = atom({ plugin: 'quick-look', key: 'title' } as const, '')
 
 /** `$HOME` and what is under it as `~`. */
 export const shortHome = (dir: string, home: string) =>
@@ -131,7 +134,29 @@ export function startProject($: EngineInterface, cwd: string) {
   }
 }
 
-/** The project as the Status card draws it; null before git has first been read. */
+/** The project as the panel draws it; null before git has first been read. */
 export async function projectStatus($: EngineInterface): Promise<ProjectStatus | null> {
   return read($, project)
+}
+
+/** The session's title, once Claude Code has named it: its settings hooks carry it. */
+export async function noteTitle($: EngineInterface, name: string | undefined) {
+  if (name) await update($, title, () => name.replace(/\s+/g, ' ').trim())
+}
+
+export async function sessionTitle($: EngineInterface): Promise<string> {
+  return read($, title)
+}
+
+/** The CHANGES card; nothing outside a git work tree. */
+export const changesSection = (project: ProjectStatus | null, theme: Theme): Section | null => {
+  if (project === null || project.branch === null) return null
+  const branch = { text: project.branch, bold: true }
+  if (project.files === 0) return { heading: 'CHANGES', note: 'clean', rows: [[branch]] }
+
+  return {
+    heading: 'CHANGES',
+    note: `${project.files} ${project.files === 1 ? 'file' : 'files'}`,
+    rows: [[branch, { text: '  ' }, { text: `+${project.added}`, color: 'green' }, { text: ' ' }, { text: `-${project.deleted}`, color: theme.error }]],
+  }
 }

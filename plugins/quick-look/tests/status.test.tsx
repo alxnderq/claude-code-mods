@@ -71,22 +71,11 @@ const texts = async ($: Engine) => {
 type Found = { type: string; props: Record<string, unknown>; text: string; children: unknown[] }
 const isElement = (child: unknown): child is Found => typeof child === 'object' && child !== null && 'props' in child
 
-/**
- * A card as drawn: a Box holding the round-bordered Box and, after it (so painted over its top
- * edge), an absolute Box at the top, its accent Text the title. The overlay sits beside the border
- * rather than inside it, since a Box clips what it holds to the inside of its border.
- */
+/** A card as drawn: a one-column bar beside its surface, whose first row holds the title. */
 const cardParts = (box: Found) => {
-  const children = box.children.filter(isElement)
-  const border = children.find(child => child.props.borderStyle === 'round')
-  const overlay = children.find(child => child.props.position === 'absolute')
-  if (!border || !overlay || children.indexOf(overlay) < children.indexOf(border)) return null
-  const title = overlay.children
-    .filter(isElement)
-    .flatMap(text => text.children)
-    .filter(isElement)
-    .find(text => text.props.color === THEME_DEFAULTS.accent)
-  return { border, overlay, title: title?.children.filter(child => typeof child === 'string').join('') }
+  const [bar, body] = box.children.filter(isElement)
+  if (bar?.props.width !== 1 || bar.props.backgroundColor !== THEME_DEFAULTS.toolBar || !body) return null
+  return { box, body, title: body.children.filter(isElement)[0]?.children.filter(isElement)[0] }
 }
 
 /** The innermost Text that shows exactly `text` (an outer row shows its spans together). */
@@ -116,34 +105,18 @@ test("the status line input names the project's directory, the session's otherwi
   expect(inputDir('not json', '/c')).toBe('/c')
 })
 
-test('every section is a round card whose title sits on its top border', async ($, on) => {
+test('every section is a barred card with a bold title, a row clear under it', async ($, on) => {
   const { clock } = world(on)
   await startSession($, clock)
 
   const ui = await $.ui.mount(PANE)
   const cards = (await ui.findAll({ type: 'Box' })).map(cardParts).filter(parts => parts !== null)
-  expect(cards.length).toBeGreaterThan(0)
-  expect(cards.length).toBe((await ui.findAll({ type: 'Box' })).filter(box => box.props.borderStyle === 'round').length)
-  expect(cards[0]?.title).toBe('✿ Status')
-  for (const { border, overlay } of cards) {
-    expect(border.props.borderColor).toBe(THEME_DEFAULTS.toolBar)
-    // Row 0 of the card is its top border; two columns in leaves `╭─` before the title.
-    expect(overlay.props).toMatchObject({ position: 'absolute', top: 0, left: 2 })
+  expect(cards.length).toBeGreaterThanOrEqual(3)
+  for (const { box, body, title } of cards) {
+    expect(box.props.marginBottom).toBe(1)
+    expect(body.props.backgroundColor).toBe(THEME_DEFAULTS.surface)
+    expect(title?.props.bold).toBe(true)
   }
-  await ui.unmount()
-})
-
-test('the cards stack with no blank row between them', async ($, on) => {
-  const { clock } = world(on)
-  await startSession($, clock)
-
-  const ui = await $.ui.mount(PANE)
-  const root = await ui.drawn()
-  expect(root.props.gap ?? 0).toBe(0)
-  expect(root.props.rowGap ?? 0).toBe(0)
-  const cards = root.children.filter(child => typeof child === 'object' && child !== null) as Found[]
-  expect(cards.length).toBeGreaterThan(0)
-  for (const card of cards) expect(card.props.marginTop ?? 0).toBe(0)
   await ui.unmount()
 })
 
@@ -156,7 +129,7 @@ test('panelBackground paints the whole panel body, at least as tall as the pane'
   await ui.unmount()
 })
 
-test('with panelBackground none, the default, the panel paints no background', async ($, on) => {
+test('with the default panelBackground, the panel paints no background', async ($, on) => {
   const { clock } = world(on)
   await startSession($, clock)
 
@@ -167,37 +140,42 @@ test('with panelBackground none, the default, the panel paints no background', a
   await ui.unmount()
 })
 
-test('the Status card: project, branch and changes from git, then the status line rows', async ($, on) => {
+test('the project heads the panel, then the status line rows, then CHANGES with the branch', async ($, on) => {
   const { clock } = world(on)
   await startSession($, clock)
 
   const ui = await $.ui.mount(PANE)
   const all = (await ui.findAll({ type: 'Text' })).map(text => text.text)
-  const order = ['Project', '~/projects/app', 'Branch', 'feat/cards', 'Changes', '[Opus 5.5]', 'v2.1']
+  const order = ['app', '~/projects/app', '[Opus 5.5]', 'v2.1', 'AGENTS', 'CHANGES', '3 files', 'feat/cards']
   expect(order.map(text => all.indexOf(text)).every((at, i, list) => at >= 0 && (i === 0 || at > list[i - 1]!))).toBe(true)
-  expect((await exact(ui, 'Project'))?.props.color).toBe(THEME_DEFAULTS.muted)
-  expect((await exact(ui, 'Branch'))?.props.color).toBe(THEME_DEFAULTS.muted)
-  expect((await exact(ui, '~/projects/app'))?.props.bold).toBe(true)
-  expect((await exact(ui, 'feat/cards'))?.props.bold).toBe(true)
-  expect(await exact(ui, '3 files · ')).toBeDefined()
+  expect((await exact(ui, 'app'))?.props.bold).toBe(true)
+  expect((await exact(ui, '~/projects/app'))?.props.color).toBe(THEME_DEFAULTS.muted)
   expect((await exact(ui, '+15'))?.props.color).toBe('green')
   expect((await exact(ui, '-4'))?.props.color).toBe(THEME_DEFAULTS.error)
   await ui.unmount()
 })
 
-test('a clean tree has no Changes, and a directory outside git no Branch either', async ($, on) => {
+test('the session title goes under the project once Claude Code names one', async ($, on) => {
+  const { clock } = world(on)
+  on('classic.UserPromptSubmit', () => ({}))
+  await startSession($, clock)
+  await $.classic.UserPromptSubmit({ prompt: 'hi', session_title: 'Fix the panel' })
+  expect(await texts($)).toContain('Fix the panel')
+})
+
+test('a clean tree says so, and a directory outside git has no CHANGES', async ($, on) => {
   const { clock, state } = world(on, { status: STATUS_CLEAN, numstat: '' })
   await startSession($, clock)
   const clean = await texts($)
-  expect(clean).toContain('Branch')
-  expect(clean).not.toContain('Changes')
+  expect(clean).toContain('CHANGES')
+  expect(clean).toContain('clean')
+  expect(clean).toContain('main')
 
   state.git = { status: '', numstat: '', exitCode: 128 }
   await clock.advance(1500 * 10)
   const outside = await texts($)
   expect(outside).toContain('~/projects/app')
-  expect(outside).not.toContain('Branch')
-  expect(outside).not.toContain('Changes')
+  expect(outside).not.toContain('CHANGES')
 })
 
 test('git runs again when the status line input changes, and otherwise every tenth tick', async ($, on) => {

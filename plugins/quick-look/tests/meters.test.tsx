@@ -10,7 +10,6 @@ import type { Engine } from 'claude-code/testing'
 import type { On, SessionContextUsage, SessionRateLimit } from 'claude-code'
 import { contextColor, contextRow } from '../hooks/meters/context'
 import { THEME_DEFAULTS } from '../hooks/theme'
-import { addTokens, short, tokenRows, tokensOf } from '../hooks/meters/tokens'
 import { until, usageColor, usageRow, windowsOf } from '../hooks/meters/usage'
 
 const NOW = Date.parse('2026-10-12T10:00:00Z')
@@ -47,34 +46,6 @@ const PANE = {
 } as const
 
 // --- Tokens -------------------------------------------------------------------
-
-test('token counts read as thousands from 1000 up, one decimal', async () => {
-  expect(short(0)).toBe('0')
-  expect(short(999)).toBe('999')
-  expect(short(1200)).toBe('1.2k')
-  expect(short(40_000)).toBe('40.0k')
-})
-
-test("a turn's usage counts cache reads and writes together, and adds up over the session", async () => {
-  const turn = tokensOf({ ...USAGE, cache_creation_input_tokens: 900 })
-  expect(turn).toEqual({ input: 1200, output: 340, cached: 5000 })
-  expect(addTokens(turn, { input: 800, output: 60, cached: 0 })).toEqual({ input: 2000, output: 400, cached: 5000 })
-})
-
-test('the tokens section: the turn in color, the session total dim', async () => {
-  const rows = tokenRows({ input: 1200, output: 340, cached: 4100 }, { input: 2000, output: 400, cached: 4100 })
-  expect(rows).toEqual([
-    [
-      { text: '↑', color: 'suggestion' },
-      { text: ' 1.2k  ' },
-      { text: '↓', color: 'success' },
-      { text: ' 340  ' },
-      { text: 'cache', color: 'claude' },
-      { text: ' 4.1k' },
-    ],
-    [{ text: 'session ↑ 2.0k  ↓ 400', dimColor: true }],
-  ])
-})
 
 // --- Context ------------------------------------------------------------------
 
@@ -196,31 +167,28 @@ const texts = async ($: Engine) => {
   return all
 }
 
-test('the panel draws Context, Tokens and Usage sections under the status line', async ($, on) => {
+test('the panel draws the Context and Usage sections', async ($, on) => {
   world(on, fill(30))
   await startSession($)
   await turnEnd($, USAGE)
 
   const ui = await $.ui.mount(PANE)
-  expect(await ui.find({ type: 'Text', text: '◔ Context' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: 'CONTEXT' })).toBeDefined()
   expect(await span(ui, '███')).toMatchObject({ props: { color: THEME_DEFAULTS.accent } })
   expect(await span(ui, ' 30%')).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: '⇅ Tokens' })).toBeDefined()
-  expect((await span(ui, '↑'))?.props.color).toBe('suggestion')
-  expect(await ui.find({ type: 'Text', text: 'session ↑ 1.2k  ↓ 340' })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: '◷ Usage' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: 'USAGE' })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: ' ↻ 2h 10m' })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: ' ↻ 3d 4h' })).toBeDefined()
   await ui.unmount()
 })
 
-test('the headings come in order: Context, Tokens, Usage', async ($, on) => {
+test('the cards come in order: AGENTS, STATS, CONTEXT, USAGE', async ($, on) => {
   world(on, fill(30))
   await startSession($)
   await turnEnd($, USAGE)
 
-  const headings = (await texts($)).filter(text => ['◔ Context', '⇅ Tokens', '◷ Usage'].includes(text ?? ''))
-  expect(headings).toEqual(['◔ Context', '⇅ Tokens', '◷ Usage'])
+  const headings = (await texts($)).filter(text => ['AGENTS', 'STATS', 'CONTEXT', 'USAGE'].includes(text ?? ''))
+  expect(headings).toEqual(['AGENTS', 'STATS', 'CONTEXT', 'USAGE'])
 })
 
 test('a section with nothing to show is left out', async ($, on) => {
@@ -228,9 +196,8 @@ test('a section with nothing to show is left out', async ($, on) => {
   await startSession($)
 
   const all = await texts($)
-  expect(all).not.toContain('◔ Context')
-  expect(all).not.toContain('⇅ Tokens')
-  expect(all).not.toContain('◷ Usage')
+  expect(all).not.toContain('CONTEXT')
+  expect(all).not.toContain('USAGE')
 })
 
 test('the context section follows each measurement, yellow from 50% and red from 75%', async ($, on) => {
@@ -268,17 +235,6 @@ test('with no figure yet the context is counted once, as /context does, and show
   const all = await texts($)
   expect(all).toContain(' ~16%')
   expect(all).toContain(' (32000/200000)')
-})
-
-test('the tokens section adds up the turns of the session', async ($, on) => {
-  world(on)
-  await startSession($)
-  await turnEnd($, USAGE)
-  await turnEnd($, { ...USAGE, input_tokens: 800, output_tokens: 60, cache_read_input_tokens: 0 })
-
-  const all = await texts($)
-  expect(all).toContain(' 800  ')
-  expect(all).toContain('session ↑ 2.0k  ↓ 400')
 })
 
 test('the usage section takes the rate limits each response measures', async ($, on) => {

@@ -9,7 +9,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - S1. Fork openskin as `plugins/quick-look`, renamed, with its tests passing and the MIT credits kept.
 - S2. Swap the plugins: openskin disabled, `quick-look` enabled, never both.
 - S3. Transcript colors follow the reference; the user's prompts get a background of their own, separate from tool blocks. A `plum` preset joins `/skin`.
-- S4. The panel's main tab shows the project and session title, then AGENTS, CHANGES and STATS; INTEGRATIONS only if a mod can read a status for it (to investigate). The Git, Summary and Docs tabs and the scrollbar stay.
+- S4. The panel's main tab shows the project and session title, then AGENTS, CHANGES and STATS; INTEGRATIONS lists the MCP servers and their connection. CONTEXT and USAGE stay until the bottom bar shows them. The Git, Summary and Docs tabs and the scrollbar stay.
 - S5. Bottom bar: branch, model, effort, `ctx` meter, cost, and `usage 5h` / `week` with their reset times. No profile. In a narrow window the reset times hide first. `ai-usage claude-statusline` keeps running.
 - S6. `✿ waiting for input` above the prompt and the placeholder `type, or / for commands`; the symbol and both texts are options.
 - S7. The mod is agnostic: no mention of Gentle Shell in its name, code or texts.
@@ -27,7 +27,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - [x] T8 (S10, inline): `panelWidth`, RED then GREEN. On-screen check by the user pending.
 - [x] T3 (S3, inline): `promptSurface` option and `plum` preset, colors measured on the reference. RED then GREEN. On-screen check by the user pending.
 - [x] T9 (S11, inline): command output block, RED then GREEN. On-screen check by the user pending.
-- [ ] T4 (S4, inline): panel.
+- [x] T4 (S4, inline): panel cards, RED then GREEN, 205 tests pass. On-screen check by the user pending.
 - [ ] T5 (S5, inline): bottom bar.
 - [ ] T6 (S6, inline): waiting row and placeholder.
 
@@ -44,3 +44,5 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - 2026-12-26, user on leaving only the duration in the turn footer: "si, esta bien."
 - 2026-12-26: a screenshot showed two blank rows above tool text where the mod adds one, so the terminal's own drawing adds the other; the mod now adds none there.
 - 2026-12-26, user on the `panelWidth` option with 48 columns by default: "agregalo"
+- 2026-12-26, user on the command output block, then the panel: "si"
+- 2026-12-26, T4: `panelBackground` now defaults to `transparent`; STATS replaces the Tokens card and is kept with the conversation.

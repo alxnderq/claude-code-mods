@@ -4,7 +4,7 @@ A Claude Code mod that redraws the CLI: the transcript and a status panel. It is
 
 - Prompts, tool calls and errors in barred blocks, and replies on a background band.
 - Shell commands in a frame with a `[copy]` button, and tables fitted to the transcript.
-- A status panel with Panel, Git, Summary and Docs tabs: `/panel`, or `/panel git` for one tab.
+- A status panel with Panel, Git, Summary and Docs tabs: `/panel`, or `/panel git` for one tab. Panel shows the agents at work, the uncommitted changes, the session's turns, tokens and estimated cost, the context window, the subscription usage and the MCP servers.
 - The panel opens 48 columns wide; the `panelWidth` option changes it, and dragging its left edge wins over both.
 - Color presets: `/skin` lists them, `/skin plum` applies one. Your prompts and the tool blocks have a background option each, `promptSurface` and `surface`.
 
