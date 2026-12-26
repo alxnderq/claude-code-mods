@@ -30,6 +30,15 @@ claude plugin install quick-look@claude-code-mods
 claude plugin install guardrails@claude-code-mods
 ```
 
+### Stay on one version
+
+The commands above follow `main`, and you get an update when a mod's version number goes up. To stay on one [release](https://github.com/alxnderq/claude-code-mods/releases) instead, add the marketplace with its tag:
+
+```bash
+claude plugin marketplace add alxnderq/claude-code-mods#v0.1.0
+claude plugin install quick-look@claude-code-mods
+```
+
 ## What you need
 
 - Claude Code with support for mods. These were written and tested on 2.1.358; the mod interface is young, so another version may behave differently.
@@ -52,6 +61,10 @@ Check a mod before committing:
 claude plugin validate plugins/quick-look
 claude plugin test plugins/quick-look
 ```
+
+### Release a version
+
+People who installed a mod get your changes only when its `version` in `plugins/<mod>/.claude-plugin/plugin.json` goes up. Raise it for each mod that changed, push, then tag the commit and create the GitHub release.
 
 ## License
 
