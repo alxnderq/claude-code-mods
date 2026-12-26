@@ -9,8 +9,11 @@ export const UNKNOWN = '\0'
 /** The directory and the variables at a point of the script; a subshell gets a copy. */
 export type Scope = { cwd: string; vars: Record<string, string>; stack: string[] }
 
-/** One command as the shell would run it. `files` are its redirections' targets, `body` its heredocs. */
-export type Command = { words: string[]; files: string[]; body: string }
+/**
+ * One command as the shell would run it. `files` are those it writes through a redirection, `body` its
+ * heredocs. `isMaybe`: it follows `&&` or `||`, so it may not run. A `;;` comes as a command of its own.
+ */
+export type Command = { words: string[]; files: string[]; body: string; isMaybe?: boolean }
 
 export type Visit = (command: Command, scope: Scope) => void
 
@@ -120,8 +123,9 @@ export const readScript = (script: string, scope: Scope, visit: Visit): void => 
   let command: Command = { words: [], files: [], body: '' }
   let word = ''
   let hasWord = false
-  /** What the next word is: one of the command's, a redirection's target or a here-string. */
-  let next: 'words' | 'files' | 'body' = 'words'
+  /** What the next word is: one of the command's, a file written, a file read or a here-string. */
+  let next: 'words' | 'files' | 'read' | 'body' = 'words'
+  let isMaybe = false
   // After `cd x ||`: the directory the next command runs in, where that `cd` failed.
   let failedCd: string | null = null
   // Where the text goes on once this line ends: past the bodies of its heredocs.
@@ -131,7 +135,7 @@ export const readScript = (script: string, scope: Scope, visit: Visit): void => 
   const endWord = () => {
     if (hasWord) {
       if (next === 'body') command.body += word
-      else command[next].push(...expandBraces(word))
+      else if (next !== 'read') command[next].push(...expandBraces(word))
       next = 'words'
     }
     word = ''
@@ -141,8 +145,9 @@ export const readScript = (script: string, scope: Scope, visit: Visit): void => 
   const endCommand = (operator = '') => {
     endWord()
     next = 'words'
-    const ended = command
+    const ended: Command = { ...command, isMaybe }
     command = { words: [], files: [], body: '' }
+    isMaybe = operator === '&&' || operator === '||'
     if (!ended.words.length && !ended.files.length) return
 
     if (failedCd !== null) {
@@ -292,15 +297,16 @@ export const readScript = (script: string, scope: Scope, visit: Visit): void => 
       else {
         const [operator] = /^(?:&>>?|<<<|[<>][<>&|]?)/.exec(script.slice(i, i + 3))!
         i += operator.length
-        next = operator === '<<<' ? 'body' : 'files'
+        next = operator === '<<<' ? 'body' : operator === '<' || operator === '<&' ? 'read' : 'files'
       }
     } else if (c === '\n') {
       endCommand()
       i = afterBodies < 0 ? i + 1 : afterBodies
       afterBodies = -1
     } else if (c === ';' || c === '&' || c === '|') {
-      const operator = c === ';' || after !== c ? c : c + c
+      const operator = after === c ? c + c : c
       endCommand(operator)
+      if (operator === ';;') visit({ words: [operator], files: [], body: '' }, scope)
       i += operator.length
     } else if (c === '(' && after === '(' && !hasWord && arithmeticEnd(script, i + 2) >= 0) {
       i = arithmeticEnd(script, i + 2)

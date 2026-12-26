@@ -2,7 +2,7 @@ import { expect, test } from 'claude-code/testing'
 import { findRisks } from '../hooks/rules'
 
 const PROJECT = '/home/me/app'
-const risks = (command: string, cwd = PROJECT) => findRisks(command, { cwd, project: PROJECT, env: { HOME: '/home/me' } })
+const risks = (command: string, cwd = PROJECT) => findRisks(command, { cwd, project: PROJECT, env: { HOME: '/home/me' } }).map(({ risk }) => risk)
 
 const RISKY: [string, RegExp][] = [
   // Recursive deletes
@@ -97,6 +97,19 @@ const RISKY: [string, RegExp][] = [
   ['ls -d /opt/* | xargs -I % rm -rf %/cache', /cannot tell/],
   ["git commit -m $'don\\'t crash' && git push --force", /remote/],
   ["x=$(echo $'a\\'b)'); rm -rf /opt/x", /\/opt\/x/],
+  // The review's notes: a find that spares something still takes the rest
+  ['find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +', /whole project/],
+  ['find . -not -name keep -delete', /whole project/],
+  ['find . ! \\( -name a -o -name b \\) -delete', /whole project/],
+  ['find . -name node_modules -prune -o -type f -delete', /whole project/],
+  ["find . -name '*' -delete", /whole project/],
+  // A value given on one path only is not known after it
+  ['if test -d /opt/x; then d=/opt/x; else d=dist; fi; rm -rf "$d"', /cannot tell/],
+  ['d=/opt/x; if true; then d=dist; fi; rm -rf "$d"', /cannot tell/],
+  ['d=/opt/x; case $1 in a) d=dist;; b) rm -rf $d;; esac', /\/opt\/x/],
+  ['d=dist; case $1 in a) d=/opt/x;; b) d=dist;; esac; rm -rf $d', /cannot tell/],
+  ['d=/opt/x; [ -d dist ] && d=dist; rm -rf $d', /cannot tell/],
+  ['if true; then cd /opt; fi; rm -rf x', /cannot tell/],
   // Git
   ['git push --force', /remote/],
   ['git push -f origin main', /remote/],
@@ -151,6 +164,13 @@ const SAFE = [
   'cd /tmp/work || exit 1; rm -rf ./out',
   "find . -name '*.pyc' -delete",
   "find . -type d -empty -delete",
+  "find . -type d \\( -name dist -o -name build \\) -exec rm -rf {} +",
+  "find . -name '*.pyc' -not -path './keep/*' -delete",
+  "find . -path ./node_modules -prune -o -name '*.pyc' -delete",
+  'S=/tmp/a; if true; then S=/tmp/b; rm -rf $S/x; fi',
+  'for i in 1 2; do W=/tmp/w/$i; rm -rf $W; done',
+  'W=/tmp/w && S=$W/s && rm -rf $S',
+  'dd < /dev/sda > backup.img',
   "find . -name x -exec sh -c 'rm -rf \"{}/cache\"' \\;",
   "find ~ -name git -exec ls {} +",
   "git commit -m $'don\\'t rm -rf /opt/x'",
@@ -174,4 +194,17 @@ test('a session standing outside the project does not make its own folder safe',
 
 test('every risk of a command is named once', () => {
   expect(risks('git reset --hard; git reset --hard; git clean -fd')).toHaveLength(2)
+})
+
+test('a temporary folder that holds the project is not free', () => {
+  const inTmp = (command: string) => findRisks(command, { cwd: '/tmp/work/app', project: '/tmp/work/app', env: {} })
+  expect(inTmp('rm -rf /tmp/work')).toHaveLength(1)
+  expect(inTmp('rm -rf /tmp/work/*')).toHaveLength(1)
+  expect(inTmp('rm -rf /tmp/other dist')).toEqual([])
+})
+
+test('a risk carries the command that causes it, as it would run', () => {
+  expect(findRisks('S=/opt; ls; sudo rm -rf "$S/x"', { cwd: PROJECT, project: PROJECT, env: {} })).toEqual([
+    { risk: 'delete a folder outside the project: /opt/x', command: 'rm -rf /opt/x' },
+  ])
 })

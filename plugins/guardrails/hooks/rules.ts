@@ -4,6 +4,9 @@ import { copyScope, readScript, UNKNOWN, type Command, type Scope } from './shel
 export type Place = { cwd: string; project: string; env: Record<string, string> }
 
 const KEYWORDS = new Set(['if', 'then', 'else', 'elif', 'do', 'while', 'until', '!', '{', 'time', 'coproc'])
+/** The words that start and end a block; `for`, `select` and `case` are read with their own words. */
+const OPENS = new Set(['if', 'while', 'until'])
+const CLOSES = new Set(['fi', 'done', 'esac'])
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh'])
 /** Commands that run the command named in their own words. */
 const WRAPPERS = new Set(['sudo', 'doas', 'env', 'command', 'builtin', 'exec', 'nohup', 'nice', 'ionice', 'setsid', 'timeout', 'stdbuf', 'xargs', 'find', 'watch'])
@@ -58,7 +61,9 @@ const deleteRisk = (target: string, { cwd }: Scope, { project, env }: Place): st
   if (inProject === '') return 'delete the whole project'
   if (/^\.git(?:$|[/*])/.test(inProject ?? '')) return "delete the project's git history"
   if (inProject) return null
-  if (['/tmp', '/var/tmp', env.TMPDIR].some(root => root && under(normalize(root), path))) return null
+  const folder = path.replace(/(?:\/[^/]*[*?[][^/]*)+$/, '')
+  const holdsProject = normalize(project).startsWith(`${folder}/`)
+  if (!holdsProject && ['/tmp', '/var/tmp', env.TMPDIR].some(root => root && under(normalize(root), path))) return null
 
   return `delete a folder outside the project: ${path}`
 }
@@ -95,21 +100,86 @@ const placeholderOf = (options: string[]): string => {
   return ''
 }
 
-/** What `script` could destroy, each thing said once, in the order it would run. Empty: nothing found. */
-export const findRisks = (script: string, place: Place): string[] => {
-  const risks = new Set<string>()
-  const add = (risk: string | null) => risk && risks.add(risk)
+/** Whether a `find` takes only what its tests name: each side of an `-o` must name something, not just spare it. */
+const picksSome = (args: string[]): boolean => {
+  let picks = false
+  let isNegated = false
+  // How many parentheses deep inside a negated one.
+  let depth = 0
+  for (const [i, arg] of args.entries()) {
+    if (arg === '!' || arg === '-not') {
+      isNegated = !isNegated
+      continue
+    }
+    if (arg === '(') depth += isNegated || depth ? 1 : 0
+    else if (arg === ')') depth -= depth ? 1 : 0
+    else if ((arg === '-o' || arg === '-or') && !depth) {
+      if (!picks) return false
+      picks = false
+    } else if (PICKS.test(arg) && !isNegated && !depth && !/^\*+$/.test(args[i + 1] ?? '')) picks = true
+    isNegated = false
+  }
+  return picks
+}
 
-  const visit = ({ words, files, body }: Command, scope: Scope): void => {
+/** A block that may not run (`if`, a loop, `case`): the values before it, and all those given inside. */
+type Block = { before: Scope; given: Map<string, Set<string>>; folders: Set<string> }
+
+/** Something a script could destroy, and the command that would, with its variables filled in. */
+export type Risk = { risk: string; command: string }
+
+/** What `script` could destroy, each thing said once, in the order it would run. Empty: nothing found. */
+export const findRisks = (script: string, place: Place): Risk[] => {
+  const risks = new Map<string, string>()
+  const blocks: Block[] = []
+
+  const openBlock = (scope: Scope) => blocks.push({ before: copyScope(scope), given: new Map(), folders: new Set([scope.cwd]) })
+  const nextBranch = (scope: Scope) => {
+    const block = blocks.at(-1)
+    if (!block) return
+    block.folders.add(scope.cwd)
+    Object.assign(scope, copyScope(block.before))
+  }
+  /** After a block, what it may have changed is no longer known. */
+  const closeBlock = (scope: Scope) => {
+    const block = blocks.pop()
+    if (!block) return
+    for (const [name, values] of block.given) {
+      const value = values.size === 1 ? [...values][0]! : UNKNOWN
+      scope.vars[name] = value
+      blocks.at(-1)?.given.get(name)?.add(value)
+    }
+    if (block.folders.add(scope.cwd).size > 1) scope.cwd = UNKNOWN
+  }
+  const setVar = (scope: Scope, name: string, value: string, isMaybe = false) => {
+    const old = scope.vars[name]
+    const now = isMaybe && old !== undefined && old !== value ? UNKNOWN : value
+    for (const { before, given } of blocks) {
+      const values = given.get(name) ?? new Set([before.vars[name] ?? UNKNOWN])
+      given.set(name, values.add(now))
+    }
+    scope.vars[name] = now
+  }
+
+  const visit = ({ words, files, body, isMaybe }: Command, scope: Scope): void => {
+    const add = (risk: string | null) => {
+      if (risk && !risks.has(risk)) risks.set(risk, [...words, ...files.map(file => `> ${file}`)].join(' ').replaceAll(UNKNOWN, '<unknown>'))
+    }
     if (files.some(file => DISK.test(file))) add('write over a disk')
 
     let rest = words
-    while (rest[0] !== undefined && (KEYWORDS.has(rest[0]) || rest[0] === 'function')) rest = rest.slice(rest[0] === 'function' ? 2 : 1)
+    while (rest[0] !== undefined && (KEYWORDS.has(rest[0]) || rest[0] === 'function')) {
+      if (OPENS.has(rest[0])) openBlock(scope)
+      if (rest[0] === 'else' || rest[0] === 'elif') nextBranch(scope)
+      rest = rest.slice(rest[0] === 'function' ? 2 : 1)
+    }
+    if (rest[0] === ';;') return nextBranch(scope)
+    if (CLOSES.has(rest[0] ?? '')) return closeBlock(scope)
     const assigned = rest.findIndex(word => !ASSIGNMENT.test(word))
     const assign = (list: string[]) => {
       for (const word of list) {
         const [, name, added, value = ''] = ASSIGNMENT.exec(word) ?? []
-        if (name) scope.vars[name] = added ? UNKNOWN : value
+        if (name) setVar(scope, name, added ? UNKNOWN : value, isMaybe)
       }
     }
     if (assigned < 0) return assign(rest)
@@ -124,7 +194,7 @@ export const findRisks = (script: string, place: Place): string[] => {
         const paths = from < 0 ? [] : args.slice(from)
         const end = paths.findIndex(arg => /^[-(!]/.test(arg))
         const roots = end < 0 ? paths : paths.slice(0, end)
-        const found = (roots.length ? roots : ['.']).map(root => (args.some(arg => PICKS.test(arg)) ? `${root}/{}` : root))
+        const found = (roots.length ? roots : ['.']).map(root => (picksSome(paths) ? `${root}/{}` : root))
         if (args.includes('-delete')) found.forEach(path => add(deleteRisk(path, scope, place)))
         args.forEach((arg, i) => {
           if (!RUNS.test(arg)) return
@@ -155,9 +225,11 @@ export const findRisks = (script: string, place: Place): string[] => {
     if (name === 'eval') return readScript(args.join(' '), scope, visit)
     if (DECLARES.has(name)) return assign(args)
     if (name === 'for' || name === 'select' || name === 'read' || name === 'mapfile' || name === 'readarray') {
-      for (const arg of name === 'for' || name === 'select' ? args.slice(0, 1) : args) if (/^\w+$/.test(arg)) scope.vars[arg] = UNKNOWN
+      if (name === 'for' || name === 'select') openBlock(scope)
+      for (const arg of name === 'for' || name === 'select' ? args.slice(0, 1) : args) if (/^\w+$/.test(arg)) setVar(scope, arg, UNKNOWN)
       return
     }
+    if (name === 'case') return void openBlock(scope)
     if (name === 'cd' || name === 'pushd') {
       if (name === 'pushd') scope.stack.push(scope.cwd)
       const to = args.find(arg => !/^-./.test(arg)) ?? scope.vars.HOME ?? UNKNOWN
@@ -184,5 +256,5 @@ export const findRisks = (script: string, place: Place): string[] => {
   }
 
   readScript(script, { cwd: place.cwd, vars: { ...place.env }, stack: [] }, visit)
-  return [...risks]
+  return [...risks].map(([risk, command]) => ({ risk, command }))
 }

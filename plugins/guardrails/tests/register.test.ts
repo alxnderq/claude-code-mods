@@ -72,3 +72,11 @@ test('a guard that fails refuses the command', async ($, on) => {
   expect((await call($, 'rm -rf dist')).deny).toMatch(/guardrails/)
   expect(ran).toEqual([])
 })
+
+test('of a long command, the part at risk is shown wherever it stands', async ($, on) => {
+  const { asked } = world(on, 'Block it')
+  await call($, `echo ${'x'.repeat(5000)}\ngit push --force origin main`)
+  expect(asked[0]).toMatch(/git push --force origin main/)
+  expect(asked[0]).toMatch(/first 600 of 50\d\d characters/)
+  expect(asked[0]!.length).toBeLessThan(1200)
+})
