@@ -9,7 +9,7 @@ It asks before:
 - `git reset --hard` and `git clean -f`.
 - `mkfs`, `wipefs`, and `dd` or a redirection onto a disk.
 
-`Block it` comes first. `Run it once` approves that one call. Anything you type instead blocks the command and reaches Claude. With the dialog dismissed, nobody to ask (`claude -p`) or the check itself failing, the command does not run.
+On the terminal the dialog has a red heading, with the part at risk as it would run, its variables filled in. `Block it` comes first. `Run it once` approves that one call. Anything you type instead blocks the command and reaches Claude. With the dialog dismissed, nobody to ask (`claude -p`) or the check itself failing, the command does not run.
 
 ## What it does not catch
 

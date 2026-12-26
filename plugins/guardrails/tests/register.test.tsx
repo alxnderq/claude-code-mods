@@ -80,3 +80,64 @@ test('of a long command, the part at risk is shown wherever it stands', async ($
   expect(asked[0]).toMatch(/first 600 of 50\d\d characters/)
   expect(asked[0]!.length).toBeLessThan(1200)
 })
+
+// --- The dialog's heading ---------------------------------------------------
+
+/** What is drawn over the dialog asking `question`, while the person has not answered. */
+const heading = async ($: Engine, question: string, surface: 'terminal' | 'desktop' = 'terminal') => {
+  const props = { tool: 'AskUserQuestion', questions: [{ question, header: 'Guardrails', options: [], multiSelect: false }] }
+  const ui = await $.ui.mount({ plugin: 'guardrails', component: 'AskUserQuestion', requestId: 'ask', surface, props } as never)
+  const texts = (await ui.findAll({ type: 'Text' })).map(({ text, props }) => ({ text, color: props.color }))
+  await ui.unmount()
+  return texts
+}
+
+/** Runs `command`, and draws its dialog while it waits. */
+const whileAsked = async ($: Engine, on: On, command: string, surface?: 'terminal' | 'desktop') => {
+  let texts: { text: string; color: unknown }[] = []
+  on('session.cwd', () => ({ value: '/home/me/app' }) as never)
+  on('process.hookEnv', () => ({ value: { CLAUDE_PROJECT_DIR: '/home/me/app' } }) as never)
+  on('env.get', () => ({ value: '/home/me' }))
+  // The engine's own dialog lies beneath, and must be handed the question as it was asked.
+  let handed = ''
+  on('ui.render', { component: 'AskUserQuestion' }, ($, e, next) => {
+    handed = (e.props.questions as { question: string }[])[0]!.question
+    return next(e)
+  })
+  let question = ''
+  on('tool.call', async (_, e) => {
+    if (e.tool !== 'AskUserQuestion') return { result: 'ok' } as never
+    question = (e as unknown as { questions: { question: string }[] }).questions[0]!.question
+    texts = await heading($, question, surface)
+    return { deny: 'dismissed' } as never
+  })
+  await call($, command)
+  return { texts, question, handed }
+}
+
+test('the dialog has a red heading, over the whole question', async ($, on) => {
+  const { texts, question, handed } = await whileAsked($, on, 'git push --force')
+  expect(texts.find(({ text }) => text === 'DESTRUCTIVE COMMAND')?.color).toBe('error')
+  expect(handed).toBe(question)
+  expect(question).toMatch(/remote/)
+  // Already the whole command: not said twice.
+  expect(texts.some(({ text }) => text === 'git push --force')).toBe(false)
+})
+
+test('it shows what would run once the variables are filled in', async ($, on) => {
+  const { texts } = await whileAsked($, on, 'D=/opt/x; ls; rm -rf "$D"')
+  expect(texts.some(({ text }) => text === 'rm -rf /opt/x')).toBe(true)
+})
+
+test('it never grows past what the engine takes', async ($, on) => {
+  const many = Array.from({ length: 9 }, (_, i) => `rm -rf /opt/${'x'.repeat(300)}${i}`).join('; ')
+  const { texts } = await whileAsked($, on, many)
+  // The bar, the title and three parts at most.
+  expect(texts).toHaveLength(5)
+  expect(texts.reduce((rows, { text }) => rows + Math.ceil(text.length / 36), 0)).toBeLessThan(11)
+})
+
+test('other surfaces, and any other question, keep the engine\'s drawing alone', async ($, on) => {
+  expect((await whileAsked($, on, 'git push --force', 'desktop')).texts).toHaveLength(0)
+  expect(await heading($, 'Which color?')).toHaveLength(0)
+})

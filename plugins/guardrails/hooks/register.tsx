@@ -33,7 +33,14 @@ const refusal = (risks: Risk[], answer: string | null) => {
   return `guardrails: this command would ${risks.map(({ risk }) => risk).join('; ')}. ${said} Do not reach the same result another way: say what was blocked and let the person decide.`
 }
 
+/** The parts at risk the heading shows, and the most characters of each: the engine takes 12 rows of 40 columns. */
+const HEADED = 3
+const HEADED_PART = 70
+
 export const register: Register = on => {
+  // The questions waiting for an answer, with the parts at risk as they would run.
+  const waiting = new Map<string, string[]>()
+
   // Every tool that takes a shell command. A failure of the guard itself refuses the command.
   on('tool.call', { tool: /^(?:Bash|Monitor)$/ }, async ($, e, next) => {
     const { command } = e as { command?: unknown }
@@ -42,8 +49,41 @@ export const register: Register = on => {
     const risks = findRisks(command, await placeOf($))
     if (!risks.length) return next(e)
 
-    const answer = await $.ui.ask(questionOf(risks, command), { header: 'Guardrails', options: [BLOCK, RUN] }).catch(() => null)
+    const question = questionOf(risks, command)
+    waiting.set(question, risks.map(risk => risk.command).filter(part => part !== command.trim()))
+    const answer = await $.ui
+      .ask(question, { header: 'Guardrails', options: [BLOCK, RUN] })
+      .catch(() => null)
+      .finally(() => waiting.delete(question))
 
     return answer === RUN ? next(e) : { deny: refusal(risks, answer) }
   }).catch(($, e, next) => (next.called ? next(e) : { deny: 'guardrails: its check failed, so the command did not run.' }))
+
+  // A red heading over that dialog; the engine lets a mod change nothing else of it. The question keeps
+  // every word: were this drawing refused, the person would still read what the command does.
+  on('ui.render', { component: 'AskUserQuestion' }, async ($, e, next) => {
+    const [asked] = e.props.questions as { question?: string }[]
+    const parts = waiting.get(asked?.question ?? '')
+    if (e.surface !== 'terminal' || !parts) return next(e)
+
+    const { Box, Text } = $.ui.resolve(e)
+    return (
+      <Box flexDirection="column">
+        <Box flexDirection="row" alignItems="stretch">
+          <Box backgroundColor="error">
+            <Text> </Text>
+          </Box>
+          <Box flexDirection="column" flexGrow={1} flexShrink={1} backgroundColor="userMessageBackground" paddingX={1}>
+            <Text bold color="error">
+              DESTRUCTIVE COMMAND
+            </Text>
+            {parts.slice(0, HEADED).map((part, i) => (
+              <Text key={`part:${i}`}>{cut(part.replace(/\s+/g, ' '), HEADED_PART)}</Text>
+            ))}
+          </Box>
+        </Box>
+        {await next(e)}
+      </Box>
+    )
+  })
 }
