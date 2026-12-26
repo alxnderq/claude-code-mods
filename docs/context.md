@@ -33,6 +33,7 @@ Checked in the 2.1.358 type definitions or in openskin's source:
 - A mod cannot scroll the transcript from a drag: a `Client` hears the pointer, but `$.ui.scroll` to a transcript row answers `not person-initiated` (tried in a virtual terminal). Only a press, a pick or a key counts, and it goes to a message, never to a row.
 - A `BesidePrompt` cell of width 0 can float over the prompt's rules, within `floatColumns` (40) of the right edge: `anchor="above" bottom={-2}` is the top rule, however tall the prompt.
 - A `BesidePrompt` cell with a width takes those columns from the prompt and its footer, a third of the terminal at most (`maxColumns`).
+- `session.start`'s `cwd` is where the session stands, a subdirectory on some reloads; `$.process.hookEnv()` gives `CLAUDE_PROJECT_DIR`, where it was started. A reload runs `session.start` again only for a mod whose files changed.
 - Trying things in a virtual terminal with `--resume … --fork-session` leaves a copy of the conversation among the project's sessions; start a new session instead.
 - Trying things in a virtual terminal uses the real configuration: dragging or closing the panel there changes `pluginPanes` in `~/.claude.json` (width, and whether the person asked for the pane).
 - `ui.key` lets a mod hear keys at the prompt, 50 ms at most to answer.

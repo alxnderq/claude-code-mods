@@ -323,10 +323,10 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     // A session whose host takes no tools keeps the rest of the panel.
     await $.tool.register({ name: DOCS_TOOL_NAME, description: DOCS_TOOL_DESCRIPTION, inputSchema: DOCS_TOOL_SCHEMA }).catch(() => undefined)
 
-    const home = await $.env.get('HOME')
+    const [home, projectDir] = await Promise.all([$.env.get('HOME'), readProjectDir($, e.cwd)])
     if (home) {
-      Object.assign(docsStore, { home, cwd: e.cwd })
-      pollDocsView = startDocsView($, home, e.cwd)
+      Object.assign(docsStore, { home, cwd: projectDir })
+      pollDocsView = startDocsView($, home, projectDir)
     }
     const id = await $.session.id().catch(() => '')
     if (!home || !id) return next(e)
@@ -338,7 +338,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     let seenMtime = -1
     let seenJson = ''
     let isBusy = false
-    const pollNotes = startNotes($, home, e.cwd, id)
+    const pollNotes = startNotes($, home, projectDir, id)
     pollProject = startProject($, e.cwd)
     gitView = startGitView($, e.cwd)
     let ticks = 0
@@ -734,6 +734,17 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       </Box>
     )
   })
+}
+
+/**
+ * (A function declaration: the engine follows `$` past an import only into one.)
+ * The directory the session was started in, which the project's docs index and notes are kept under.
+ * `cwd` is where the session stands: a subdirectory when the plugin is reloaded from one.
+ */
+async function readProjectDir($: EngineInterface, cwd: string): Promise<string> {
+  const env = await $.process.hookEnv().catch((): Record<string, string> => ({}))
+
+  return env.CLAUDE_PROJECT_DIR || cwd
 }
 
 /**

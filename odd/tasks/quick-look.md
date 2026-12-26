@@ -78,4 +78,4 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - 2026-12-26, user on the path row: "aqui que muestra ahora: la ruta de lo que se esta modificando, o la ruta del proyecto?"; then "si" to keeping it at the project's root.
 - 2026-12-26, user: "genera los commits atomicos de lo implementado hasta ahora". The history was rebuilt by replaying the session's recorded edits, one commit per unit; the tests and `validate` pass at each one that holds the mod. `git log` holds which commit made each task.
 - 2026-12-26, user with the whole panel: "podemos darle consistencia al diseño del panel?", then "si" to the proposal.
-- 2026-12-26, found: after a `/reload-plugins` while the session is in a subdirectory, the docs index and the notes are looked up under that subdirectory (`session.start`'s `cwd`), so they come up empty. Open.
+- 2026-12-26, found: after a `/reload-plugins` while the session is in a subdirectory, the docs index and the notes are looked up under that subdirectory (`session.start`'s `cwd`), so they come up empty. Fixed with the engine's `CLAUDE_PROJECT_DIR`, seen failing and then working in a real session.

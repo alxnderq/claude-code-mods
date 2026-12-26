@@ -42,9 +42,10 @@ export function world(on: On, git: GitAnswer[] = []) {
   const opened: { id: string; focus?: true }[] = []
   const closed: string[] = []
   const open = new Set<string>()
-  const state = { git }
+  const state = { git, projectDir: undefined as string | undefined }
   let writes = 0
   on('env.get', () => ({ value: HOME }))
+  on('process.hookEnv', () => ({ value: (state.projectDir ? { CLAUDE_PROJECT_DIR: state.projectDir } : {}) as never }))
   on('session.id', () => ({ value: 'session-1' }))
   on('fs.stat', ($, e) => {
     reads.push(e.path)
