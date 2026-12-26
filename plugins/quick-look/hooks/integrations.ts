@@ -8,7 +8,7 @@ type Server = { name: string; scope: string; state: 'connected' | 'pending' | 'f
 const SHOWN = 6
 /** In the order they are listed: what needs the person first. */
 const STATES = ['failed', 'needs-auth', 'pending', 'connected'] as const
-const WORDS = { failed: 'failed', 'needs-auth': 'needs sign-in', pending: 'connecting', connected: 'connected' }
+const WORDS = { failed: 'failed', 'needs-auth': 'needs sign-in', pending: 'connecting' }
 
 /** The card's rows and its count of connected servers; a disabled server is left out. */
 export const integrationRows = (servers: readonly Server[], theme: Theme): { note: string; rows: Span[][] } => {
@@ -22,7 +22,8 @@ export const integrationRows = (servers: readonly Server[], theme: Theme): { not
       ...listed.slice(0, SHOWN).map(({ name, state }) => [
         { text: '● ', color: colors[state] },
         { text: name },
-        { text: ` · ${WORDS[state]}`, color: theme.muted },
+        // The dot and the count say a server is connected: only the others need words.
+        ...(state === 'connected' ? [] : [{ text: ` · ${WORDS[state]}`, color: theme.muted }]),
       ]),
       ...(listed.length > SHOWN ? [[{ text: `… ${listed.length - SHOWN} more`, color: theme.muted }]] : []),
     ],

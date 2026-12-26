@@ -191,6 +191,20 @@ test("the repository's name, and the worktree's where the directory is in one", 
   expect(parseRepo('', '/')).toEqual({ name: '/', worktree: null, root: '/' })
 })
 
+test('the project is a card like the others, without a title, and every titled card sets its rows in', async ($, on) => {
+  const { clock } = world(on)
+  await startSession($, clock)
+  const ui = await $.ui.mount(PANE)
+  const boxes = await ui.findAll({ type: 'Box' })
+  const cards = boxes.filter(box => box.props.paddingY === 1).map(box => box.text ?? '')
+  expect(cards[0]).toContain(ICONS.folder)
+  expect(cards[0]).not.toContain('▾')
+  expect(cards.length).toBeGreaterThan(2)
+  expect(cards.slice(1).every(text => text.startsWith('▾ '))).toBe(true)
+  expect(boxes.filter(box => box.props.paddingLeft === 2)).toHaveLength(cards.length - 1)
+  await ui.unmount()
+})
+
 test("inside the repository the path stays the repository's, cut at its start", async ($, on) => {
   const { clock, state } = world(on)
   state.repo = '/home/test/projects/.git\n/home/test/projects/.git\n/home/test/projects\n'

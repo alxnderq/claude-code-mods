@@ -4,7 +4,7 @@ A Claude Code mod that redraws the CLI: the transcript and a status panel. It is
 
 - Prompts, tool calls and errors in barred blocks, and replies on a background band.
 - Shell commands in a frame with a `[copy]` button, and tables fitted to the transcript.
-- A status panel with Panel, Git, Summary and Docs tabs: `/panel`, or `/panel git` for one tab. Panel shows the agents at work, the uncommitted changes, the session's turns, tokens and estimated cost, and the MCP servers. Press a card's title to fold it.
+- A status panel with Panel, Git, Summary and Docs tabs: `/panel`, or `/panel git` for one tab. Panel shows the agents at work, the uncommitted changes, the session's turns, tokens and estimated cost, and the MCP servers. Every tab is made of the same cards: press a card's title to fold it.
 - A bar under the prompt, in the status line's place: branch, model and effort, context window, estimated cost and subscription usage. Your status line command keeps running. The `statusBar` option turns it off.
 - The prompt ends where the docked panel starts (`narrowPrompt`), its line meeting the divider, while the bar runs across the window. `hideDivider` blanks the divider; dragging there still resizes the panel.
 - A new session's empty prompt shows a text of your own (`placeholder`). The `symbol` option is the icon before the project's name.

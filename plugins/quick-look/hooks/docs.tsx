@@ -1,6 +1,6 @@
 import { atom, read, update } from 'claude-code'
 import type { Elements, EngineInterface } from 'claude-code'
-import { CARD_ROWS, type Card } from './git'
+import { CARD_ROWS, type Card, cutStart } from './git'
 import { coalesce } from './project'
 import type { Theme } from './theme'
 import type { DocEntry, DocsIndex, DocsView } from '../types'
@@ -301,12 +301,13 @@ export function drawDocsTab(
   theme: Theme,
   state: { view: DocsView | null; pick: string | null },
   rows: number,
+  columns: number,
   card: Card,
   onPick: () => Promise<void>,
 ): JSX.Element[] {
   const { view: current, pick } = state
-  if (!current) return [<Text dimColor>Reading the docs index…</Text>]
-  if (current.groups.length === 0) return [<Text dimColor>No documents yet: Claude adds them with the docs tool.</Text>]
+  if (!current) return [card(null, [<Text dimColor>Reading the docs index…</Text>])]
+  if (current.groups.length === 0) return [card(null, [<Text dimColor>No documents yet: Claude adds them with the docs tool.</Text>])]
 
   const list: JSX.Element[] = []
   for (const group of current.groups) {
@@ -323,7 +324,7 @@ export function drawDocsTab(
           }}
         >
           <Text wrap="truncate-end" {...(doc.isMissing ? { dimColor: true } : {})}>
-            <Text {...(isPicked ? { bold: true, color: theme.accent } : {})}>{doc.path}</Text>
+            <Text {...(isPicked ? { bold: true, color: theme.accent } : {})}>{cutStart(doc.path, columns - (doc.isMissing ? ' missing'.length : 0))}</Text>
             {doc.isMissing ? ' missing' : ''}
           </Text>
         </Button>,
@@ -331,7 +332,7 @@ export function drawDocsTab(
     }
   }
 
-  const cards = [card('§ Docs', list)]
+  const cards = [card('DOCS', list)]
   if (pick === null) return cards
 
   const room = Math.max(2, rows - (list.length + CARD_ROWS) - CARD_ROWS)
@@ -351,5 +352,5 @@ export function drawDocsTab(
     ))
     if (shown.length < file.rows.length) body.push(<Text dimColor>{`… ${file.rows.length - shown.length} more lines`}</Text>)
   }
-  return [...cards, card(`▸ ${pick}`, body)]
+  return [...cards, card(pick, body)]
 }

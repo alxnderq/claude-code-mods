@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
-import { diffRows, parseBranchRefs, parseGitStatus, parseLineCounts, parseLog, parseNumstatFiles, parseWorktrees } from '../hooks/git'
+import { cutStart, diffRows, parseBranchRefs, parseGitStatus, parseLineCounts, parseLog, parseNumstatFiles, parseWorktrees } from '../hooks/git'
 import { THEME_DEFAULTS } from '../hooks/theme'
 import { type GitAnswer, pane, press, startSession, texts, world } from './world'
 
@@ -105,7 +105,7 @@ test('the Git tab: Status with each file and its line counts, then Branches, the
   await press($, 'tab:git')
 
   const { ui, all } = await gitTab($)
-  expect(inOrder(all, ['± Status', 'Staged', 'Unstaged', 'Untracked', '⎇ Branches', '◆ Log'])).toBe(true)
+  expect(inOrder(all, ['▾ STATUS', 'Staged', 'Unstaged', 'Untracked', '▾ BRANCHES', '▾ LOG'])).toBe(true)
   // Each file is a Button: its group's code, its path, then its counts.
   const files = (await ui.findAll({ type: 'Button' })).filter(button => String(button.props.key).startsWith('file:'))
   expect(files.map(button => button.props.key)).toEqual([
@@ -129,6 +129,27 @@ test('the Git tab: Status with each file and its line counts, then Branches, the
   expect((await ui.findAll({ type: 'Text', text: /^\+10$/ })).at(-1)?.props.color).toBe('green')
   expect((await ui.findAll({ type: 'Text', text: /^-3$/ })).at(-1)?.props.color).toBe(THEME_DEFAULTS.error)
   await ui.unmount()
+})
+
+test('a path too long for its row loses its start, never its end nor the counts', async () => {
+  expect(cutStart('src/a.ts', 8)).toBe('src/a.ts')
+  expect(cutStart('plugins/app/hooks/git.tsx', 12)).toBe('…oks/git.tsx')
+  expect(cutStart('abc', 0)).toBe('…')
+})
+
+test('a changed file takes one row of the card, its path cut to leave room for its counts', async ($, on) => {
+  const path = `${'deep/'.repeat(20)}end.ts`
+  const { clock } = world(on, [
+    { pattern: / status --porcelain=v2/, stdout: `# branch.head main\n1 .M N... 100644 100644 100644 aaaa bbbb ${path}\n` },
+    { pattern: / diff --numstat --no-renames$/, stdout: `12\t3\t${path}\n` },
+    ...CLEAN,
+  ])
+  await startSession($, clock)
+  await press($, 'tab:git')
+  const row = (await texts($)).find(text => text.includes('end.ts') && text.includes('+12'))
+  // 60 columns less the gutter 1, the line 1, the padding 2 and the indent 2.
+  expect([...(row ?? '')]).toHaveLength(54)
+  expect(row).toContain('…')
 })
 
 test('Branches: the current one first with ahead and behind its upstream, then recent branches, then the worktrees', async ($, on) => {
@@ -189,7 +210,7 @@ test('a file pressed shows its diff, cut to the rows the pane has; pressed again
   const tall = await $.ui.mount(pane(60))
   await tall.press({ key: 'file:unstaged:README.md' })
   const shown = (await tall.findAll({ type: 'Text' })).map(text => text.text ?? '')
-  expect(inOrder(shown, ['◆ Log', 'Δ README.md', '@@ -1,3 +1,6 @@', ' # App', '-Old line', '+New line', '+The last'])).toBe(true)
+  expect(inOrder(shown, ['▾ LOG', '▾ README.md', '@@ -1,3 +1,6 @@', ' # App', '-Old line', '+New line', '+The last'])).toBe(true)
   expect((await tall.findAll({ type: 'Text', text: /^\+New line$/ })).at(-1)?.props.color).toBe('green')
   expect((await tall.findAll({ type: 'Text', text: /^-Old line$/ })).at(-1)?.props.color).toBe(THEME_DEFAULTS.error)
   await tall.unmount()
@@ -197,13 +218,13 @@ test('a file pressed shows its diff, cut to the rows the pane has; pressed again
   // 40 rows: the tab bar 1, Status 4 + 10, Branches 4 + 6, Log 4 + 5 and the diff's card 4 leave
   // 2 rows inside the diff's card: its first row, then how many more there are.
   const short = await texts($, 40)
-  expect(short).toContain('Δ README.md')
+  expect(short).toContain('▾ README.md')
   expect(short).toContain('@@ -1,3 +1,6 @@')
   expect(short).not.toContain('-Old line')
   expect(short).toContain('… 6 more lines')
 
   await press($, 'file:unstaged:README.md')
-  expect(await texts($)).not.toContain('Δ README.md')
+  expect(await texts($)).not.toContain('▾ README.md')
 })
 
 test('an untracked file shows its whole text as added', async ($, on) => {
@@ -213,7 +234,7 @@ test('an untracked file shows its whole text as added', async ($, on) => {
   await press($, 'file:untracked:notes.txt')
 
   const all = await texts($, 60)
-  expect(inOrder(all, ['Δ notes.txt', '@@ -0,0 +1,2 @@', '+one', '+two'])).toBe(true)
+  expect(inOrder(all, ['▾ notes.txt', '@@ -0,0 +1,2 @@', '+one', '+two'])).toBe(true)
 })
 
 test('the Git tab is read-only: every git it runs reads, with no optional locks', async ($, on) => {

@@ -112,7 +112,7 @@ test('the index is drawn as a list grouped like the Git status, a missing file d
 
   const ui = await $.ui.mount(pane())
   const all = (await ui.findAll({ type: 'Text' })).map(text => text.text ?? '')
-  expect(inOrder(all, ['§ Docs', 'ODD', 'odd/tasks/docs-tab.md', 'Architecture', 'docs/architecture.md', 'docs/gone.md missing'])).toBe(true)
+  expect(inOrder(all, ['▾ DOCS', 'ODD', 'odd/tasks/docs-tab.md', 'Architecture', 'docs/architecture.md', 'docs/gone.md missing'])).toBe(true)
   expect((await ui.findAll({ type: 'Text', text: /^ODD$/ }))[0]?.props.color).toBe(THEME_DEFAULTS.muted)
   const missing = (await ui.findAll({ type: 'Text', text: /^docs\/gone\.md missing$/ }))[0]
   expect(missing?.props.dimColor).toBe(true)
@@ -135,20 +135,20 @@ test('a document pressed shows its contents under the list, cut to the pane; pre
   await clock.advance(0)
   await tall.unmount()
   const all = await texts($, 40)
-  expect(inOrder(all, ['§ Docs', '▸ docs/architecture.md', '# Architecture', 'One', 'Eight'])).toBe(true)
+  expect(inOrder(all, ['▾ DOCS', '▾ docs/architecture.md', '# Architecture', 'One', 'Eight'])).toBe(true)
   const ui = await $.ui.mount(pane(40))
-  expect((await ui.findAll({ type: 'Text', text: /^docs\/architecture\.md$/ })).at(-1)?.props.color).toBe(THEME_DEFAULTS.accent)
+  expect((await ui.findAll({ type: 'Text', text: /^docs\/architecture\.md$/ })).some(text => text.props.color === THEME_DEFAULTS.accent)).toBe(true)
   await ui.unmount()
 
-  // 14 rows: the tab bar 1, the list 4 + 2 and the document's card 4 leave 3 rows inside its
-  // card: its first two rows, then how many more there are.
-  const short = await texts($, 14)
+  // 15 rows: the tab bar and the clear row under it 2, the list 2 + 4 and the document's card 4 leave 3
+  // rows inside its card: its first two rows, then how many more there are.
+  const short = await texts($, 15)
   expect(short).toContain('# Architecture')
   expect(short).not.toContain('One')
   expect(short).toContain('… 8 more lines')
 
   await press($, 'doc:docs/architecture.md')
-  expect(await texts($)).not.toContain('▸ docs/architecture.md')
+  expect(await texts($)).not.toContain('▾ docs/architecture.md')
 })
 
 test('a missing document pressed says it is missing', async ($, on) => {
@@ -197,7 +197,7 @@ test('a document dropped from the index closes its view', async ($, on) => {
   write(INDEX, JSON.stringify({ groups: [], docs: [] }))
   await clock.advance(2500)
   const after = await texts($, 40)
-  expect(after).not.toContain('▸ docs/architecture.md')
+  expect(after).not.toContain('▾ docs/architecture.md')
   expect(after).toContain('No documents yet: Claude adds them with the docs tool.')
 })
 

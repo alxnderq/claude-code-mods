@@ -4,6 +4,8 @@ import type { AgentInfo, On } from 'claude-code'
 import { agentRows } from '../hooks/agents'
 import { integrationRows } from '../hooks/integrations'
 import { hitRate, money, short, statsRows, ZERO } from '../hooks/meters/stats'
+import { ICONS } from '../hooks/icons'
+import { changesSection } from '../hooks/project'
 import { THEME_DEFAULTS as T } from '../hooks/theme'
 
 const NOW = 1_000_000
@@ -119,7 +121,7 @@ test('INTEGRATIONS lists the MCP servers, the ones in trouble first, without the
   ]
   const { note, rows } = integrationRows(servers, T)
   expect(note).toBe('1 of 3')
-  expect(rows.map(row => row.map(span => span.text).join(''))).toEqual(['● context7 · failed', '● gmail · needs sign-in', '● engram · connected'])
+  expect(rows.map(row => row.map(span => span.text).join(''))).toEqual(['● context7 · failed', '● gmail · needs sign-in', '● engram'])
   expect(rows[0]?.[0]?.color).toBe(T.error)
 
   const many = integrationRows(Array.from({ length: 9 }, (_, i) => ({ name: `s${i}`, scope: 'user', state: 'connected' as const })), T)
@@ -160,6 +162,11 @@ test("a press on a card's title folds it to that row, and another opens it again
 
   await press()
   expect(await drawnTexts()).toContain('none running')
+})
+
+test('CHANGES shows the branch with the icon the bar gives it', async () => {
+  const project = { dir: '/a', root: '/a', name: 'a', worktree: null, branch: 'main', files: 0, added: 0, deleted: 0 }
+  expect(changesSection(project, T)?.rows[0]?.map(span => span.text).join('')).toBe(`${ICONS.branch} main`)
 })
 
 const DOCKED = {

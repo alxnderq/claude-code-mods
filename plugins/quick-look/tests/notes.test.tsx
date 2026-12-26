@@ -83,7 +83,7 @@ test('the Panel tab draws the board, one row per line, and the Summary tab the s
 
   const ui = await $.ui.mount(PANE)
   const all = (await ui.findAll({ type: 'Text' })).map(text => text.text)
-  expect(all.filter(text => ['≡ Board · 1 of 3', '¶ Summary'].includes(text ?? ''))).toEqual(['≡ Board · 1 of 3'])
+  expect(all.filter(text => ['▾ BOARD', '1 of 3', '▾ SUMMARY'].includes(text ?? ''))).toEqual(['▾ BOARD', '1 of 3'])
   expect((await ui.findAll({ type: 'Text', text: /^(Parser written|Add tests|Pick a name)$/ })).map(text => text.text)).toEqual([
     'Parser written',
     'Add tests',
@@ -92,7 +92,7 @@ test('the Panel tab draws the board, one row per line, and the Summary tab the s
   expect((await ui.findAll({ type: 'Text', text: /^Parser written$/ })).at(-1)?.props).toMatchObject({ strikethrough: true, dimColor: true })
   expect((await ui.findAll({ type: 'Text', text: /^◇$/ })).at(-1)?.props.color).toBe(THEME_DEFAULTS.accent)
   await ui.press({ key: 'tab:summary' })
-  expect((await ui.findAll({ type: 'Text' })).map(text => text.text)).toContain('¶ Summary')
+  expect((await ui.findAll({ type: 'Text' })).map(text => text.text)).toContain('▾ SUMMARY')
   const summary = (await ui.findAll({ type: 'Text', text: /^The goal was a parser/ }))[0]
   expect(summary?.props.wrap).toBe('wrap')
   await ui.unmount()
@@ -107,8 +107,8 @@ test("another session's files and the old per-project and per-session files are 
   await startSession($)
 
   const all = await texts($)
-  expect(all.some(text => text?.startsWith('≡ Board'))).toBe(false)
-  expect(all).not.toContain('¶ Summary')
+  expect(all.some(text => text?.startsWith('▾ BOARD'))).toBe(false)
+  expect(all).not.toContain('▾ SUMMARY')
 })
 
 test('an absent or empty file draws no section', async ($, on) => {
@@ -117,8 +117,8 @@ test('an absent or empty file draws no section', async ($, on) => {
   await startSession($)
 
   const all = await texts($)
-  expect(all.some(text => text?.startsWith('≡ Board'))).toBe(false)
-  expect(all).not.toContain('¶ Summary')
+  expect(all.some(text => text?.startsWith('▾ BOARD'))).toBe(false)
+  expect(all).not.toContain('▾ SUMMARY')
 })
 
 test('a file that changes is drawn again, and one removed takes its section away', async ($, on) => {
@@ -132,12 +132,12 @@ test('a file that changes is drawn again, and one removed takes its section away
   await clock.advance(1500)
   const after = await texts($)
   expect(after).toContain('Ship it')
-  expect(after).toContain('≡ Board · 1 of 2')
+  expect(after).toContain('1 of 2')
 
   remove(BOARD)
   await clock.advance(1500)
   const gone = await texts($)
-  expect(gone.some(text => text?.startsWith('≡ Board'))).toBe(false)
+  expect(gone.some(text => text?.startsWith('▾ BOARD'))).toBe(false)
 
   const ui = await $.ui.mount(PANE)
   await ui.press({ key: 'tab:summary' })
@@ -145,5 +145,5 @@ test('a file that changes is drawn again, and one removed takes its section away
   await ui.unmount()
   remove(SUMMARY)
   await clock.advance(1500)
-  expect(await texts($)).not.toContain('¶ Summary')
+  expect(await texts($)).not.toContain('▾ SUMMARY')
 })

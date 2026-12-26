@@ -89,7 +89,7 @@ export async function boardSection($: EngineInterface, theme: Theme): Promise<Se
   if (lines.length === 0) return null
   const done = lines.filter(line => line.startsWith('✓')).length
 
-  return { heading: `≡ Board · ${done} of ${lines.length}`, rows: lines.map(line => boardRow(line, theme)), wrap: 'wrap' }
+  return { heading: 'BOARD', note: `${done} of ${lines.length}`, rows: lines.map(line => boardRow(line, theme)), wrap: 'wrap' }
 }
 
 /** The Summary section: one row per paragraph, wrapped to the panel; nothing with no summary. */
@@ -99,5 +99,5 @@ export async function summarySection($: EngineInterface): Promise<Section | null
 
   const paragraphs = text.split(/\n\s*\n/).map(paragraph => paragraph.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean)
 
-  return { heading: '¶ Summary', rows: paragraphs.map(paragraph => [{ text: paragraph }]), wrap: 'wrap' }
+  return { heading: 'SUMMARY', rows: paragraphs.map(paragraph => [{ text: paragraph }]), wrap: 'wrap' }
 }

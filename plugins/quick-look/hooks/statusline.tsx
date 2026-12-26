@@ -19,7 +19,7 @@ import {
   DOCS_TOOL_SCHEMA,
   startDocsView,
 } from './docs'
-import { drawGitTab, gitTabState, startGitView } from './git'
+import { cutStart, drawGitTab, gitTabState, startGitView } from './git'
 import { boardSection, startNotes, summarySection } from './notes'
 import { changesSection, GIT_EVERY, inputDir, noteTitle, pollTitle, projectStatus, sessionTitle, shortHome, startProject } from './project'
 import { readSymbol } from './prompt'
@@ -178,10 +178,13 @@ const BLOCK_CHROME = 2 + 1 + 2 + 2 + 2
 /** Columns a card of the panel adds around its rows: the bar and the padding on each side. */
 const CARD_CHROME = 1 + 2
 
+/** How far a card's rows are set in, to start under its title's text rather than its mark. */
+const INDENT = 2
+
 /** A blank that covers what it is drawn over: a plain space lets it through. */
 const SOLID = '\u00a0'
 
-// The Panel tab's cards folded to their title, by heading.
+// The cards folded to their title, by heading.
 const folded = atom({ plugin: 'quick-look', key: 'folded' } as const, [] as string[])
 
 // The columns the docked panel is drawn in, for the prompt to leave free; 0 with none docked.
@@ -576,7 +579,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   })
 
   // The tab bar, then the tab shown. Panel: the project, then a card per section that has something
-  // to show. Summary: the session summary's card, or a dim line without one. Docs: the index's list,
+  // to show. Summary: the session summary's card, or a card that says there is none. Docs: the index's list,
   // then the picked document.
   // A cell beside the prompt, which gives up its columns: empty but for the end of the bar, on the status line's row.
   if (isPromptNarrow) {
@@ -605,8 +608,8 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     // One column less than the panel: the prompt's lines then end under the divider, closing the corner.
     drawnWidth = e.props.placement === 'dock' ? e.props.bodyColumns - 1 : 0
     const { Box, Button, Text } = $.ui.resolve(e)
-    // The body less each card's bar and padding, and the gutter.
-    const columns = Math.max(1, e.props.bodyColumns - CARD_CHROME - GUTTER)
+    // The body less each card's bar, padding and indent, and the gutter.
+    const columns = Math.max(1, e.props.bodyColumns - CARD_CHROME - INDENT - GUTTER)
     const [lines, project, title, closed, tab, summary, git, docs, agents, stats, context, usage, integrations, board] = await Promise.all([
       read($, statusLines),
       projectStatus($),
@@ -635,48 +638,45 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
         ))}
       </Text>
     )
-    const drawCard = (title: JSX.Element, body: JSX.Element[], note = '') => (
-      <Box flexDirection="row" alignItems="stretch" marginBottom={1}>
-        <Box width={1} flexShrink={0} backgroundColor={paint(theme.surface)}>
-          <Box position="absolute" top={0} bottom={0} left={0} width={1} overflow="hidden">
-            <Text color={theme.toolBar}>{LINE}</Text>
+    // Every card of every tab. A press on its title folds it to that row, another opens it; without a
+    // title it is its rows alone, which start where the titles' marks do.
+    const card = (heading: string | null, body: JSX.Element[], note = '') => {
+      const isClosed = heading !== null && closed.includes(heading)
+      const onPress = () =>
+        heading === null
+          ? undefined
+          : update($, folded, now => (now.includes(heading) ? now.filter(name => name !== heading) : [...now, heading]))
+
+      return (
+        <Box flexDirection="row" alignItems="stretch" marginBottom={1}>
+          <Box width={1} flexShrink={0} backgroundColor={paint(theme.surface)}>
+            <Box position="absolute" top={0} bottom={0} left={0} width={1} overflow="hidden">
+              <Text color={theme.toolBar}>{LINE}</Text>
+            </Box>
+          </Box>
+          <Box flexDirection="column" flexGrow={1} flexShrink={1} backgroundColor={paint(theme.surface)} paddingX={1} paddingY={1}>
+            {heading === null ? (
+              body
+            ) : (
+              <Box flexDirection="row" justifyContent="space-between">
+                <Button key={`fold:${heading}`} plain onPress={onPress}>
+                  <Text wrap="truncate-end">
+                    <Text color={theme.muted}>{isClosed ? '▸' : '▾'}</Text> <Text bold>{cutStart(heading, columns - (note ? [...note].length + 1 : 0))}</Text>
+                  </Text>
+                </Button>
+                {note ? <Text color={theme.muted}>{note}</Text> : null}
+              </Box>
+            )}
+            {heading === null || isClosed ? null : (
+              <Box flexDirection="column" paddingLeft={INDENT}>
+                {body}
+              </Box>
+            )}
           </Box>
         </Box>
-        <Box flexDirection="column" flexGrow={1} flexShrink={1} backgroundColor={paint(theme.surface)} paddingX={1} paddingY={1}>
-          <Box flexDirection="row" justifyContent="space-between">
-            {title}
-            {note ? <Text color={theme.muted}>{note}</Text> : null}
-          </Box>
-          {body}
-        </Box>
-      </Box>
-    )
-    const card = (heading: string, body: JSX.Element[], note = '') =>
-      drawCard(
-        <Text bold wrap="truncate-end">
-          {heading}
-        </Text>,
-        body,
-        note,
-      )
-    const drawSection = (section: Section) =>
-      card(section.heading, section.rows.map(row => drawRow(row, section.wrap)), section.note)
-
-    // A card of the Panel tab: a press on its title folds it to that row, another opens it.
-    const drawFolding = ({ heading, note, rows: body, wrap }: Section) => {
-      const isClosed = closed.includes(heading)
-      const onPress = () => update($, folded, now => (now.includes(heading) ? now.filter(name => name !== heading) : [...now, heading]))
-
-      return drawCard(
-        <Button key={`fold:${heading}`} plain onPress={onPress}>
-          <Text>
-            <Text color={theme.muted}>{isClosed ? '▸' : '▾'}</Text> <Text bold>{heading}</Text>
-          </Text>
-        </Button>,
-        isClosed ? [] : body.map(row => drawRow(row, wrap)),
-        note,
       )
     }
+    const drawSection = ({ heading, note, rows: body, wrap }: Section) => card(heading, body.map(row => drawRow(row, wrap)), note)
 
     // The top of the Panel tab, a row each: the project, the worktree when in one, the directory and
     // the session's title, then the status line's rows, one per part.
@@ -687,16 +687,13 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
         {text}
       </Text>
     )
-    const header = (
-      <Box flexDirection="column" paddingX={1} marginY={1}>
-        {project ? fact(symbol, theme.accent, <Text bold>{project.name}</Text>) : null}
-        {project?.worktree ? fact(ICONS.worktree, theme.accent, <Text>{project.worktree}</Text>) : null}
-        {project ? fact(ICONS.folder, theme.muted, <Text color={theme.muted}>{shortHome(project.root, homeDir)}</Text>, 'truncate-start') : null}
-        {title ? fact(ICONS.title, theme.accent, <Text>{title}</Text>, 'wrap') : null}
-        {rows.map(row => drawRow(parseAnsi(row)))}
-      </Box>
-    )
-    const hasHeader = project !== null || title !== '' || rows.length > 0
+    const header = [
+      project ? fact(symbol, theme.accent, <Text bold>{project.name}</Text>) : null,
+      project?.worktree ? fact(ICONS.worktree, theme.accent, <Text>{project.worktree}</Text>) : null,
+      project ? fact(ICONS.folder, theme.muted, <Text color={theme.muted}>{shortHome(project.root, homeDir)}</Text>, 'truncate-start') : null,
+      title ? fact(ICONS.title, theme.accent, <Text>{title}</Text>, 'wrap') : null,
+      ...rows.map(row => drawRow(parseAnsi(row))),
+    ].filter((row): row is JSX.Element => row !== null)
 
     // A color in `panelBackground` paints the whole body, at least as tall as the pane shows.
     const background = paint(theme.panelBackground)
@@ -704,15 +701,15 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
 
     let body: JSX.Element[]
     if (tab === 'summary') {
-      body = [summary ? drawSection(summary) : <Text dimColor>No summary yet: /summ writes one.</Text>]
+      body = [summary ? drawSection(summary) : card(null, [<Text dimColor>No summary yet: /summ writes one.</Text>])]
     } else if (tab === 'git') {
-      // The pane's body less the tab bar's row.
-      body = drawGitTab({ Box, Button, Text }, $, theme, git, e.props.scroll.bodyRows - 1, homeDir, card, pollGit)
+      // The pane's body less the tab bar's row and the clear one under it.
+      body = drawGitTab({ Box, Button, Text }, $, theme, git, e.props.scroll.bodyRows - 2, columns, homeDir, card, pollGit)
     } else if (tab === 'docs') {
-      // The pane's body less the tab bar's row.
-      body = drawDocsTab({ Box, Button, Text }, $, theme, docs, e.props.scroll.bodyRows - 1, card, pollDocs)
+      // The pane's body less the tab bar's row and the clear one under it.
+      body = drawDocsTab({ Box, Button, Text }, $, theme, docs, e.props.scroll.bodyRows - 2, columns, card, pollDocs)
     } else {
-      body = [...(hasHeader ? [header] : []), ...sections.map(drawFolding)]
+      body = [...(header.length > 0 ? [card(null, header)] : []), ...sections.map(drawSection)]
     }
 
     return (
@@ -730,7 +727,9 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
             fill: theme.accent,
             ink: theme.surface,
           })}
-          {body}
+          <Box flexDirection="column" marginTop={1}>
+            {body}
+          </Box>
         </Box>
       </Box>
     )

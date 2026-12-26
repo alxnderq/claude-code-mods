@@ -44,9 +44,9 @@ test('the Panel tab keeps the Status card and the board, and no longer holds the
 
   const all = await texts($)
   expect(all).toContain('AGENTS')
-  expect(all).toContain('≡ Board · 0 of 1')
+  expect(all).toContain('0 of 1')
   expect(all).toContain('Add tests')
-  expect(all).not.toContain('¶ Summary')
+  expect(all).not.toContain('▾ SUMMARY')
   expect(all.some(text => text.startsWith('The goal was a parser'))).toBe(false)
 })
 
@@ -59,7 +59,7 @@ test('the Summary tab shows the whole summary, every paragraph wrapped, and noth
   await press($, 'tab:summary')
   const ui = await $.ui.mount(pane())
   const all = (await ui.findAll({ type: 'Text' })).map(text => text.text ?? '')
-  expect(all).toContain('¶ Summary')
+  expect(all).toContain('▾ SUMMARY')
   // The outer Text of each row wraps; its span inside holds the text alone.
   const first = (await ui.findAll({ type: 'Text', text: /^The goal was a parser for the config files\.$/ }))[0]
   const second = (await ui.findAll({ type: 'Text', text: /^It is written and tested; the docs come next\.$/ }))[0]
@@ -81,7 +81,7 @@ test('with no summary file the Summary tab says so in one dim line', async ($, o
   const line = await ui.find({ type: 'Text', text: /^No summary yet/ })
   expect(line?.text).toBe('No summary yet: /summ writes one.')
   expect(line?.props.dimColor).toBe(true)
-  expect((await ui.findAll({ type: 'Text' })).map(text => text.text)).not.toContain('¶ Summary')
+  expect((await ui.findAll({ type: 'Text' })).map(text => text.text)).not.toContain('▾ SUMMARY')
   await ui.unmount()
 })
 

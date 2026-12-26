@@ -244,11 +244,17 @@ export async function gitTabState($: EngineInterface) {
 
 export type GitTabUi = Pick<Elements['terminal'], 'Box' | 'Button' | 'Text'>
 
+/** `path` in at most `room` columns: what does not fit goes from its start, which says the least. */
+export const cutStart = (path: string, room: number): string => {
+  const chars = [...path]
+  return chars.length <= room ? path : `…${room > 1 ? chars.slice(1 - room).join('') : ''}`
+}
+
 /** Rows a card of the panel adds to its body's: its title, the padding above and below, the row clear under it. */
 export const CARD_ROWS = 4
 
-/** A card of the panel: its title, then its rows. */
-export type Card = (title: string, body: JSX.Element[]) => JSX.Element
+/** A card of the panel: its title, which folds it, then its rows set in under it; the rows alone with no title. */
+export type Card = (title: string | null, body: JSX.Element[]) => JSX.Element
 
 const GROUPS: { group: GitGroup; label: string }[] = [
   { group: 'staged', label: 'Staged' },
@@ -266,19 +272,22 @@ export function drawGitTab(
   theme: Theme,
   state: { view: GitView | null; pick: GitPick | null },
   rows: number,
+  columns: number,
   home: string,
   card: Card,
   onPick: () => Promise<void>,
 ): JSX.Element[] {
   const { view: current, pick } = state
-  if (!current) return [<Text dimColor>Reading git…</Text>]
-  if (current.root === null) return [<Text dimColor>{`Not a git repository: ${shortHome(current.dir, home)}`}</Text>]
+  if (!current) return [card(null, [<Text dimColor>Reading git…</Text>])]
+  if (current.root === null) return [card(null, [<Text dimColor>{`Not a git repository: ${shortHome(current.dir, home)}`}</Text>])]
 
   const muted = (text: string) => <Text color={theme.muted}>{text}</Text>
   const counts = (file: GitFile) => [
     ...(file.added === null ? [] : [' ', <Text color="green">{`+${file.added}`}</Text>]),
     ...(file.deleted === null ? [] : [' ', <Text color={theme.error}>{`-${file.deleted}`}</Text>]),
   ]
+  // A Button breaks a row too long for it in two, whatever its text asks for: the path is cut here.
+  const countsWidth = (file: GitFile) => [file.added, file.deleted].reduce<number>((sum, n) => sum + (n === null ? 0 : `${n}`.length + 2), 0)
   const codeColor = { staged: 'green', unstaged: theme.error, untracked: theme.muted }
 
   const status: JSX.Element[] = []
@@ -298,7 +307,8 @@ export function drawGitTab(
           }}
         >
           <Text wrap="truncate-end">
-            <Text color={codeColor[group]}>{file.code}</Text> <Text {...(isPicked ? { bold: true, color: theme.accent } : {})}>{file.path}</Text>
+            <Text color={codeColor[group]}>{file.code}</Text>{' '}
+            <Text {...(isPicked ? { bold: true, color: theme.accent } : {})}>{cutStart(file.path, columns - file.code.length - 1 - countsWidth(file))}</Text>
             {counts(file)}
           </Text>
         </Button>,
@@ -343,7 +353,7 @@ export function drawGitTab(
           </Text>
         ))
 
-  const cards = [card('± Status', status), card('⎇ Branches', branches), card('◆ Log', log)]
+  const cards = [card('STATUS', status), card('BRANCHES', branches), card('LOG', log)]
   if (!pick) return cards
 
   const used = [status, branches, log].reduce((sum, body) => sum + body.length + CARD_ROWS, 0)
@@ -363,5 +373,5 @@ export function drawGitTab(
     ))
     if (shown.length < diff.rows.length) body.push(<Text dimColor>{`… ${diff.rows.length - shown.length} more lines`}</Text>)
   }
-  return [...cards, card(`Δ ${pick.path}`, body)]
+  return [...cards, card(pick.path, body)]
 }
