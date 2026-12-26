@@ -303,6 +303,22 @@ test('a tool call and its result read as one tool-barred block around the engine
   }
 })
 
+test('a running tool call, with no result under it yet, closes its own block', async ($, on) => {
+  on('ui.render', ($, e) => {
+    const { Text } = $.ui.resolve(e)
+
+    return <Text>engine</Text>
+  })
+
+  for (const surface of SURFACES) {
+    const ui = await $.ui.mount({ ...toolUse, props: { ...toolUse.props, isRunning: true }, surface })
+    const { content } = await block(ui)
+
+    expect(content?.props).toMatchObject({ paddingTop: 1, paddingBottom: 1 })
+    await ui.unmount()
+  }
+})
+
 test('a folded tool group is one tool block; an unfolded one leaves its calls to their own blocks', async ($, on) => {
   on('ui.render', ($, e) => {
     const { Text } = $.ui.resolve(e)

@@ -13,12 +13,14 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - S5. Bottom bar: branch, model, effort, `ctx` meter, cost, and `usage 5h` / `week` with their reset times. No profile. In a narrow window the reset times hide first. `ai-usage claude-statusline` keeps running.
 - S6. `✿ waiting for input` above the prompt and the placeholder `type, or / for commands`; the symbol and both texts are options.
 - S7. The mod is agnostic: no mention of Gentle Shell in its name, code or texts.
+- S8. A running tool call closes its own block instead of being cut at the bottom. The extra blank row above a tool call's text is still to be confirmed and fixed.
 - Out of scope: the Subscriptions box and `alt+u` (dropped by the user), and the better-claude behavior plugins.
 
 ## Tasks
 
 - [x] T1 (S1, inline): copy, rename, credits, marketplace entry. Evidence in the log.
-- [ ] T2 (S2, inline): swap the installed plugins.
+- [x] T2 (S2, inline): swap the installed plugins. On-screen check by the user pending.
+- [ ] T7 (S8, inline): bottom row fixed (RED then GREEN, 198 tests pass); the extra top row is open.
 - [ ] T3 (S3, inline): colors and preset.
 - [ ] T4 (S4, inline): panel.
 - [ ] T5 (S5, inline): bottom bar.
@@ -32,3 +34,5 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - 2026-12-26, T1: openskin's 197 tests passed before the copy. The rename broke two test fixtures (an unquoted `gentle-look` key, and a column width that depends on the name's length); both were corrected. The 18 type warnings of `validate` are the original's.
 - 2026-12-26, user on the first name, `gentle-look`: "gentle-look no me suena, porque no quiero que este amarrado a gentle-shell, sino que sea lo mas agnostico posible"
 - 2026-12-26, user: "quick-lock, llamalo asi..." The fork was renamed from `gentle-look`.
+- 2026-12-26, user, on a screenshot of a running tool call: "esta forma de verse la interfaz es un bug?"
+- 2026-12-26, user: "ahhh era quick-look, tienes razon. tambien corrige el bug visual y desinstala openskin." Renamed from `quick-lock`, openskin uninstalled, `quick-look@claude-code-mods` installed.

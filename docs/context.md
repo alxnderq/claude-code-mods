@@ -8,8 +8,8 @@ The user wants the Claude Code CLI to look similar to `docs/reference/gentle-she
 
 ## Current state
 
-- This repository is on `main` with no commits. `plugins/quick-look/` holds the fork; it is not installed yet.
-- openskin 0.13.0 (`openskin@refined-claude-code`, from `nahuel893/refined-claude-code`) is installed at user scope with default options. The user has not said yet how it looks on screen.
+- This repository is on `main` with no commits. `plugins/quick-look/` holds the fork, installed at user scope as `quick-look@claude-code-mods` from this folder: Claude Code reads it here, so an edit needs only `/reload-plugins`.
+- openskin was uninstalled on 2026-12-26. Its marketplace, `refined-claude-code`, is still configured.
 - The status line command is `ai-usage claude-statusline`, the user's own Go binary. It prints `Claude 5h 15% · 7d 7%` and records the quota in its SQLite ledger, so it must keep running.
 - An earlier `system-monitor` mod (CPU, RAM) was deleted at the user's request.
 

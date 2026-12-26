@@ -148,10 +148,11 @@ export const registerOpencode = (on: On, theme: Theme, tracker: Tracker) => {
   })
 
   // A standalone call is two adjacent rows, the call and its result: air above the
-  // first and below the second makes them read as one block.
+  // first and below the second makes them read as one block. A running call has no
+  // result row yet, so it closes the block itself.
   on('ui.render', { component: 'ToolUse' }, async ($, e, next) => {
     tracker.see(e)
-    return drawBlock($.ui.resolve(e), theme, theme.toolBar, { above: 1, top: 1, bottom: 0 }, await next(e))
+    return drawBlock($.ui.resolve(e), theme, theme.toolBar, { above: 1, top: 1, bottom: e.props.isRunning ? 1 : 0 }, await next(e))
   })
 
   on('ui.render', { component: 'ToolResult' }, async ($, e, next) =>
