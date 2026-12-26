@@ -53,4 +53,4 @@ All of commit `5e49fa3` was read except the start of `scrollbar.tsx` and the end
 
 ## Next step
 
-See the open tasks in `odd/tasks/quick-look.md`.
+None agreed: every task in `odd/tasks/quick-look.md` is closed. Not redrawn yet: `Ask`, `CodeBlock`, `Welcome` and `ToolProgress`.

@@ -30,13 +30,13 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 ## Tasks
 
 - [x] T1 (S1, inline): copy, rename, credits, marketplace entry. Evidence in the log.
-- [x] T2 (S2, inline): swap the installed plugins. On-screen check by the user pending.
-- [x] T7 (S8, S9, inline): tool block spacing and turn footer, RED then GREEN. On-screen check by the user pending.
-- [x] T8 (S10, inline): `panelWidth`, RED then GREEN. On-screen check by the user pending.
-- [x] T3 (S3, inline): `promptSurface` option and `plum` preset, colors measured on the reference. RED then GREEN. On-screen check by the user pending.
-- [x] T9 (S11, inline): command output block, RED then GREEN. On-screen check by the user pending.
-- [x] T4 (S4, inline): panel cards, RED then GREEN, 205 tests pass. On-screen check by the user pending.
-- [x] T5 (S5, inline): bottom bar (`hooks/bar.ts`, option `statusBar`), RED then GREEN, 212 tests pass. CONTEXT and USAGE left the panel. On-screen check by the user pending.
+- [x] T2 (S2, inline): swap the installed plugins.
+- [x] T7 (S8, S9, inline): tool block spacing and turn footer, RED then GREEN.
+- [x] T8 (S10, inline): `panelWidth`, RED then GREEN.
+- [x] T3 (S3, inline): `promptSurface` option and `plum` preset, colors measured on the reference. RED then GREEN.
+- [x] T9 (S11, inline): command output block, RED then GREEN.
+- [x] T4 (S4, inline): panel cards, RED then GREEN, 205 tests pass.
+- [x] T5 (S5, inline): bottom bar (`hooks/bar.ts`, option `statusBar`), RED then GREEN, 212 tests pass. CONTEXT and USAGE left the panel.
 - [x] T10 (S12, inline): scrollbar removed, with its state and tests; RED then GREEN.
 - [x] T11 (S13, inline): card design, RED then GREEN, checked in a virtual terminal.
 - [x] T6 (S6, inline): placeholder and symbol (`hooks/prompt.tsx`), checked in a virtual terminal.
@@ -87,3 +87,4 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - 2026-12-26, found: after a `/reload-plugins` while the session is in a subdirectory, the docs index and the notes are looked up under that subdirectory (`session.start`'s `cwd`), so they come up empty. Fixed with the engine's `CLAUDE_PROJECT_DIR`, seen failing and then working in a real session.
 - 2026-12-26, user with a crop of the tab bar: "y se puede modificar esa seccion [Image #23] se podra mostrar como tabs?"
 - 2026-12-26, user: "que mas se puede editar o personalizar en claude code?", then "si" to restyling the permission mode, the notices and the spinner. A probe mod showed that the engine never hands over the mode's label, so that part was removed.
+- 2026-12-26, user, asked whether the seven tasks with a pending on-screen check look right: "si, estan bien. cierralo". Every task is closed.

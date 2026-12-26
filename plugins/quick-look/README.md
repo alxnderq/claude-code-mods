@@ -1,6 +1,6 @@
 # quick-look
 
-A Claude Code mod that redraws the CLI: the transcript and a status panel. It is a fork of [openskin](https://github.com/nahuel893/refined-claude-code) 0.13.0 and, for now, looks and behaves the same.
+A Claude Code mod that redraws the CLI: the transcript and a status panel. It is a fork of [openskin](https://github.com/nahuel893/refined-claude-code) 0.13.0 with a look of its own.
 
 - Prompts, tool calls and errors in barred blocks, and replies on a background band.
 - A background task's notification in a block, its bar red when the task failed, and a spinner that says what the turn is doing.
