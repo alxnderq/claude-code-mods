@@ -1,6 +1,7 @@
 import type { Register } from 'claude-code'
 import { drawFramedCommands, SHELL_FENCE_RULE, type CopyContext, type CopyState, splitCommands, type Segment } from './commands'
 import { drawReply, drawSummary, registerOpencode } from './opencode'
+import { registerPrompt } from './prompt'
 import { registerSkin } from './skin'
 import { registerStatusPanel } from './statusline'
 import { readSwitches, readTheme } from './theme'
@@ -30,6 +31,8 @@ export const register: Register = (on, options) => {
 
   // The status band above the prompt has its own switch, on unless explicitly false.
   if (options.statusPanel !== false) registerStatusPanel(on, theme, options)
+
+  registerPrompt(on, options)
 
   // /skin switches every color at once, whichever parts are on; the same module follows
   // outside edits of the settings file, so an open session takes them without /reload-plugins.

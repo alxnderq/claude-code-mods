@@ -27,6 +27,18 @@
       "description": "Under the prompt, in the status line's place: the branch, the model and its effort, the context window, the estimated cost and your subscription usage. Your status line command keeps running, its text is just not drawn. Off leaves the status line to Claude Code and shows the context and the usage in the status panel. Needs the status panel on.",
       "default": true
     },
+    "symbol": {
+      "type": "string",
+      "title": "Symbol",
+      "description": "The mark before the project's name in the panel. Empty draws none.",
+      "default": "✿"
+    },
+    "placeholder": {
+      "type": "string",
+      "title": "Prompt placeholder",
+      "description": "The dim text in a new session's empty prompt. Empty keeps Claude Code's own example.",
+      "default": "type, or / for commands"
+    },
     "panelWidth": {
       "type": "number",
       "title": "Status panel width",

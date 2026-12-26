@@ -11,7 +11,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - S3. Transcript colors follow the reference; the user's prompts get a background of their own, separate from tool blocks. A `plum` preset joins `/skin`.
 - S4. The panel's main tab shows the project and session title, then AGENTS, CHANGES and STATS; INTEGRATIONS lists the MCP servers and their connection. CONTEXT and USAGE stay until the bottom bar shows them. The Git, Summary and Docs tabs and the scrollbar stay.
 - S5. Bottom bar: branch, model, effort, `ctx` meter, cost, and `usage 5h` / `week` with their reset times. No profile. In a narrow window the reset times hide first. `ai-usage claude-statusline` keeps running.
-- S6. `✿ waiting for input` above the prompt and the placeholder `type, or / for commands`; the symbol and both texts are options.
+- S6. The placeholder `type, or / for commands`; it and the panel's symbol are options. The `waiting for input` label was tried and dropped by the user.
 - S7. The mod is agnostic: no mention of Gentle Shell in its name, code or texts.
 - S8. A running tool call closes its own block instead of being cut at the bottom. Above its text there is one blank row, not two.
 - S9. The turn footer shows only the duration (`▣ 56s`); the model goes in the bottom bar.
@@ -33,7 +33,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - [x] T5 (S5, inline): bottom bar (`hooks/bar.ts`, option `statusBar`), RED then GREEN, 212 tests pass. CONTEXT and USAGE left the panel. On-screen check by the user pending.
 - [x] T10 (S12, inline): scrollbar removed, with its state and tests; RED then GREEN.
 - [x] T11 (S13, inline): card design, RED then GREEN, checked in a virtual terminal.
-- [ ] T6 (S6, inline): waiting row and placeholder.
+- [x] T6 (S6, inline): placeholder and symbol (`hooks/prompt.tsx`), checked in a virtual terminal.
 
 ## Log
 
@@ -56,3 +56,4 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - 2026-12-26, user on the scrollbar (recording): the thumb does not reach the end at the bottom, it changes size, the click to jump is not wanted, and it should drag like a normal scrollbar. Dragging is refused by the engine; whether to remove the bar or keep a fixed indicator is open.
 - 2026-12-26, user on removing the scrollbar: "ok, sacalo"
 - 2026-12-26, user with a crop of the reference's cards: "se puede cambiar el diseño de los cards?"
+- 2026-12-26, user: "si quitamos ese texto e icon de \"waiting for input\"... tambien se puede reducir el cuadro de texto?"

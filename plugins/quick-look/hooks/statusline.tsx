@@ -21,6 +21,7 @@ import {
 import { drawGitTab, gitTabState, startGitView } from './git'
 import { boardSection, startNotes, summarySection } from './notes'
 import { changesSection, GIT_EVERY, inputDir, noteTitle, projectStatus, sessionTitle, shortHome, startProject } from './project'
+import { readSymbol } from './prompt'
 import { drawTabBar, showTab, shownTab, tabNamed, TABS } from './tabs'
 import { paint, type Theme } from './theme'
 import type { PanelTab, StatusLines } from '../types'
@@ -237,6 +238,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   const thresholds = readThresholds(options)
   const width = readPanelWidth(options)
   const hasBar = options.statusBar !== false
+  const symbol = readSymbol(options)
   // What every opening of the panel asks for. A color of the person's own is painted by the panel itself.
   const seat = {
     id: PANE,
@@ -599,7 +601,8 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       <Box flexDirection="column" paddingX={1} marginY={1}>
         {project ? (
           <Text wrap="truncate-end">
-            <Text color={theme.accent}>✿</Text> <Text bold>{project.dir.split('/').filter(Boolean).at(-1) ?? '/'}</Text>
+            {symbol ? <Text color={theme.accent}>{`${symbol} `}</Text> : null}
+            <Text bold>{project.dir.split('/').filter(Boolean).at(-1) ?? '/'}</Text>
           </Text>
         ) : null}
         {dir ? (
