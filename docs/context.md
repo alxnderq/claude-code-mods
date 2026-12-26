@@ -29,6 +29,7 @@ Checked in the 2.1.358 type definitions or in openskin's source:
 - `$.state.get({ plugin: 'engine', key: 'servers' })` gives the MCP servers and their state; `$.state.set(..., { lasts: 'transcript' })` keeps a value with the conversation.
 - The permission mode's label under the prompt (`⏵⏵ bypass permissions on`) is the engine's alone: `PromptHint` is handed only what follows it (`(shift+tab to cycle) · esc to interrupt`), and `SessionMode` holds the labels at the right (`focus`).
 - `Spinner` carries its word, not its time, tokens or color: a mod that wants those keeps `next(e)` in its tree.
+- `ToolProgress` is a row of its own under a running call's block.
 - `InfoNotice` is only the lines under the logo. A background task's notice is a `UserMessage` of origin `task-notification`, whose `task.status` says how it ended.
 - The echo of a slash command (`❯ /skin`) is no component a mod can redraw; its output is `CommandOutput`.
 - `$.session.usage({ breakdown: 'summary' })` counts locally and gives `autoCompactThreshold`. The effort comes with the settings hooks (`classic.Stop`, `classic.PostToolUse`).
@@ -62,4 +63,4 @@ A second mod, `plugins/guardrails`, asks before Claude runs a destructive shell 
 
 ## Next step
 
-None agreed: every task in `odd/tasks/quick-look.md` is closed. Not redrawn yet: `Ask`, `CodeBlock`, `Welcome` and `ToolProgress`.
+None agreed: every task in `odd/tasks/quick-look.md` is closed. Not redrawn yet: `CodeBlock` and `Welcome`.

@@ -26,6 +26,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - S18. The panel's tabs are labels over a line, heavier under the shown one, with no letter before them; each letter still shows its tab and is underlined while the panel has the keys.
 - Out of scope: the Subscriptions box and `alt+u` (dropped by the user), and the better-claude behavior plugins.
 - S19. A background task's notification is a tool-style block, its bar the error color when the task failed. The spinner starts where the replies' text does and says what the turn is doing, keeping the engine's time and tokens. The permission mode's label stays the engine's: no mod can redraw it.
+- S20. `ctrl+b to run in background` goes on with the block of the call it belongs to.
 
 ## Tasks
 
@@ -53,6 +54,8 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - [x] T17 (S18, inline): tab bar, RED then GREEN, clicks and letters tried in a real session.
 
 - [x] T18 (S19, inline): notifications and spinner, RED then GREEN, both seen in a real session.
+
+- [x] T19 (S20, inline): the background hint, RED then GREEN, seen in a real session.
 
 ## Log
 
@@ -88,3 +91,4 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - 2026-12-26, user with a crop of the tab bar: "y se puede modificar esa seccion [Image #23] se podra mostrar como tabs?"
 - 2026-12-26, user: "que mas se puede editar o personalizar en claude code?", then "si" to restyling the permission mode, the notices and the spinner. A probe mod showed that the engine never hands over the mode's label, so that part was removed.
 - 2026-12-26, user, asked whether the seven tasks with a pending on-screen check look right: "si, estan bien. cierralo". Every task is closed.
+- 2026-12-26, user: "queda alguna sugerencia para mejora visual?", then "si" to the question dialog and the background hint. The dialog's heading lives in `guardrails`.

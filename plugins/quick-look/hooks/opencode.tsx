@@ -178,6 +178,16 @@ export const registerOpencode = (on: On, theme: Theme) => {
     drawBlock($.ui.resolve(e), theme.surface, theme.toolBar, { above: 0, top: 0, bottom: 1 }, await next(e)),
   )
 
+  // `ctrl+b to run in background`, a row of its own under a running call: it goes on with that block.
+  on('ui.render', { component: 'ToolProgress' }, async ($, e, next) => {
+    const hint = e.props.hint.replace(/^\((.*)\)$/s, '$1')
+    if (!hint.trim()) return next(e)
+
+    const ui = $.ui.resolve(e)
+    const { Text } = ui
+    return drawBlock(ui, theme.surface, theme.toolBar, { above: 0, top: 0, bottom: 1 }, <Text color={theme.muted}>{hint}</Text>)
+  })
+
   // An unfolded group draws each call as a ToolUse row, which gets its own block.
   on('ui.render', { component: 'ToolGroup' }, async ($, e, next) => {
     return e.props.isExpanded ? next(e) : drawBlock($.ui.resolve(e), theme.surface, theme.toolBar, { ...ROOMY, top: toolTop(e.surface) }, await next(e))

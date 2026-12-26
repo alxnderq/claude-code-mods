@@ -15,7 +15,7 @@ const engine = (on: On) =>
     return <Text>{`engine: ${props.message ?? props.word ?? props.text ?? ''}`}</Text>
   })
 
-const draw = async ($: Engine, component: 'Spinner' | 'UserMessage', props: object, surface: 'terminal' | 'desktop' = 'terminal') => {
+const draw = async ($: Engine, component: 'Spinner' | 'UserMessage' | 'ToolProgress', props: object, surface: 'terminal' | 'desktop' = 'terminal') => {
   const ui = await $.ui.mount({ plugin: 'quick-look', component, requestId: 'row', surface, props } as never)
   const texts = (await ui.findAll({ type: 'Text' })).map(({ text, props }) => ({ text, color: props.color }))
   const boxes = (await ui.findAll({ type: 'Box' })).map(({ props }) => props)
@@ -46,6 +46,25 @@ test('a message over the spinner\'s word is kept, and other surfaces keep their 
   engine(on)
   expect((await draw($, 'Spinner', spinner('thinking', 'Compacting'))).line).toBe('engine: Compacting')
   expect((await draw($, 'Spinner', spinner('thinking'), 'desktop')).line).toBe('engine: Sauteing')
+})
+
+// --- The hint under a running command ----------------------------------------
+
+const progress = (hint: string) => ({ tool_use_id: 't1', kind: 'background_hint', hint })
+
+test('the hint under a running command goes on with its block, without parentheses', async ($, on) => {
+  engine(on)
+  const { line, texts, boxes } = await draw($, 'ToolProgress', progress('(ctrl+b to run in background)'))
+  expect(line).toBe('ctrl+b to run in background')
+  expect(texts[0]?.color).toBe(MUTED)
+  expect(bar(boxes)).toBe(TOOL_BAR)
+  // Right under the block, which left its own row of air.
+  expect(boxes[0]?.marginTop).toBe(0)
+})
+
+test('a hint another mod emptied stays empty', async ($, on) => {
+  engine(on)
+  expect((await draw($, 'ToolProgress', progress(''))).boxes).toHaveLength(0)
 })
 
 // --- Notifications ----------------------------------------------------------
