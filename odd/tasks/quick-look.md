@@ -1,7 +1,7 @@
 # quick-look
 
 Objective: a fork of openskin that makes Claude Code look like `docs/reference/gentle-shell.png`.
-Branch: `feat/quick-look`, local only. Delivery: ask-on-risk.
+Branch: `main`, local only. Delivery: ask-on-risk.
 Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/quick-look`.
 
 ## Specs
