@@ -110,6 +110,12 @@ const RISKY: [string, RegExp][] = [
   ['d=dist; case $1 in a) d=/opt/x;; b) d=dist;; esac; rm -rf $d', /cannot tell/],
   ['d=/opt/x; [ -d dist ] && d=dist; rm -rf $d', /cannot tell/],
   ['if true; then cd /opt; fi; rm -rf x', /cannot tell/],
+  // The condition of an `if` runs before every branch
+  ['if ! cd /opt; then exit 1; else rm -rf x; fi', /cannot tell/],
+  ['if cd dist; then ls; else rm -rf ../x; fi', /cannot tell/],
+  ['d=dist; if d=/opt/x; ! true; then :; else rm -rf "$d"; fi', /\/opt\/x/],
+  ['if false; then :; elif d=/opt/x; false; then :; else rm -rf "$d"; fi', /\/opt\/x/],
+  ['if cd /opt; then rm -rf x; fi', /\/opt\/x/],
   // Git
   ['git push --force', /remote/],
   ['git push -f origin main', /remote/],
@@ -168,6 +174,8 @@ const SAFE = [
   "find . -name '*.pyc' -not -path './keep/*' -delete",
   "find . -path ./node_modules -prune -o -name '*.pyc' -delete",
   'S=/tmp/a; if true; then S=/tmp/b; rm -rf $S/x; fi',
+  'if T=$(mktemp -d); then cp a $T; fi; rm -rf $T',
+  'if cd dist; then rm -rf x; fi',
   'for i in 1 2; do W=/tmp/w/$i; rm -rf $W; done',
   'W=/tmp/w && S=$W/s && rm -rf $S',
   'dd < /dev/sda > backup.img',

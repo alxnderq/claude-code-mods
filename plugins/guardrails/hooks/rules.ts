@@ -122,8 +122,11 @@ const picksSome = (args: string[]): boolean => {
   return picks
 }
 
-/** A block that may not run (`if`, a loop, `case`): the values before it, and all those given inside. */
-type Block = { before: Scope; given: Map<string, Set<string>>; folders: Set<string> }
+/**
+ * A block that may not run (`if`, a loop, `case`): what each branch starts from, and all the values given
+ * inside. An `if` starts at its first `then`: its condition always runs.
+ */
+type Block = { before: Scope; hasThen: boolean; given: Map<string, Set<string>>; folders: Set<string> }
 
 /** Something a script could destroy, and the command that would, with its variables filled in. */
 export type Risk = { risk: string; command: string }
@@ -133,7 +136,15 @@ export const findRisks = (script: string, place: Place): Risk[] => {
   const risks = new Map<string, string>()
   const blocks: Block[] = []
 
-  const openBlock = (scope: Scope) => blocks.push({ before: copyScope(scope), given: new Map(), folders: new Set([scope.cwd]) })
+  const openBlock = (scope: Scope) => blocks.push({ before: copyScope(scope), hasThen: false, given: new Map(), folders: new Set([scope.cwd]) })
+  /** Past a condition, whose effects every later branch keeps. A `cd` in it may be what failed. */
+  const enterThen = (scope: Scope) => {
+    const block = blocks.at(-1)
+    if (!block) return
+    const hasMoved = block.before.cwd !== scope.cwd
+    if (!block.hasThen) Object.assign(block, { hasThen: true, given: new Map(), folders: new Set([scope.cwd]) })
+    block.before = { ...copyScope(scope), cwd: hasMoved ? UNKNOWN : scope.cwd }
+  }
   const nextBranch = (scope: Scope) => {
     const block = blocks.at(-1)
     if (!block) return
@@ -170,6 +181,7 @@ export const findRisks = (script: string, place: Place): Risk[] => {
     let rest = words
     while (rest[0] !== undefined && (KEYWORDS.has(rest[0]) || rest[0] === 'function')) {
       if (OPENS.has(rest[0])) openBlock(scope)
+      if (rest[0] === 'then') enterThen(scope)
       if (rest[0] === 'else' || rest[0] === 'elif') nextBranch(scope)
       rest = rest.slice(rest[0] === 'function' ? 2 : 1)
     }
