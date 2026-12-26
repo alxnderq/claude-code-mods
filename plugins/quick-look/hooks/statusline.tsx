@@ -2,6 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, On, PluginOptions } from 'claude-code'
 import { agentsSection, pollAgents } from './agents'
 import { type BarData, barData, barSpans, noteEffort, pollBar, splitSpans } from './bar'
+import { ICONS } from './icons'
 import { integrationsSection } from './integrations'
 import { contextSection, measureContext, readThresholds, startContextMeter, stopContextMeter } from './meters/context'
 import { countTool, countTurn, startStats, statsSection } from './meters/stats'
@@ -20,7 +21,7 @@ import {
 } from './docs'
 import { drawGitTab, gitTabState, startGitView } from './git'
 import { boardSection, startNotes, summarySection } from './notes'
-import { changesSection, GIT_EVERY, inputDir, noteTitle, parentOf, pollTitle, projectStatus, sessionTitle, shortHome, startProject } from './project'
+import { changesSection, GIT_EVERY, inputDir, noteTitle, pollTitle, projectStatus, sessionTitle, shortHome, startProject } from './project'
 import { readSymbol } from './prompt'
 import { drawTabBar, showTab, shownTab, tabNamed, TABS } from './tabs'
 import { paint, type Theme } from './theme'
@@ -48,6 +49,8 @@ const SESSIONS = '.cache/quick-look/sessions'
 const DOCKED = '.cache/quick-look/docked'
 const SCRIPT = '.claude/statusline.sh'
 const REFRESH_MS = 1500
+/** The tools after which the branch and the changes are read again at once. */
+const MAY_CHANGE_GIT = new Set<string>(['Bash', 'PowerShell', 'Edit', 'Write', 'NotebookEdit', 'EnterWorktree', 'ExitWorktree', 'Agent'])
 /** How often the Git tab reads git while it is shown; never while another tab is. */
 const GIT_TAB_MS = 2500
 /** How often the Docs tab reads the index and the open document while it is shown; never while another tab is. */
@@ -284,6 +287,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   let homeDir = ''
   // The Git tab's reader, known once session.start has run.
   let gitView: ReturnType<typeof startGitView> | null = null
+  let pollProject: ReturnType<typeof startProject> = async () => undefined
   const pollGit = async () => {
     await gitView?.poll()
   }
@@ -332,7 +336,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     let seenJson = ''
     let isBusy = false
     const pollNotes = startNotes($, home, e.cwd, id)
-    const pollProject = startProject($, e.cwd)
+    pollProject = startProject($, e.cwd)
     gitView = startGitView($, e.cwd)
     let ticks = 0
 
@@ -447,8 +451,8 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     on('ui.render', { component: 'StatusLine' }, async ($, e) => {
       const { Box, Text } = $.ui.resolve(e)
       const project = await projectStatus($)
-      const branch = project?.branch ?? ''
-      lastFooter = e.props.columns - (branch ? branch.length + 2 : 0)
+      const branch = project?.branch ? `${ICONS.branch} ${project.branch}` : ''
+      lastFooter = e.props.columns - (branch ? [...branch].length + 2 : 0)
       const known = await read($, footer)
       const { left } = cutBar(await barData($), known > 0 ? await read($, docked) : 0, known > 0 ? known : lastFooter)
 
@@ -484,6 +488,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   on('tool.call', async ($, e, next) => {
     void countTool($).catch(() => undefined)
     const result = e.tool === DOCS_TOOL ? { result: await callDocsTool($, docsStore, e as Record<string, unknown>) } : await next(e)
+    if (MAY_CHANGE_GIT.has(e.tool)) void pollProject()
     const tab = await shownPaneTab($)
     if (tab === 'git') void pollGit()
     if (tab === 'docs') void pollDocs()
@@ -673,31 +678,21 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       )
     }
 
-    // The top of the Panel tab: the project's name with the directory it is in at the right edge, the
-    // session's title set apart, then the status line's rows, one per part.
-    const parent = project ? parentOf(shortHome(project.dir, homeDir)) : ''
+    // The top of the Panel tab, a row each: the project, the worktree when in one, the directory and
+    // the session's title, then the status line's rows, one per part.
+    const fact = (icon: string, color: string, text: JSX.Element, wrap: 'wrap' | 'truncate-end' | 'truncate-start' = 'truncate-end') => (
+      <Text wrap={wrap}>
+        {icon ? <Text color={color}>{icon}</Text> : null}
+        {icon ? ' ' : null}
+        {text}
+      </Text>
+    )
     const header = (
       <Box flexDirection="column" paddingX={1} marginY={1}>
-        {project ? (
-          <Box flexDirection="row" justifyContent="space-between" gap={2}>
-            <Box flexShrink={0}>
-              <Text>
-                {symbol ? <Text color={theme.accent}>{`${symbol} `}</Text> : null}
-                <Text bold>{project.dir.split('/').filter(Boolean).at(-1) ?? '/'}</Text>
-              </Text>
-            </Box>
-            {parent ? (
-              <Text color={theme.muted} wrap="truncate-start">
-                {parent}
-              </Text>
-            ) : null}
-          </Box>
-        ) : null}
-        {title ? (
-          <Box marginTop={1} paddingLeft={symbol ? [...symbol].length + 1 : 0}>
-            <Text wrap="wrap">{title}</Text>
-          </Box>
-        ) : null}
+        {project ? fact(symbol, theme.accent, <Text bold>{project.name}</Text>) : null}
+        {project?.worktree ? fact(ICONS.worktree, theme.accent, <Text>{project.worktree}</Text>) : null}
+        {project ? fact(ICONS.folder, theme.muted, <Text color={theme.muted}>{shortHome(project.dir, homeDir)}</Text>) : null}
+        {title ? fact(ICONS.title, theme.accent, <Text>{title}</Text>, 'wrap') : null}
         {rows.map(row => drawRow(parseAnsi(row)))}
       </Box>
     )

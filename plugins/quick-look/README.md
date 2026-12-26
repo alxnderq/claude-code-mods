@@ -7,7 +7,8 @@ A Claude Code mod that redraws the CLI: the transcript and a status panel. It is
 - A status panel with Panel, Git, Summary and Docs tabs: `/panel`, or `/panel git` for one tab. Panel shows the agents at work, the uncommitted changes, the session's turns, tokens and estimated cost, and the MCP servers. Press a card's title to fold it.
 - A bar under the prompt, in the status line's place: branch, model and effort, context window, estimated cost and subscription usage. Your status line command keeps running. The `statusBar` option turns it off.
 - The prompt ends where the docked panel starts (`narrowPrompt`), its line meeting the divider, while the bar runs across the window. `hideDivider` blanks the divider; dragging there still resizes the panel.
-- A new session's empty prompt shows a text of your own (`placeholder`). The `symbol` option is the mark before the project's name.
+- A new session's empty prompt shows a text of your own (`placeholder`). The `symbol` option is the icon before the project's name.
+- The icons of the panel's header and the branch need a [Nerd Font](https://www.nerdfonts.com) in the terminal.
 - The panel opens 48 columns wide; the `panelWidth` option changes it, and dragging its left edge wins over both.
 - Color presets: `/skin` lists them, `/skin plum` applies one. Your prompts and the tool blocks have a background option each, `promptSurface` and `surface`.
 

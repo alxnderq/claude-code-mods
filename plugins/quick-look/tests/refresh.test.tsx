@@ -15,7 +15,7 @@ const repo = (dirty: boolean): GitAnswer[] => [
 ]
 
 /** The Git tab's own reads: only it asks git for the top of the work tree. */
-const tabReads = (gitRuns: string[][]) => gitRuns.filter(argv => argv.includes('rev-parse')).length
+const tabReads = (gitRuns: string[][]) => gitRuns.filter(argv => argv.includes('rev-parse') && !argv.includes('--git-common-dir')).length
 
 /** Opens the panel as `/panel` does, so the pane is open and shown. */
 const openPanel = async ($: Parameters<Parameters<typeof test>[1]>[0]) => {

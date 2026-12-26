@@ -2,6 +2,7 @@ import { expect, mock, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import type { On } from 'claude-code'
 import { barSpans, splitSpans, type BarData } from '../hooks/bar'
+import { ICONS } from '../hooks/icons'
 import { THEME_DEFAULTS as T } from '../hooks/theme'
 
 const NOW = 1_000_000
@@ -122,7 +123,7 @@ test('the bar takes the status line\'s place: the branch at the left, the rest a
   await $.classic.Stop({ stop_hook_active: false, effort: { level: 'high' } } as never)
 
   const all = await drawn($)
-  expect(all[0]).toBe('main')
+  expect(all[0]).toBe(`${ICONS.branch} main`)
   expect(all).toContain('Opus 5.6 · high │ ctx ▰▱▱▱▱▱▱▱ 12% (117.0k to compact) │ ≈ $0.38 │ usage 5h ▱▱▱▱▱▱▱▱ 4% ↻ 57m · week ▱▱▱▱▱▱▱▱ 1% ↻ 6d 19h')
   expect(all.some(text => text.includes('engine'))).toBe(false)
 
@@ -193,7 +194,7 @@ test('beside a docked panel the bar goes on under it, across the whole window', 
   const ui = await $.ui.mount(status)
   const all = (await ui.findAll({ type: 'Text' })).map(text => text.text ?? '')
   await ui.unmount()
-  expect(all[0]).toBe('main')
+  expect(all[0]).toBe(`${ICONS.branch} main`)
   const left = all.find(text => text.startsWith('Opus 5.6')) ?? ''
   expect(`${left} ${right}`).toBe(
     'Opus 5.6 │ ctx ▰▱▱▱▱▱▱▱ 12% (117.0k to compact) │ ≈ $0.38 │ usage 5h ▱▱▱▱▱▱▱▱ 4% ↻ 57m · week ▱▱▱▱▱▱▱▱ 1% ↻ 6d 19h',

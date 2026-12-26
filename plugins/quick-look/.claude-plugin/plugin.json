@@ -30,8 +30,8 @@
     "symbol": {
       "type": "string",
       "title": "Symbol",
-      "description": "The mark before the project's name in the panel. Empty draws none.",
-      "default": "✿"
+      "description": "The icon before the project's name in the panel, from a Nerd Font by default. Empty draws none.",
+      "default": "\udb80\udda7"
     },
     "narrowPrompt": {
       "type": "boolean",

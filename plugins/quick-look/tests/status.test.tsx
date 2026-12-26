@@ -1,7 +1,8 @@
 import { expect, mock, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import type { On } from 'claude-code'
-import { inputDir, parseNumstat, parseStatus, shortHome, titleOf, parentOf } from '../hooks/project'
+import { inputDir, parseNumstat, parseStatus, shortHome, titleOf, parseRepo } from '../hooks/project'
+import { ICONS } from '../hooks/icons'
 import { THEME_DEFAULTS } from '../hooks/theme'
 
 const HOME = '/home/test'
@@ -30,7 +31,7 @@ type Git = { status: string; numstat: string; exitCode?: number }
  */
 function world(on: On, git: Git = { status: STATUS_DIRTY, numstat: NUMSTAT_DIRTY }) {
   const clock = mock.clock(on, { now: 0 })
-  const state = { git, input: { text: '{"workspace":{"current_dir":"/home/test/projects/app"}}', mtimeMs: 1 } }
+  const state = { git, input: { text: '{"workspace":{"current_dir":"/home/test/projects/app"}}', mtimeMs: 1 }, repo: '' }
   const gitRuns: string[][] = []
   // The conversation's file, none until a test gives its path.
   const transcript = { path: '', size: 0, text: '', reads: 0 }
@@ -50,6 +51,7 @@ function world(on: On, git: Git = { status: STATUS_DIRTY, numstat: NUMSTAT_DIRTY
     }
     if (argv[0] !== 'git') return { value: { exitCode: 0, stdout: '[Opus 5.5] | v2.1\n', stderr: '' } as never }
     gitRuns.push(argv)
+    if (argv.includes('--git-common-dir')) return { value: { exitCode: state.repo ? 0 : 128, stdout: state.repo, stderr: '' } as never }
     const { status, numstat, exitCode = 0 } = state.git
     const stdout = argv.includes('status') ? status : numstat
     return { value: { exitCode, stdout: exitCode === 0 ? stdout : '', stderr: '' } as never }
@@ -157,10 +159,10 @@ test('the project heads the panel, then the status line rows, then CHANGES with 
 
   const ui = await $.ui.mount(PANE)
   const all = (await ui.findAll({ type: 'Text' })).map(text => text.text)
-  const order = ['app', '~/projects', '[Opus 5.5]', 'v2.1', 'AGENTS', 'CHANGES', '3 files', 'feat/cards']
+  const order = [`${ICONS.project} app`, `${ICONS.folder} ~/projects/app`, '[Opus 5.5]', 'v2.1', 'AGENTS', 'CHANGES', '3 files', 'feat/cards']
   expect(order.map(text => all.indexOf(text)).every((at, i, list) => at >= 0 && (i === 0 || at > list[i - 1]!))).toBe(true)
   expect((await exact(ui, 'app'))?.props.bold).toBe(true)
-  expect((await exact(ui, '~/projects'))?.props.color).toBe(THEME_DEFAULTS.muted)
+  expect((await exact(ui, '~/projects/app'))?.props.color).toBe(THEME_DEFAULTS.muted)
   expect((await exact(ui, '+15'))?.props.color).toBe('green')
   expect((await exact(ui, '-4'))?.props.color).toBe(THEME_DEFAULTS.error)
   await ui.unmount()
@@ -171,19 +173,40 @@ test('the session title goes under the project once Claude Code names one', asyn
   on('classic.UserPromptSubmit', () => ({}))
   await startSession($, clock)
   await $.classic.UserPromptSubmit({ prompt: 'hi', session_title: 'Fix the panel' })
-  const ui = await $.ui.mount(PANE)
-  const title = (await ui.findAll({ type: 'Box' })).find(box => box.text === 'Fix the panel')
-  // Set apart from the path: a clear row above it, under the project's name rather than its mark.
-  expect(title?.props).toMatchObject({ marginTop: 1, paddingLeft: 2 })
-  await ui.unmount()
+  expect(await texts($)).toContain(`${ICONS.title} Fix the panel`)
 })
 
-test("the directory a project is in, for beside the project's name", async () => {
-  expect(parentOf('~/projects/app')).toBe('~/projects')
-  expect(parentOf('~/app')).toBe('~')
-  expect(parentOf('/srv')).toBe('/')
-  expect(parentOf('~')).toBe('')
-  expect(parentOf('/')).toBe('')
+test("the repository's name, and the worktree's where the directory is in one", async () => {
+  const app = '/p/app'
+  expect(parseRepo(`${app}/.git\n${app}/.git\n${app}\n`, `${app}/src`)).toEqual({ name: 'app', worktree: null })
+  expect(parseRepo(`${app}/.git/worktrees/fix-login\n${app}/.git\n/p/app-worktrees/fix-login\n`, '/p/app-worktrees/fix-login')).toEqual({
+    name: 'app',
+    worktree: 'fix-login',
+  })
+  // A bare repository's worktrees, a submodule, and no repository at all.
+  expect(parseRepo('/p/app.git/worktrees/main\n/p/app.git\n/p/main\n', '/p/main')).toEqual({ name: 'app', worktree: 'main' })
+  expect(parseRepo(`${app}/.git/modules/lib\n${app}/.git/modules/lib\n${app}/lib\n`, `${app}/lib`)).toEqual({ name: 'lib', worktree: null })
+  expect(parseRepo('', '/srv/notes')).toEqual({ name: 'notes', worktree: null })
+  expect(parseRepo('', '/')).toEqual({ name: '/', worktree: null })
+})
+
+test('in a worktree the panel names the repository, then the worktree', async ($, on) => {
+  const { clock, state } = world(on)
+  state.repo = '/home/test/projects/main-app/.git/worktrees/app\n/home/test/projects/main-app/.git\n/home/test/projects/app\n'
+  await startSession($, clock)
+  const all = await texts($)
+  const order = [`${ICONS.project} main-app`, `${ICONS.worktree} app`, `${ICONS.folder} ~/projects/app`]
+  expect(order.map(text => all.indexOf(text)).every((at, i, list) => at >= 0 && (i === 0 || at > list[i - 1]!))).toBe(true)
+})
+
+test('a command that ran reads git again at once: a branch made in it shows', async ($, on) => {
+  const { clock, state } = world(on)
+  on('tool.call', () => ({ result: 'done' }) as never)
+  await startSession($, clock)
+  state.git = { status: STATUS_CLEAN.replace('head main', 'head feat/new'), numstat: '' }
+  await $.tool.call({ tool: 'Bash', tool_use_id: 't1', command: 'git switch -c feat/new' } as never)
+  await clock.advance(0)
+  expect(await texts($)).toContain('feat/new')
 })
 
 test('the title follows the transcript: at the start, on a rename with no prompt sent, and off with another conversation', async ($, on) => {
@@ -232,7 +255,7 @@ test('a clean tree says so, and a directory outside git has no CHANGES', async (
   state.git = { status: '', numstat: '', exitCode: 128 }
   await clock.advance(1500 * 10)
   const outside = await texts($)
-  expect(outside).toContain('~/projects')
+  expect(outside).toContain('~/projects/app')
   expect(outside).not.toContain('CHANGES')
 })
 
@@ -254,5 +277,5 @@ test('git runs again when the status line input changes, and otherwise every ten
   await clock.advance(1500)
   expect(runs()).toBe(first + 2)
   expect(gitRuns.at(-1)).toContain('/home/test/other')
-  expect(await texts($)).toContain('other')
+  expect(await texts($)).toContain('~/other')
 })

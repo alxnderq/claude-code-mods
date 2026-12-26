@@ -6,9 +6,9 @@ import type { Theme } from './theme'
 
 /**
  * What the panel says about the session's project: its directory and the session's title at the top,
- * and where that is a git work tree, the CHANGES card with the branch and the uncommitted changes. Git runs on the status panel's timer, never a
- * timer of its own: when the status line input changes (a new turn, another directory) and
- * otherwise every GIT_EVERY ticks, so edits made outside the session show up too. The result is
+ * and where that is a git work tree, the CHANGES card with the branch and the uncommitted changes. Git runs after a tool that may
+ * have changed it, and on the status panel's timer, never a timer of its own: when the status line
+ * input changes (a new turn, another directory) and otherwise every GIT_EVERY ticks, so edits made outside the session show up too. The result is
  * kept in `$.state` and written only when it changed, so an idle panel is not redrawn.
  */
 export const GIT_EVERY = 10
@@ -94,6 +94,22 @@ export const coalesce = (work: () => Promise<void>) => {
   return poll
 }
 
+const lastPart = (path: string) => path.split('/').filter(Boolean).at(-1)
+
+/**
+ * `git rev-parse --git-dir --git-common-dir --show-toplevel` as the repository's name and, in a linked
+ * worktree, the worktree's. Outside a repository the name is the directory's.
+ */
+export const parseRepo = (stdout: string, dir: string): { name: string; worktree: string | null } => {
+  const [own, common, top] = stdout.split('\n')
+  if (!own?.startsWith('/') || !common?.startsWith('/') || !top?.startsWith('/')) return { name: lastPart(dir) ?? '/', worktree: null }
+  if (own === common) return { name: lastPart(top) ?? '/', worktree: null }
+
+  // `app/.git`, or a bare `app.git`.
+  const repository = common.replace(/\/\.git$/, '').replace(/\.git$/, '')
+  return { name: lastPart(repository) ?? '/', worktree: lastPart(top) ?? null }
+}
+
 /**
  * Reads git in `dir`. Untracked files count as changed files, their lines not counted (numstat
  * against HEAD knows tracked files only). A repository with no commit yet has a branch and files
@@ -101,14 +117,15 @@ export const coalesce = (work: () => Promise<void>) => {
  */
 async function readGit($: EngineInterface, dir: string): Promise<ProjectStatus> {
   const git = (args: string[]) => runGit($, dir, args)
-  const [status, numstat] = await Promise.all([
+  const [status, numstat, repo] = await Promise.all([
     git(['status', '--porcelain=v2', '--branch', '--untracked-files=all']),
     git(['diff', '--numstat', 'HEAD']),
+    git(['rev-parse', '--path-format=absolute', '--git-dir', '--git-common-dir', '--show-toplevel']),
   ])
   const { branch, files } = status?.exitCode === 0 ? parseStatus(status.stdout) : { branch: null, files: 0 }
   const { added, deleted } = branch !== null && numstat?.exitCode === 0 ? parseNumstat(numstat.stdout) : { added: 0, deleted: 0 }
 
-  return { dir, branch, files: branch === null ? 0 : files, added, deleted }
+  return { dir, ...parseRepo(repo?.exitCode === 0 ? repo.stdout : '', dir), branch, files: branch === null ? 0 : files, added, deleted }
 }
 
 /**
@@ -137,14 +154,6 @@ export function startProject($: EngineInterface, cwd: string) {
 /** The project as the panel draws it; null before git has first been read. */
 export async function projectStatus($: EngineInterface): Promise<ProjectStatus | null> {
   return read($, project)
-}
-
-/** The directory `dir` is in, as `shortHome` writes it; nothing for the home directory or the root. */
-export const parentOf = (dir: string): string => {
-  const at = dir.lastIndexOf('/')
-  if (at < 0 || dir === '/') return ''
-
-  return dir.slice(0, at) || '/'
 }
 
 /** The title among a transcript's last lines: the one the person gave, or the last Claude Code found. */
