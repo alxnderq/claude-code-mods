@@ -32,6 +32,7 @@ Checked in the 2.1.358 type definitions or in openskin's source:
 - `AskUserQuestion` takes a tree only above the engine's dialog, at most 12 rows counted at 40 columns, and rewritten questions; its options and borders are the engine's. A refused tree still leaves the rewritten question, so nothing the person must read may move out of it.
 - `ToolProgress` is a row of its own under a running call's block.
 - `InfoNotice` is only the lines under the logo. A background task's notice is a `UserMessage` of origin `task-notification`, whose `task.status` says how it ended.
+- The echo's background and the spinner's color come from the theme, and the person can have one of their own in `~/.claude/themes/<name>.json` (`userMessageBackground`, `claude`), chosen with `/theme`. The prompt that stays at the top while scrolled back is the engine's too, with no component of its own.
 - The echo of a slash command (`❯ /skin`) is no component a mod can redraw; its output is `CommandOutput`.
 - `$.session.usage({ breakdown: 'summary' })` counts locally and gives `autoCompactThreshold`. The effort comes with the settings hooks (`classic.Stop`, `classic.PostToolUse`).
 - In a docked pane, a Box with `position="absolute" left={-1}` paints over the engine's divider; further left is clipped.
