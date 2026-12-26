@@ -36,8 +36,14 @@
     "narrowPrompt": {
       "type": "boolean",
       "title": "Prompt beside the panel",
-      "description": "The prompt and the bar under it end where the docked status panel starts, instead of running under it. The engine gives up at most a third of the terminal's width.",
+      "description": "The prompt ends where the docked status panel starts, instead of running under it. The engine gives up at most a third of the terminal's width.",
       "default": true
+    },
+    "hideDivider": {
+      "type": "boolean",
+      "title": "Hide the divider",
+      "description": "Blanks the line Claude Code draws between the transcript and the docked status panel. Dragging it still resizes the panel.",
+      "default": false
     },
     "placeholder": {
       "type": "string",

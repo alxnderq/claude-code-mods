@@ -113,6 +113,7 @@ declare module 'claude-code' {
       title: string
       folded: string[]
       docked: number
+      footer: number
       contextFill: Fill
       usageLimits: Limit[]
       usageTick: number

@@ -139,8 +139,30 @@ export async function projectStatus($: EngineInterface): Promise<ProjectStatus |
   return read($, project)
 }
 
-/** The session's title, once Claude Code has named it: its settings hooks carry it. */
-export async function noteTitle($: EngineInterface, name: string | undefined) {
+/** The title among a transcript's last lines: the one the person gave, or the last Claude Code found. */
+export const titleOf = (text: string): string | undefined => {
+  let given: string | undefined
+  let found: string | undefined
+  for (const line of text.split('\n')) {
+    if (!line.includes('-title"')) continue
+    try {
+      const entry = JSON.parse(line) as { type?: unknown; customTitle?: unknown; aiTitle?: unknown }
+      if (entry.type === 'custom-title' && typeof entry.customTitle === 'string') given = entry.customTitle
+      if (entry.type === 'ai-title' && typeof entry.aiTitle === 'string') found = entry.aiTitle
+    } catch {
+      // A line cut by the read.
+    }
+  }
+  return given ?? found
+}
+
+/** Bytes read from the end of the transcript, where Claude Code writes the title again and again. */
+const TITLE_BYTES = 262_144
+
+/** The session's title: the settings hooks carry one the person gave; Claude Code's own is only in the transcript. */
+export async function noteTitle($: EngineInterface, given: string | undefined, transcript: string | undefined) {
+  const read = given || !transcript ? null : await $.process.run(['tail', '-c', `${TITLE_BYTES}`, transcript], { timeoutMs: 2000 }).catch(() => null)
+  const name = given || (read?.exitCode === 0 ? titleOf(read.stdout) : undefined)
   if (name) await update($, title, () => name.replace(/\s+/g, ' ').trim())
 }
 

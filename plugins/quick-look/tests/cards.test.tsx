@@ -162,17 +162,25 @@ test("a press on a card's title folds it to that row, and another opens it again
   expect(await drawnTexts()).toContain('none running')
 })
 
-test("the panel draws no scrollbar: its buttons are the tabs and the cards' titles, and nothing sits over the divider", async $ => {
-  const ui = await $.ui.mount({
-    plugin: 'quick-look',
-    component: 'Pane',
-    requestId: 'quick-look-status',
-    surface: 'terminal',
-    props: { title: 'Status', isFocused: false, bodyColumns: 48, placement: 'dock', scroll: { offset: 0, bodyRows: 12 }, view: {} },
-  })
-  const keys = (await ui.findAll({ type: 'Button' })).map(button => String(button.key))
-  expect(keys.length).toBeGreaterThan(0)
-  expect(keys.every(key => /^(tab|fold):/.test(key))).toBe(true)
-  expect((await ui.findAll({ type: 'Box' })).filter(box => box.props.position === 'absolute' && Number(box.props.left) < 0)).toHaveLength(0)
+const DOCKED = {
+  plugin: 'quick-look',
+  component: 'Pane',
+  requestId: 'quick-look-status',
+  surface: 'terminal',
+  props: { title: 'Status', isFocused: false, bodyColumns: 48, placement: 'dock', scroll: { offset: 3, bodyRows: 12 }, view: {} },
+} as const
+const overDivider = async ($: Engine, placement: 'dock' | 'inline' = 'dock') => {
+  const ui = await $.ui.mount({ ...DOCKED, props: { ...DOCKED.props, placement } })
+  const found = (await ui.findAll({ type: 'Box' })).filter(box => box.props.position === 'absolute' && Number(box.props.left) < 0)
   await ui.unmount()
+  return found.map(box => ({ top: box.props.top, left: box.props.left, height: box.props.height }))
+}
+
+test('the divider beside a docked panel shows', async $ => {
+  expect(await overDivider($)).toEqual([])
+})
+
+test('with hideDivider on a docked panel blanks it, whatever part of it is scrolled to', { options: { hideDivider: true } }, async $ => {
+  expect(await overDivider($)).toEqual([{ top: 3, left: -1, height: 12 }])
+  expect(await overDivider($, 'inline')).toEqual([])
 })

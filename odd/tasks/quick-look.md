@@ -19,7 +19,8 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - S11. What a slash command prints is a tool-style block right under its echo; errors keep the red bar. The echo itself is drawn by the engine alone.
 - S12. No scrollbar for the transcript: the engine lets no mod drag it, so the one inherited from openskin is removed, as Claude Code itself has none.
 - S13. The panel's cards have a thin line at the left, a row of padding above and below, and a `▾` title that folds the card on a press.
-- S14. The prompt and the bar under it end where the docked panel starts, and follow its width; option `narrowPrompt`.
+- S14. The prompt ends where the docked panel starts, and follows its width; option `narrowPrompt`.
+- S15. The divider beside the docked panel shows and meets the prompt's line at the corner; option `hideDivider` (off) blanks it but for its first and last cells, which the engine keeps. The bar runs across the whole window, its end drawn in the cell beside the prompt. The session title comes from the transcript when the hooks carry none.
 - Out of scope: the Subscriptions box and `alt+u` (dropped by the user), and the better-claude behavior plugins.
 
 ## Tasks
@@ -36,6 +37,8 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - [x] T11 (S13, inline): card design, RED then GREEN, checked in a virtual terminal.
 - [x] T6 (S6, inline): placeholder and symbol (`hooks/prompt.tsx`), checked in a virtual terminal.
 - [x] T12 (S14, inline): prompt beside the panel, RED then GREEN, checked in a virtual terminal with the panel open and closed.
+
+- [x] T13 (S15, inline): divider, whole-width bar, session title; RED then GREEN, checked in a virtual terminal at 180 and 209 columns.
 
 ## Log
 
@@ -59,3 +62,5 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - 2026-12-26, user on removing the scrollbar: "ok, sacalo"
 - 2026-12-26, user with a crop of the reference's cards: "se puede cambiar el diseño de los cards?"
 - 2026-12-26, user: "si quitamos ese texto e icon de \"waiting for input\"... tambien se puede reducir el cuadro de texto?"
+- 2026-12-26, user with the reference marked: "se puede cerrar el borde del panel, para que sea similar a [Image #14] ? es posible que la barra de abajo sea una linea aparte?"
+- 2026-12-26, user, asked whether the divider should stay hidden or close the corner with the prompt's line: "si, esquina cerrada". The engine lets no mod paint the corner glyph itself (40 columns from the right at most), so the line ends right under the divider.

@@ -94,11 +94,12 @@ test('beside a docked panel the prompt ends where the panel starts, and follows 
 
   await drawPanel($, 48)
   await clock.advance(500)
-  expect(await taken($)).toBe(48)
+  // One column less than the panel: the prompt's lines end under the divider, closing the corner.
+  expect(await taken($)).toBe(47)
 
   await drawPanel($, 54)
   await clock.advance(500)
-  expect(await taken($)).toBe(54)
+  expect(await taken($)).toBe(53)
   // Never more than the engine gives.
   expect(await taken($, 30)).toBe(30)
 

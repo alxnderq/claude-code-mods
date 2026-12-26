@@ -1,7 +1,7 @@
 import { expect, mock, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import type { On } from 'claude-code'
-import { inputDir, parseNumstat, parseStatus, shortHome } from '../hooks/project'
+import { inputDir, parseNumstat, parseStatus, shortHome, titleOf } from '../hooks/project'
 import { THEME_DEFAULTS } from '../hooks/theme'
 
 const HOME = '/home/test'
@@ -164,6 +164,20 @@ test('the session title goes under the project once Claude Code names one', asyn
   await startSession($, clock)
   await $.classic.UserPromptSubmit({ prompt: 'hi', session_title: 'Fix the panel' })
   expect(await texts($)).toContain('Fix the panel')
+})
+
+test('without one from the hooks, the title is the one the transcript holds last', async () => {
+  const line = (entry: object) => JSON.stringify(entry)
+  const text = [
+    'cut {"type":"ai-title"',
+    line({ type: 'ai-title', aiTitle: 'First guess' }),
+    line({ type: 'user', message: '"type":"ai-title"' }),
+    line({ type: 'ai-title', aiTitle: 'Better guess' }),
+  ].join('\n')
+  expect(titleOf(text)).toBe('Better guess')
+  // One the person gave wins over Claude's, wherever it stands.
+  expect(titleOf(`${line({ type: 'custom-title', customTitle: 'Mine' })}\n${text}`)).toBe('Mine')
+  expect(titleOf('')).toBeUndefined()
 })
 
 test('a clean tree says so, and a directory outside git has no CHANGES', async ($, on) => {

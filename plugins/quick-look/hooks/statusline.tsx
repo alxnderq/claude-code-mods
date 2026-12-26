@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, On, PluginOptions } from 'claude-code'
 import { agentsSection, pollAgents } from './agents'
-import { barData, barSpans, noteEffort, pollBar } from './bar'
+import { type BarData, barData, barSpans, noteEffort, pollBar, splitSpans } from './bar'
 import { integrationsSection } from './integrations'
 import { contextSection, measureContext, readThresholds, startContextMeter, stopContextMeter } from './meters/context'
 import { countTool, countTurn, startStats, statsSection } from './meters/stats'
@@ -175,12 +175,23 @@ const BLOCK_CHROME = 2 + 1 + 2 + 2 + 2
 /** Columns a card of the panel adds around its rows: the bar and the padding on each side. */
 const CARD_CHROME = 1 + 2
 
+/** A blank that covers what it is drawn over: a plain space lets it through. */
+const SOLID = '\u00a0'
+
 // The Panel tab's cards folded to their title, by heading.
 const folded = atom({ plugin: 'quick-look', key: 'folded' } as const, [] as string[])
 
 // The columns the docked panel is drawn in, for the prompt to leave free; 0 with none docked.
 const docked = atom({ plugin: 'quick-look', key: 'docked' } as const, 0)
+// The bar's columns under the transcript, so its two halves break it at the same place; 0 until known.
+const footer = atom({ plugin: 'quick-look', key: 'footer' } as const, 0)
 const DOCKED_MS = 250
+
+/** Columns left clear at the end of the bar under the panel, as the engine leaves at the status line's. */
+const CELL_END = 2
+
+/** Columns the bar may lose where it breaks: its longest run without a space. */
+const BREAK = 9
 
 /** The line down a card's left side: longer than any card, which cuts it. */
 const LINE = Array.from({ length: 200 }, () => '▎').join('\n')
@@ -244,8 +255,22 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   const hasBar = options.statusBar !== false
   const symbol = readSymbol(options)
   const isPromptNarrow = options.narrowPrompt !== false
+  const isDividerHidden = options.hideDivider === true
   // The width the panel was last drawn in beside the transcript: a render hook cannot write state, so a timer does.
   let drawnWidth = 0
+  // The most the engine lets a cell beside the prompt take, as it last said.
+  let mostBeside = 0
+  // The columns the bar has under the transcript, as the status line last said.
+  let lastFooter = 0
+
+  /** The bar whole, or in two where the panel's columns part its row: under the transcript, then under the panel. */
+  const cutBar = (data: BarData, width: number, columns: number) => {
+    const under = Math.max(0, Math.min(width, mostBeside) - CELL_END)
+    if (under === 0) return { left: barSpans(data, columns, thresholds, theme), right: [] }
+    const [left, right] = splitSpans(barSpans(data, columns + under - BREAK, thresholds, theme), under)
+
+    return { left, right }
+  }
   // What every opening of the panel asks for. A color of the person's own is painted by the panel itself.
   const seat = {
     id: PANE,
@@ -355,10 +380,16 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     // The prompt ends where the panel starts, and takes the width back once the panel is gone.
     if (isPromptNarrow) {
       let written = 0
-      await update($, docked, () => 0)
+      let writtenFooter = 0
+      await Promise.all([update($, docked, () => 0), update($, footer, () => 0)])
       $.clock.every(DOCKED_MS, async () => {
         const isShown = drawnWidth > 0 && (await $.ui.panes().catch(() => [])).some(pane => pane.id === PANE && pane.isPlaced && pane.isShown)
         const width = isShown ? drawnWidth : 0
+        const columns = lastFooter
+        if (columns !== writtenFooter) {
+          writtenFooter = columns
+          await update($, footer, () => columns)
+        }
         if (width === written) return
         written = width
         await update($, docked, () => width)
@@ -413,9 +444,11 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     // The bar takes the status line's row: the branch at the left, the rest at the right.
     on('ui.render', { component: 'StatusLine' }, async ($, e) => {
       const { Box, Text } = $.ui.resolve(e)
-      const [data, project] = await Promise.all([barData($), projectStatus($)])
+      const project = await projectStatus($)
       const branch = project?.branch ?? ''
-      const room = e.props.columns - (branch ? branch.length + 2 : 0)
+      lastFooter = e.props.columns - (branch ? branch.length + 2 : 0)
+      const known = await read($, footer)
+      const { left } = cutBar(await barData($), known > 0 ? await read($, docked) : 0, known > 0 ? known : lastFooter)
 
       return (
         <Box flexDirection="row" justifyContent="space-between" width={e.props.columns} gap={2}>
@@ -423,7 +456,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
             {branch}
           </Text>
           <Text wrap="truncate-end">
-            {barSpans(data, room, thresholds, theme).map(({ text, ...style }) => (
+            {left.map(({ text, ...style }) => (
               <Text {...style}>{text}</Text>
             ))}
           </Text>
@@ -433,12 +466,12 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   }
 
   on('classic.UserPromptSubmit', async ($, e, next) => {
-    await noteTitle($, e.session_title)
+    await noteTitle($, e.session_title, e.transcript_path)
     return next(e)
   }).catch(($, e, next) => next(e))
 
   on('classic.SessionStart', async ($, e, next) => {
-    await noteTitle($, e.session_title)
+    await noteTitle($, e.session_title, e.transcript_path)
     const result = await next(e)
     return { ...result, additionalContext: [...(result.additionalContext ?? []), docsHintOf(DOCS_TOOL)] }
   }).catch(($, e, next) => next(e))
@@ -538,19 +571,32 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   // The tab bar, then the tab shown. Panel: the project, then a card per section that has something
   // to show. Summary: the session summary's card, or a dim line without one. Docs: the index's list,
   // then the picked document.
-  // An empty cell beside the prompt: the prompt and what is under it give up its columns.
+  // A cell beside the prompt, which gives up its columns: empty but for the end of the bar, on the status line's row.
   if (isPromptNarrow) {
     on('ui.render', { component: 'BesidePrompt' }, async ($, e, next) => {
+      mostBeside = e.props.maxColumns
       const width = Math.min(await read($, docked), e.props.maxColumns)
       if (width <= 0) return next(e)
-      const { Box } = $.ui.resolve(e)
+      const { Box, Text } = $.ui.resolve(e)
+      if (!hasBar) return <Box width={width} height={1} />
+      const known = await read($, footer)
+      const { right } = known > 0 ? cutBar(await barData($), width, known) : { right: [] }
 
-      return <Box width={width} height={1} />
+      return (
+        <Box width={width} height={2}>
+          <Text wrap="truncate-end">
+            {right.map(({ text, ...style }) => (
+              <Text {...style}>{text}</Text>
+            ))}
+          </Text>
+        </Box>
+      )
     }).catch(($, e, next) => next(e))
   }
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    drawnWidth = e.props.placement === 'dock' ? e.props.bodyColumns : 0
+    // One column less than the panel: the prompt's lines then end under the divider, closing the corner.
+    drawnWidth = e.props.placement === 'dock' ? e.props.bodyColumns - 1 : 0
     const { Box, Button, Text } = $.ui.resolve(e)
     // The body less each card's bar and padding, and the gutter.
     const columns = Math.max(1, e.props.bodyColumns - CARD_CHROME - GUTTER)
@@ -666,6 +712,11 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
 
     return (
       <Box flexDirection="row" paddingLeft={GUTTER} {...fill}>
+        {isDividerHidden && e.props.placement === 'dock' ? (
+          <Box position="absolute" top={e.props.scroll.offset} left={-1} width={1} height={e.props.scroll.bodyRows}>
+            <Text>{Array.from({ length: e.props.scroll.bodyRows }, () => SOLID).join('\n')}</Text>
+          </Box>
+        ) : null}
         <Box flexDirection="column" flexGrow={1} flexShrink={1}>
           {drawTabBar({ Box, Button, Text }, $, tab, onShow, {
             isFocused: e.props.isFocused,

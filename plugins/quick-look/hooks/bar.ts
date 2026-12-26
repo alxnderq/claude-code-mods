@@ -96,6 +96,30 @@ export const barSpans = (data: BarData, columns: number, { warnAt, dangerAt }: T
   return spans
 }
 
+/**
+ * The bar in two, for a row that something splits: broken at the space that leaves the longest right
+ * part of at most `room` columns. A bar that fits whole goes right.
+ */
+export const splitSpans = (spans: readonly Span[], room: number): [left: Span[], right: Span[]] => {
+  const cells = spans.flatMap(span => [...span.text].map(char => ({ char, span })))
+  if (cells.length <= room) return [[], [...spans]]
+  const at = cells.findIndex(({ char }, i) => char === ' ' && cells.length - i - 1 <= room)
+  if (at < 0) return [[...spans], []]
+
+  const join = (part: typeof cells) => {
+    const joined: Span[] = []
+    let last: Span | undefined
+    for (const { char, span } of part) {
+      const open = joined.at(-1)
+      if (open && span === last) open.text += char
+      else joined.push({ ...span, text: char })
+      last = span
+    }
+    return joined
+  }
+  return [join(cells.slice(0, at)), join(cells.slice(at + 1))]
+}
+
 // The model and window the threshold was last counted for.
 let countedFor = ''
 

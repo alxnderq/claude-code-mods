@@ -1,7 +1,7 @@
 import { expect, mock, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import type { On } from 'claude-code'
-import { barSpans, type BarData } from '../hooks/bar'
+import { barSpans, splitSpans, type BarData } from '../hooks/bar'
 import { THEME_DEFAULTS as T } from '../hooks/theme'
 
 const NOW = 1_000_000
@@ -53,6 +53,17 @@ test('the meters warn in the colors of the panel', async () => {
   const colors = (value: number) =>
     barSpans({ ...DATA, fill: { value, isEstimate: false } }, 200, THRESHOLDS, T).find(span => span.text.includes('▰'))?.color
   expect([12, 50, 75].map(colors)).toEqual([T.accent, 'warning', T.error])
+})
+
+test('split in two, the bar breaks at a space and the right part is the longest that fits', async () => {
+  const spans = barSpans(DATA, 200, THRESHOLDS, T)
+  const text = (part: typeof spans) => part.map(span => span.text).join('')
+  const [left, right] = splitSpans(spans, 30)
+  expect(text(right)).toBe('· week ▱▱▱▱▱▱▱▱ 1% ↻ 6d 19h')
+  expect(`${text(left)} ${text(right)}`).toBe(text(spans))
+  // The styles go with their text, and a bar that fits whole goes right.
+  expect(right.at(-1)?.color).toBe(T.muted)
+  expect(text(splitSpans(spans, 200)[1])).toBe(text(spans))
 })
 
 // --- Under the prompt ---------------------------------------------------------
@@ -145,4 +156,46 @@ test('the panel leaves the context and the usage to the bar', async ($, on) => {
   expect(all).not.toContain('CONTEXT')
   expect(all).not.toContain('USAGE')
   await ui.unmount()
+})
+
+test('beside a docked panel the bar goes on under it, across the whole window', async ($, on) => {
+  const { clock } = world(on)
+  on('ui.panes', () => ({ value: [{ id: 'quick-look-status', title: 'Status', isShown: true, isFocused: false, isPlaced: true }] }))
+  await start($, clock)
+  const beside = {
+    plugin: 'quick-look',
+    component: 'BesidePrompt',
+    requestId: 'beside-prompt',
+    surface: 'terminal',
+    props: { maxColumns: 60, floatRows: 10, floatColumns: 40, isWorking: false, view: {} },
+  } as const
+  await (await $.ui.mount(beside)).unmount()
+  await (
+    await $.ui.mount({
+      plugin: 'quick-look',
+      component: 'Pane',
+      requestId: 'quick-look-status',
+      surface: 'terminal',
+      props: { title: 'Status', isFocused: false, bodyColumns: 50, placement: 'dock', scroll: { offset: 0, bodyRows: 40 }, view: {} },
+    })
+  ).unmount()
+  // The status line, narrowed by then, says how much of the bar it holds.
+  const status = { ...STATUS_LINE, props: { ...STATUS_LINE.props, columns: 130 } }
+  await (await $.ui.mount(status)).unmount()
+  await clock.advance(500)
+
+  const under = await $.ui.mount(beside)
+  const right = (await under.findAll({ type: 'Text' }))[0]?.text ?? ''
+  await under.unmount()
+  expect(right.endsWith('↻ 6d 19h')).toBe(true)
+  expect(right.length).toBeLessThanOrEqual(48)
+
+  const ui = await $.ui.mount(status)
+  const all = (await ui.findAll({ type: 'Text' })).map(text => text.text ?? '')
+  await ui.unmount()
+  expect(all[0]).toBe('main')
+  const left = all.find(text => text.startsWith('Opus 5.6')) ?? ''
+  expect(`${left} ${right}`).toBe(
+    'Opus 5.6 │ ctx ▰▱▱▱▱▱▱▱ 12% (117.0k to compact) │ ≈ $0.38 │ usage 5h ▱▱▱▱▱▱▱▱ 4% ↻ 57m · week ▱▱▱▱▱▱▱▱ 1% ↻ 6d 19h',
+  )
 })

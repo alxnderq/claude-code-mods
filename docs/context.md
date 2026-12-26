@@ -33,6 +33,7 @@ Checked in the 2.1.358 type definitions or in openskin's source:
 - A mod cannot scroll the transcript from a drag: a `Client` hears the pointer, but `$.ui.scroll` to a transcript row answers `not person-initiated` (tried in a virtual terminal). Only a press, a pick or a key counts, and it goes to a message, never to a row.
 - A `BesidePrompt` cell of width 0 can float over the prompt's rules, within `floatColumns` (40) of the right edge: `anchor="above" bottom={-2}` is the top rule, however tall the prompt.
 - A `BesidePrompt` cell with a width takes those columns from the prompt and its footer, a third of the terminal at most (`maxColumns`).
+- Trying things in a virtual terminal uses the real configuration: dragging or closing the panel there changes `pluginPanes` in `~/.claude.json` (width, and whether the person asked for the pane).
 - `ui.key` lets a mod hear keys at the prompt, 50 ms at most to answer.
 - A module may hook an event only once without a matcher. Two mods that redraw the same component have no fixed order, so `quick-look` and openskin must never be enabled together.
 - Functions that receive `$` must be declared at the module's top level, or the engine refuses the mod.
