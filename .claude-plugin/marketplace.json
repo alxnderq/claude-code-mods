@@ -1,0 +1,6 @@
+{
+  "name": "claude-code-mods",
+  "owner": { "name": "alxnderq" },
+  "metadata": { "description": "Personal mods for the Claude Code CLI." },
+  "plugins": []
+}
