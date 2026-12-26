@@ -15,6 +15,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - S7. The mod is agnostic: no mention of Gentle Shell in its name, code or texts.
 - S8. A running tool call closes its own block instead of being cut at the bottom. Above its text there is one blank row, not two.
 - S9. The turn footer shows only the duration (`▣ 56s`); the model goes in the bottom bar.
+- S10. A `panelWidth` option, 48 columns by default, sets the width the panel asks for; a width the user dragged wins.
 - Out of scope: the Subscriptions box and `alt+u` (dropped by the user), and the better-claude behavior plugins.
 
 ## Tasks
@@ -22,6 +23,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - [x] T1 (S1, inline): copy, rename, credits, marketplace entry. Evidence in the log.
 - [x] T2 (S2, inline): swap the installed plugins. On-screen check by the user pending.
 - [x] T7 (S8, S9, inline): tool block spacing and turn footer, RED then GREEN. On-screen check by the user pending.
+- [x] T8 (S10, inline): `panelWidth`, RED then GREEN. On-screen check by the user pending.
 - [ ] T3 (S3, inline): colors and preset.
 - [ ] T4 (S4, inline): panel.
 - [ ] T5 (S5, inline): bottom bar.
@@ -39,3 +41,4 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - 2026-12-26, user: "ahhh era quick-look, tienes razon. tambien corrige el bug visual y desinstala openskin." Renamed from `quick-lock`, openskin uninstalled, `quick-look@claude-code-mods` installed.
 - 2026-12-26, user on leaving only the duration in the turn footer: "si, esta bien."
 - 2026-12-26: a screenshot showed two blank rows above tool text where the mod adds one, so the terminal's own drawing adds the other; the mod now adds none there.
+- 2026-12-26, user on the `panelWidth` option with 48 columns by default: "agregalo"

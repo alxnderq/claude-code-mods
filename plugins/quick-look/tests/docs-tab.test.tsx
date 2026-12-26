@@ -65,7 +65,7 @@ test('/panel docs opens the panel on the Docs tab with the keys, and names every
   const { text } = await $.command.run(typed('docs'))
   expect(text).toBe('Status panel opened on Docs: p, g, s and d switch tabs while it has the keys.')
   await clock.advance(100)
-  expect(opened).toEqual([{ id: 'quick-look-status', title: 'Status', focus: true }])
+  expect(opened).toEqual([{ id: 'quick-look-status', title: 'Status', columns: 48, focus: true }])
   expect(await texts($)).toContain('No documents yet: Claude adds them with the docs tool.')
 })
 

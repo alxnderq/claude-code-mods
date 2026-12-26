@@ -21,6 +21,12 @@
       "description": "In fullscreen, a panel beside the transcript with your status line script's output, one row per part, and the context window fill, each turn's tokens and your subscription usage under it, then the project's board when the board mod has written it. Tabs show a read-only Git view (status, branches, the last commits, a file's diff), the session summary, and the project's reference documents, which Claude lists through a docs tool. Off leaves the status line to Claude Code.",
       "default": true
     },
+    "panelWidth": {
+      "type": "number",
+      "title": "Status panel width",
+      "description": "The columns the status panel asks for beside the transcript. Claude Code keeps it between 24 columns and 45% of the terminal, and a width you dragged the panel to wins over it.",
+      "default": 48
+    },
     "contextWarnAt": {
       "type": "number",
       "title": "Context warning fill",

@@ -1,4 +1,5 @@
 import { expect, test } from 'claude-code/testing'
+import { readPanelWidth } from '../hooks/statusline'
 import { BOARD, pane, press, startSession, SUMMARY, texts, typed, world } from './world'
 
 const SUMMARY_TEXT = 'The goal was a parser for the config files.\n\nIt is written and tested; the docs come next.\n'
@@ -100,7 +101,7 @@ test('/panel with no tab opens the panel as before: at once, without asking for 
 
   const { text } = await $.command.run(typed(''))
   expect(text).toBe('Status panel opened.')
-  expect(opened).toEqual([{ id: 'quick-look-status', title: 'Status' }])
+  expect(opened).toEqual([{ id: 'quick-look-status', title: 'Status', columns: 48 }])
   await clock.advance(100)
   expect(opened).toHaveLength(1)
   expect(closed).toEqual([])
@@ -116,7 +117,7 @@ test('/panel <tab> shows that tab and opens the panel with the keys once the com
   // Focus asked inside the command is refused (the composer is busy): the open comes after.
   expect(opened).toEqual([])
   await clock.advance(100)
-  expect(opened).toEqual([{ id: 'quick-look-status', title: 'Status', focus: true }])
+  expect(opened).toEqual([{ id: 'quick-look-status', title: 'Status', columns: 48, focus: true }])
   expect(await texts($)).toContain('No summary yet: /summ writes one.')
 })
 
@@ -128,7 +129,7 @@ test('/panel <tab> while the panel is open closes it first, so the new opening g
   await $.command.run(typed('git'))
   await clock.advance(100)
   expect(closed).toEqual(['quick-look-status'])
-  expect(opened.at(-1)).toEqual({ id: 'quick-look-status', title: 'Status', focus: true })
+  expect(opened.at(-1)).toEqual({ id: 'quick-look-status', title: 'Status', columns: 48, focus: true })
   expect(await texts($)).not.toContain('✿ Status')
 })
 
@@ -157,4 +158,19 @@ test('the shown tab is a solid block in the accent color, the others plain dim l
   const buttons = (await ui.findAll({ type: 'Button' })).filter(button => String(button.props.key).startsWith('tab:'))
   expect(buttons.map(button => button.props.label)).toEqual(['Panel', 'Git', 'Summary', 'Docs'])
   await ui.unmount()
+})
+
+test('the panel asks for the width the panelWidth option names', { options: { panelWidth: 60 } }, async ($, on) => {
+  const { clock, opened } = world(on)
+  await startSession($, clock)
+
+  await $.command.run(typed(''))
+  expect(opened).toEqual([{ id: 'quick-look-status', title: 'Status', columns: 60 }])
+})
+
+test('a panelWidth that is no width keeps the default', async () => {
+  for (const panelWidth of [0, -5, Number.NaN, '60', undefined]) {
+    expect(readPanelWidth({ panelWidth } as Parameters<typeof readPanelWidth>[0])).toBe(48)
+  }
+  expect(readPanelWidth({ panelWidth: 60.7 })).toBe(60)
 })

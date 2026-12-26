@@ -216,8 +216,22 @@ export const panelRows = (lines: StatusLines): string[] =>
     .map(row => row.trim())
     .filter(row => row && !REPLACED_PART.test(plain(row).trim()))
 
+/** The width the panel asks for when `panelWidth` names none. */
+const PANEL_WIDTH = 48
+
+/**
+ * The columns the docked panel asks for: the `panelWidth` option. The engine keeps it between 24
+ * columns and 45% of the terminal, and a width the person dragged the dock to wins over it.
+ */
+export const readPanelWidth = (options: PluginOptions): number => {
+  const width = typeof options.panelWidth === 'number' ? Math.floor(options.panelWidth) : 0
+
+  return width > 0 ? width : PANEL_WIDTH
+}
+
 export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions, tracker: Tracker) => {
   const thresholds = readThresholds(options)
+  const width = readPanelWidth(options)
   // This session's mark in DOCKED, known once session.start has read the home and session id.
   let dockedMark = ''
   // The home directory, which the Status card writes as `~`.
@@ -368,7 +382,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
 
   on('command.run', { command: 'panel' }, async ($, e) => {
     if (!e.args.trim()) {
-      await $.ui.open({ id: PANE, title: 'Status' })
+      await $.ui.open({ id: PANE, title: 'Status', columns: width })
 
       return { text: 'Status panel opened.' }
     }
@@ -383,7 +397,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     // The surface grants the keys only while the composer is idle, which it is not while this
     // command runs: open once it has returned.
     $.clock.after(OPEN_DELAY_MS, () => {
-      void openFocused($)
+      void openFocused($, width)
     })
     const label = TABS.find(each => each.id === tab)!.label
 
@@ -407,7 +421,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
 
     if (columns > 0 && !isOpened) {
       isOpened = true
-      void $.ui.open({ id: PANE, title: 'Status' })
+      void $.ui.open({ id: PANE, title: 'Status', columns: width })
     }
 
     // Under the dock's width the engine seats an open pane over the prompt, the whole panel
@@ -422,7 +436,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
         if (!panes.some(pane => pane.id === PANE && pane.isPlaced)) return
         isHidden = true
         await $.ui.close({ id: PANE }).catch(() => undefined)
-        await $.ui.open({ id: PANE, title: 'Status' }).catch(() => undefined)
+        await $.ui.open({ id: PANE, title: 'Status', columns: width }).catch(() => undefined)
         if (dockedMark) await $.process.run(['rm', '-f', dockedMark], { timeoutMs: 5000 }).catch(() => null)
         isMarked = false
       })().finally(() => {
@@ -566,9 +580,9 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
  * Opens the panel with the keys. Opening an id that is already open only retitles it and does not
  * grant them: close it first.
  */
-async function openFocused($: EngineInterface) {
+async function openFocused($: EngineInterface, width: number) {
   if ((await $.ui.panes()).some(pane => pane.id === PANE)) await $.ui.close({ id: PANE })
-  await $.ui.open({ id: PANE, title: 'Status', focus: true })
+  await $.ui.open({ id: PANE, title: 'Status', columns: width, focus: true })
 }
 
 /**
