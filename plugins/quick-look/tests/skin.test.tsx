@@ -64,7 +64,7 @@ test('with the status panel on, /skin and /panel are both registered', async ($,
 
   await $.session.start({ cwd: '/project', surface: 'terminal', isInteractive: true })
 
-  expect(registered.sort()).toEqual(['panel', 'skin'])
+  expect(registered.sort()).toEqual(['changes', 'panel', 'skin'])
 })
 
 test('/skin <name> sets the theme and every color option of that preset', async ($, on) => {

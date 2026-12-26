@@ -39,6 +39,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - S30. A finished folded line starts in the column of the replies. A result with ten lines of code or more shows them as before and ends in a click that hides them, leaving a row for each file; another brings them back. `foldResults`, off, starts them hidden. Errors and ctrl+o always show everything.
 - S31. The Panel tab has a TASKS card while there is a plan: how many are done, the step at work and those that wait, with their notes (the next step when none is at work), and how many are left. A press on a step opens the Todo tab.
 - S32. The STATS card also says how many tool calls failed (a refused one is not a failure), how many agents ran with their tokens and estimated cost, and, with two models or more, the tokens of each. Counts kept by an earlier version go on. The engine gives a mod no cost by model.
+- S33. A changes viewer over the whole window, opened with `/changes` or from the CHANGES card: files by group at the left, the picked one's diff at the right, `j`/`k`/click to pick, `r` to read again, esc to close. It only reads.
 
 ## Tasks
 
@@ -81,6 +82,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - [x] T30 (S30, inline): the column and the click, RED then GREEN, seen in a real session with real clicks. ctrl+o is covered by a test only.
 - [x] T31 (S31, inline): RED then GREEN, seen in a real session with a real click.
 - [x] T32 (S32, inline): RED then GREEN, seen in a real session with a foreground agent: two failures counted, the agent's cost as /cost has it. Not seen live: background agents, `/branch`.
+- [x] T33 (S33, inline): tests with the viewer; in a real session, both ways of opening, keys, clicks, scrolling and esc. The clicks on the list failed there first (the diff lay over it) and were fixed. Not seen live: outside fullscreen.
 
 ## Log
 

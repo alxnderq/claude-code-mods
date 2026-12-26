@@ -41,6 +41,19 @@ Do not enable it together with openskin: both draw the same components, and Clau
 
 ![The Git tab, with changed files, the branch and the last commits](../../docs/images/quick-look-git.png)
 
+### Changes over the whole window
+
+`/changes`, or `▸ view changes` in the Panel tab, shows what is not committed: the files on the left and the diff of the picked one on the right. It only reads.
+
+| Key | What it does |
+| --- | --- |
+| `j`, `k` | Next and previous file. A click picks one too. |
+| `↑`, `↓`, `PgUp`, `PgDn`, the wheel | Scroll the diff. |
+| `r` | Read the files again. It also happens by itself when Claude changes something. |
+| `esc` | Close. |
+
+The whole window needs fullscreen (`/tui fullscreen`). Without it, the viewer opens above the prompt.
+
 ### Todo
 
 ![The Todo tab, with three steps done and one waiting](../../docs/images/quick-look-todo.png)

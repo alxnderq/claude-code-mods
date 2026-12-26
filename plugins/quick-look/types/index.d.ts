@@ -159,6 +159,7 @@ declare module 'claude-code' {
       tab: PanelTab
       gitView: GitView | null
       gitPick: GitPick | null
+      changes: { root: string | null; files: GitFile[]; pick: GitPick | null; diff: string[] | null } | null
       docsView: DocsView | null
       docsPick: string | null
     }

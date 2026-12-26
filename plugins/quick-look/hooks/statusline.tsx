@@ -19,6 +19,7 @@ import {
   DOCS_TOOL_SCHEMA,
   startDocsView,
 } from './docs'
+import { openChanges, refreshChanges, registerChanges } from './changes'
 import { cutStart, drawGitTab, gitTabState, startGitView } from './git'
 import { boardSection, startNotes } from './notes'
 import { changesSection, GIT_EVERY, inputDir, noteTitle, pollTitle, projectStatus, sessionTitle, shortHome, startProject } from './project'
@@ -307,6 +308,8 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   let homeDir = ''
   // The Git tab's reader, known once session.start has run.
   let gitView: ReturnType<typeof startGitView> | null = null
+  // Where it reads, for the changes viewer.
+  let gitDir = ''
   let pollProject: ReturnType<typeof startProject> = async () => undefined
   const pollGit = async () => {
     await gitView?.poll()
@@ -365,6 +368,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     let isBusy = false
     let pollNotes = startNotes($, home, projectDir, id)
     pollProject = startProject($, e.cwd)
+    gitDir = e.cwd
     gitView = startGitView($, e.cwd)
     let ticks = 0
 
@@ -384,6 +388,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
         // New input (a turn ended, or the session moved): git is read again, in the directory it names.
         const dir = inputDir(json, e.cwd)
         void pollProject(dir)
+        gitDir = dir
         gitView?.moveTo(dir)
 
         const { exitCode, stdout } = await $.process.run([script], {
@@ -452,6 +457,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       name: 'panel',
       description: 'Open the status panel beside the transcript; /panel panel, prompts, files, git, todo or docs opens it on that tab',
     })
+    await $.command.register({ name: 'changes', description: 'See what is not committed over the whole window: the files and their diffs' })
 
     return next(e)
   })
@@ -549,12 +555,17 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
           : await next(e)
     if ((result as { isError?: boolean }).isError) void countFailure($).catch(() => undefined)
     void noteFiles($, e.tool_use_id, (result as { result?: unknown }).result).catch(() => undefined)
-    if (MAY_CHANGE_GIT.has(e.tool)) void pollProject()
+    if (MAY_CHANGE_GIT.has(e.tool)) {
+      void pollProject()
+      void refreshChanges($, gitDir).catch(() => undefined)
+    }
     const tab = await shownPaneTab($)
     if (tab === 'git') void pollGit()
     if (tab === 'docs') void pollDocs()
     return result
   }).catch(($, e, next) => next(e))
+
+  registerChanges(on, theme, () => gitDir)
 
   on('command.run', { command: 'panel' }, async ($, e) => {
     if (!e.args.trim()) {
@@ -692,7 +703,8 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       countAgents($),
     ])
     const rows = panelRows(lines)
-    const sections = [agents, changesSection(project, theme, e.surface), stats, ...(hasBar ? [] : [context, usage]), integrations, board].filter(
+    const changed = changesSection(project, theme, e.surface)
+    const sections = [agents, changed, stats, ...(hasBar ? [] : [context, usage]), integrations, board].filter(
       (section): section is Section => section !== null,
     )
 
@@ -746,7 +758,12 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
         </Box>
       )
     }
-    const drawSection = ({ heading, note, rows: body, wrap }: Section) => card(heading, body.map(row => drawRow(row, wrap)), note)
+    const drawSection = ({ heading, note, rows: body, wrap }: Section, more: JSX.Element[] = []) => card(heading, [...body.map(row => drawRow(row, wrap)), ...more], note)
+    const viewChanges = (
+      <Button key="changes:open" plain onPress={() => openChanges($, gitDir)}>
+        <Text color={theme.muted}>▸ view changes</Text>
+      </Button>
+    )
 
     // Claude's own agents, then those started with `hc`; its own alone while there are none.
     const drawAgents = (section: Section) => {
@@ -800,7 +817,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     } else {
       // The plan's step at work, whole in the Todo tab.
       const tasks = await taskRows({ Box, Button, Text }, $, theme, () => showTab($, 'todo'))
-      body = [...(header.length > 0 ? [card('PROJECT', header)] : []), ...(tasks ? [card('TASKS', tasks.rows, tasks.note)] : []), ...sections.map(section => (section === agents ? drawAgents(section) : drawSection(section)))]
+      body = [...(header.length > 0 ? [card('PROJECT', header)] : []), ...(tasks ? [card('TASKS', tasks.rows, tasks.note)] : []), ...sections.map(section => (section === agents ? drawAgents(section) : drawSection(section, section === changed && project?.files ? [viewChanges] : [])))]
     }
 
     return (

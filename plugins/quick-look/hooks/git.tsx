@@ -115,13 +115,13 @@ export const parseLog = (stdout: string) =>
 const HEADER = /^(diff --git |index |--- |\+\+\+ |new file mode|deleted file mode|old mode|new mode|similarity |dissimilarity |rename |copy )/
 
 /** A diff's rows from its first hunk on; with no hunk (a binary file), what follows the header. */
-export const diffRows = (stdout: string) => {
+export const diffRows = (stdout: string, most = DIFF_ROWS) => {
   const lines = stdout.replace(/\r/g, '').split('\n')
   while (lines.length && !lines[lines.length - 1]) lines.pop()
   const hunk = lines.findIndex(line => line.startsWith('@@'))
   const rows = hunk === -1 ? lines.filter(line => !HEADER.test(line)) : lines.slice(hunk)
 
-  return rows.slice(0, DIFF_ROWS)
+  return rows.slice(0, most)
 }
 
 /** The git that prints a picked file's diff: the index's, the work tree's, or an untracked file whole. */
@@ -129,6 +129,14 @@ const diffArgs = ({ group, path }: GitPick) =>
   group === 'untracked'
     ? ['diff', '--no-color', '--no-ext-diff', '--no-index', '--', '/dev/null', path]
     : ['diff', ...(group === 'staged' ? ['--cached'] : []), '--no-color', '--no-ext-diff', '--', `:(literal)${path}`]
+
+/** `pick`'s diff in the work tree `root`, at most `most` rows; none when git could not say. */
+export async function readDiff($: EngineInterface, root: string, pick: GitPick, most = DIFF_ROWS): Promise<string[]> {
+  const run = await runGit($, root, diffArgs(pick))
+
+  // `--no-index` answers 1 when the files differ, which an untracked file always does.
+  return run && run.exitCode <= 1 ? diffRows(run.stdout, most) : []
+}
 
 /** Paths as they are, not quoted, in what git prints. */
 const PLAIN_PATHS = ['-c', 'core.quotePath=false']
@@ -138,7 +146,7 @@ const PLAIN_PATHS = ['-c', 'core.quotePath=false']
  * Reads the Git tab's view of the work tree holding `dir`, and the diff of `pick` while it is
  * still among the files.
  */
-async function readGitView($: EngineInterface, dir: string, pick: GitPick | null): Promise<GitView> {
+export async function readGitView($: EngineInterface, dir: string, pick: GitPick | null): Promise<GitView> {
   const empty: GitView = { dir, root: null, branch: null, files: [], branches: [], worktrees: [], log: [], diff: null }
   const top = await runGit($, dir, ['rev-parse', '--show-toplevel'])
   const root = top?.exitCode === 0 ? top.stdout.trim() : ''
@@ -185,9 +193,7 @@ async function readGitView($: EngineInterface, dir: string, pick: GitPick | null
   const name = parsed.branch?.name
   let diff: GitView['diff'] = null
   if (pick && files.some(file => file.group === pick.group && file.path === pick.path)) {
-    const run = await git(diffArgs(pick))
-    // `--no-index` answers 1 when the files differ, which an untracked file always does.
-    diff = { ...pick, rows: run && run.exitCode <= 1 ? diffRows(run.stdout) : [] }
+    diff = { ...pick, rows: await readDiff($, root, pick) }
   }
 
   return {
@@ -252,7 +258,7 @@ export const CARD_ROWS = 4
 /** A card of the panel: its title, which folds it, then its rows set in under it; the rows alone with no title. */
 export type Card = (title: string | null, body: JSX.Element[]) => JSX.Element
 
-const GROUPS: { group: GitGroup; label: string }[] = [
+export const GROUPS: { group: GitGroup; label: string }[] = [
   { group: 'staged', label: 'Staged' },
   { group: 'unstaged', label: 'Unstaged' },
   { group: 'untracked', label: 'Untracked' },
