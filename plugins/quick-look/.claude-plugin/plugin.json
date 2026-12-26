@@ -6,7 +6,7 @@
     "opencodeStyle": {
       "type": "boolean",
       "title": "OpenCode look",
-      "description": "Draw prompts, tool calls and errors as barred blocks, Claude's replies on a background band, and the '▣ Claude · model · duration' footer. Off keeps Claude Code's own transcript.",
+      "description": "Draw prompts, tool calls and errors as barred blocks, Claude's replies on a background band, and the '▣ duration' footer. Off keeps Claude Code's own transcript.",
       "default": true
     },
     "commandFrames": {
@@ -60,7 +60,7 @@
     "muted": {
       "type": "string",
       "title": "Muted text color",
-      "description": "The model and duration in the turn footer, and the text of error rows: a hex such as #7f7f8a, a color name, or a Claude Code theme key.",
+      "description": "The duration in the turn footer, and the text of error rows: a hex such as #7f7f8a, a color name, or a Claude Code theme key.",
       "default": "#7f7f8a"
     },
     "command": {

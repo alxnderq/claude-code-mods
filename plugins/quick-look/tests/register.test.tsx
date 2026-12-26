@@ -1,4 +1,5 @@
 import { expect, test } from 'claude-code/testing'
+import { formatDuration, formatModel } from '../hooks/register'
 
 const SURFACES = ['terminal', 'desktop'] as const
 
@@ -244,6 +245,9 @@ test('user rows that are not the person\'s own prompt keep the engine drawing', 
 
 // --- Tool rows ----------------------------------------------------------------
 
+/** The terminal's own drawing of a tool row starts with a blank row, so the block adds none there. */
+const airOnTop = (surface: string) => (surface === 'terminal' ? 0 : 1)
+
 const toolUse = {
   plugin: 'quick-look',
   component: 'ToolUse' as const,
@@ -287,7 +291,7 @@ test('a tool call and its result read as one tool-barred block around the engine
   for (const surface of SURFACES) {
     // The call opens a new block, a row clear above it; its result hangs right under it.
     const rows = [
-      [toolUse, 1, { paddingTop: 1, paddingBottom: 0 }],
+      [toolUse, 1, { paddingTop: airOnTop(surface), paddingBottom: 0 }],
       [toolResult, 0, { paddingTop: 0, paddingBottom: 1 }],
     ] as const
     for (const [row, above, air] of rows) {
@@ -314,7 +318,7 @@ test('a running tool call, with no result under it yet, closes its own block', a
     const ui = await $.ui.mount({ ...toolUse, props: { ...toolUse.props, isRunning: true }, surface })
     const { content } = await block(ui)
 
-    expect(content?.props).toMatchObject({ paddingTop: 1, paddingBottom: 1 })
+    expect(content?.props).toMatchObject({ paddingTop: airOnTop(surface), paddingBottom: 1 })
     await ui.unmount()
   }
 })
@@ -332,7 +336,7 @@ test('a folded tool group is one tool block; an unfolded one leaves its calls to
 
     expect(await folded.find({ type: 'Text', text: 'engine' })).toBeDefined()
     expect(bar?.props.backgroundColor).toBe(DEFAULTS.toolBar)
-    expect(content?.props).toMatchObject({ paddingTop: 1, paddingBottom: 1 })
+    expect(content?.props).toMatchObject({ paddingTop: airOnTop(surface), paddingBottom: 1 })
     await folded.unmount()
 
     const unfolded = await $.ui.mount({ ...toolGroup(true), surface })
@@ -386,8 +390,7 @@ const turnDuration = (durationMs: number, extra: Record<string, unknown> = {}) =
   props: { word: 'Baked', durationMs, isExpanded: true, ...extra },
 })
 
-test('the turn footer reads "▣ Claude · <model> · <duration>", indented like the replies', async ($, on) => {
-  on('session.model', () => ({ value: 'claude-opus-5-5' }))
+test('the turn footer reads "▣ <duration>", indented like the replies', async ($, on) => {
   on('ui.render', ($, e) => {
     const { Text } = $.ui.resolve(e)
 
@@ -399,46 +402,37 @@ test('the turn footer reads "▣ Claude · <model> · <duration>", indented like
   expect(await ui.find({ type: 'Text', text: 'engine' })).toBeUndefined()
   expect((await ui.find({ type: 'Box' }))?.props).toMatchObject({ paddingLeft: 5, marginTop: 1 })
   expect((await ui.find({ type: 'Text', text: /^▣$/ }))?.props.color).toBe(DEFAULTS.accent)
-  expect((await ui.find({ type: 'Text', text: /^Claude$/ }))?.props.bold).toBe(true)
-  const details = await ui.find({ type: 'Text', text: /^ · / })
-  expect(details?.text).toBe(' · Opus 5.5 · 6.7s')
-  expect(details?.props.color).toBe(DEFAULTS.muted)
-  expect((await ui.find({ type: 'Text', text: /^▣ / }))?.text).toBe('▣ Claude · Opus 5.5 · 6.7s')
+  expect((await ui.find({ type: 'Text', text: /^6\.7s$/ }))?.props.color).toBe(DEFAULTS.muted)
+  expect((await ui.find({ type: 'Text', text: /^▣ / }))?.text).toBe('▣ 6.7s')
   await ui.unmount()
 })
 
-test('the footer names models and durations readably', async ($, on) => {
-  let model = ''
-  on('session.model', () => ({ value: model }))
-
-  const cases: [string, number, string][] = [
-    ['claude-opus-5-5', 72_000, ' · Opus 5.5 · 1m 12s'],
-    ['claude-sonnet-4-5-20250929', 45_000, ' · Sonnet 4.5 · 45s'],
-    ['claude-3-5-haiku-20241022', 9_960, ' · Haiku 3.5 · 10s'],
-    ['claude-opus-4-6[1m]', 59_600, ' · Opus 4.6 · 1m 0s'],
-    ['us.anthropic.claude-opus-5-5-v1:0', 3_725_000, ' · Opus 5.5 · 1h 2m'],
-    ['opus', 0, ' · Opus · 0.0s'],
-    ['gpt-4o', 1_234, ' · gpt-4o · 1.2s'],
+test('durations read as a person says them', async () => {
+  const cases: [number, string][] = [
+    [0, '0.0s'],
+    [1_234, '1.2s'],
+    [9_960, '10s'],
+    [45_000, '45s'],
+    [59_600, '1m 0s'],
+    [72_000, '1m 12s'],
+    [3_725_000, '1h 2m'],
   ]
 
-  for (const [id, durationMs, expected] of cases) {
-    model = id
-    const ui = await $.ui.mount({ ...turnDuration(durationMs), surface: 'terminal' })
-
-    expect((await ui.find({ type: 'Text', text: /^ · / }))?.text).toBe(expected)
-    await ui.unmount()
-  }
+  for (const [ms, expected] of cases) expect(formatDuration(ms)).toBe(expected)
 })
 
-test('the footer leaves the model out when it cannot be read', async ($, on) => {
-  on('session.model', () => {
-    throw new Error('no model here')
-  })
+test('model ids read as names', async () => {
+  const cases: [string, string][] = [
+    ['claude-opus-5-5', 'Opus 5.5'],
+    ['claude-sonnet-4-5-20250929', 'Sonnet 4.5'],
+    ['claude-3-5-haiku-20241022', 'Haiku 3.5'],
+    ['claude-opus-4-6[1m]', 'Opus 4.6'],
+    ['us.anthropic.claude-opus-5-5-v1:0', 'Opus 5.5'],
+    ['opus', 'Opus'],
+    ['gpt-4o', 'gpt-4o'],
+  ]
 
-  const ui = await $.ui.mount({ ...turnDuration(6700), surface: 'terminal' })
-
-  expect((await ui.find({ type: 'Text', text: /^ · / }))?.text).toBe(' · 6.7s')
-  await ui.unmount()
+  for (const [id, expected] of cases) expect(formatModel(id)).toBe(expected)
 })
 
 test('while the turn line waits on background agents it keeps the engine drawing', async ($, on) => {

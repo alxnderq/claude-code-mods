@@ -81,6 +81,9 @@ export const drawBlock = ({ Box }: Pick<Ui, 'Box'>, theme: Theme, bar: string, a
 
 const ROOMY: Air = { above: 1, top: 1, bottom: 1 }
 
+/** Air over a tool row: none on the terminal, where the engine's own drawing starts with a blank row. */
+const toolTop = (surface: string) => (surface === 'terminal' ? 0 : 1)
+
 /**
  * A reply on a band of the theme's `background`: no bullet, no bar, the blocks' side
  * gutters, its text starting at TEXT_INDENT as a block's does, its shell commands framed.
@@ -152,7 +155,7 @@ export const registerOpencode = (on: On, theme: Theme, tracker: Tracker) => {
   // result row yet, so it closes the block itself.
   on('ui.render', { component: 'ToolUse' }, async ($, e, next) => {
     tracker.see(e)
-    return drawBlock($.ui.resolve(e), theme, theme.toolBar, { above: 1, top: 1, bottom: e.props.isRunning ? 1 : 0 }, await next(e))
+    return drawBlock($.ui.resolve(e), theme, theme.toolBar, { above: 1, top: toolTop(e.surface), bottom: e.props.isRunning ? 1 : 0 }, await next(e))
   })
 
   on('ui.render', { component: 'ToolResult' }, async ($, e, next) =>
@@ -162,7 +165,7 @@ export const registerOpencode = (on: On, theme: Theme, tracker: Tracker) => {
   // An unfolded group draws each call as a ToolUse row, which gets its own block.
   on('ui.render', { component: 'ToolGroup' }, async ($, e, next) => {
     tracker.see(e)
-    return e.props.isExpanded ? next(e) : drawBlock($.ui.resolve(e), theme, theme.toolBar, ROOMY, await next(e))
+    return e.props.isExpanded ? next(e) : drawBlock($.ui.resolve(e), theme, theme.toolBar, { ...ROOMY, top: toolTop(e.surface) }, await next(e))
   })
 
   // The transcript's system error line: a slash command that threw.
@@ -175,26 +178,17 @@ export const registerOpencode = (on: On, theme: Theme, tracker: Tracker) => {
     return drawBlock(ui, theme, theme.error, ROOMY, <Text color={theme.muted}>{e.props.text}</Text>)
   })
 
-  // The line closing a turn becomes `▣ Claude · <model> · <duration>`; while it
+  // The line closing a turn becomes `▣ <duration>`; while it
   // waits on background agents it keeps the engine's waiting text.
   on('ui.render', { component: 'TurnDuration' }, async ($, e, next) => {
     if (e.props.waitingFor) return next(e)
 
-    let model = ''
-    try {
-      model = formatModel(await $.session.model())
-    } catch {
-      // No model to name: the footer leaves it out.
-    }
-
-    const details = [model, formatDuration(e.props.durationMs)].filter(Boolean).join(' · ')
     const { Box, Text } = $.ui.resolve(e)
 
     return (
       <Box paddingLeft={TEXT_INDENT} marginTop={1}>
         <Text>
-          <Text color={theme.accent}>▣</Text> <Text bold>Claude</Text>
-          <Text color={theme.muted}>{` · ${details}`}</Text>
+          <Text color={theme.accent}>▣</Text> <Text color={theme.muted}>{formatDuration(e.props.durationMs)}</Text>
         </Text>
       </Box>
     )
