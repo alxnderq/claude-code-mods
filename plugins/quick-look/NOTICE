@@ -1,6 +1,7 @@
 quick-look is a fork of openskin 0.13.0 (commit 5e49fa3)
 https://github.com/nahuel893/refined-claude-code
 Copyright (c) 2026 nahuel893, MIT License (see LICENSE).
+The changes made since are Copyright (c) 2026 alxnderq, under the same license.
 
 Through openskin, quick-look includes code ported from better-claude
 https://github.com/midudev/better-claude

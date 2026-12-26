@@ -1,21 +1,102 @@
 # quick-look
 
-A Claude Code mod that redraws the CLI: the transcript and a status panel. It is a fork of [openskin](https://github.com/nahuel893/refined-claude-code) 0.13.0 with a look of its own.
+A Claude Code mod that redraws the CLI: a calmer transcript, a status panel beside it and a bar under the prompt.
 
-- Prompts, tool calls and errors in barred blocks, and replies on a background band.
-- A folded run of tool calls says which command or file it was: `Ran git log`, or the engine's count with the last call, or the one that failed, after it. A click still opens it.
-- A background task's notification in a block, its bar red when the task failed, and a spinner that says what the turn is doing.
-- Shell commands in a frame with a `[copy]` button, other code in a quieter one named after its language, and tables fitted to the transcript.
-- A status panel with Panel, Prompts, Files, Git, Todo and Docs tabs: `/panel`, or `/panel git` for one tab. Panel shows the agents at work, with those this terminal started with `hc run` (herdr-core) when it is one of its terminals (press one to see its task and the end of its screen), the uncommitted changes, the session's turns, tokens and estimated cost, and the MCP servers. Prompts lists what you sent, newest first: press one to go back to it. Files lists what Claude changed in this session, committed or not; what shell commands changed shows only with the models Claude Code reports it for (Opus, not Sonnet or Haiku, in 2.1.358). Todo is the plan of the work at hand: Claude keeps it through a tool of the mod, in work of three steps or more, a finished one goes with your next prompt, and another conversation starts with none. A click shows a tab, and so does its letter, underlined while the panel has the keys. Every tab is made of the same cards: press a card's title to fold it.
-- A bar under the prompt, in the status line's place: branch, model and effort, context window, estimated cost and subscription usage. Your status line command keeps running. The `statusBar` option turns it off.
-- The prompt ends where the docked panel starts (`narrowPrompt`), its line meeting the divider, while the bar runs across the window. `hideDivider` blanks the divider; dragging there still resizes the panel.
-- A new session's empty prompt shows a text of your own (`placeholder`). The `symbol` option is the icon before the project's name.
-- The icons of the panel's header and the branch need a [Nerd Font](https://www.nerdfonts.com) in the terminal.
-- Only the terminal changes: the desktop app keeps its own look, and the panel opens there only with `/panel`. Turn the `terminalOnly` option off to have the look there too.
-- The panel opens 48 columns wide; the `panelWidth` option changes it, and dragging its left edge wins over both.
-- Color presets: `/skin` lists them, `/skin plum` applies one. Your prompts and the tool blocks have a background option each, `promptSurface` and `surface`.
+![A session with quick-look: Claude's reply at the left, the status panel at the right](../../docs/images/quick-look.png)
+
+*Shown with the `plum` colors: `/skin plum`.*
+
+## Install
+
+Inside Claude Code:
+
+```text
+/plugin install quick-look --marketplace alxnderq/claude-code-mods
+```
+
+Answer `y` to add the marketplace, then choose a scope. The mod is active right away. The icons need a [Nerd Font](https://www.nerdfonts.com) in the terminal. The panel sits beside the transcript in the fullscreen layout (`/tui fullscreen`): it opens by itself from 144 columns, and with `/panel` from 110.
 
 Do not enable it together with openskin: both draw the same components, and Claude Code gives them no fixed order.
+
+## The transcript
+
+- Prompts, tool calls and errors come in barred blocks, and replies on a background band.
+- Shell commands get a frame with a `[copy]` button. Other code gets a quieter one named after its language, and tables fit the transcript.
+- A folded run of tool calls says which command or file it was, such as `Ran git log`. For several, it is the engine's count with the last call, or the one that failed. A click still opens it.
+- A background task's notification is a block, its bar red when the task failed, and the spinner says what the turn is doing.
+
+## The panel
+
+`/panel` opens it, and `/panel git` opens it on one tab. Click a tab to show it, or press its letter while the panel has the keys. Press a card's title to fold it.
+
+| Tab | Key | What it shows |
+| --- | --- | --- |
+| Panel | `p` | The project, the agents at work, uncommitted changes, the session's turns, tokens and estimated cost, and the MCP servers. |
+| Prompts | `r` | What you sent, newest first. Press one to go back to it. |
+| Files | `f` | The files Claude changed in this session, committed or not. |
+| Git | `g` | Status, branches and the last commits, read only. Press a file to see its diff. |
+| Todo | `t` | Claude's plan for the work at hand. |
+| Docs | `d` | The project's reference documents. Press one to read it. |
+
+![The Git tab, with changed files, the branch and the last commits](../../docs/images/quick-look-git.png)
+
+### Todo
+
+![The Todo tab, with three steps done and one waiting](../../docs/images/quick-look-todo.png)
+
+Claude keeps this list by itself in work of three steps or more, through a tool the mod gives it. You can also ask: "add to the todo: update the changelog".
+
+- `○` is pending, `◐` in progress, `⊘` blocked, with what it waits for, and `✓` done.
+- The list belongs to the conversation. It survives a compaction and a resume, and a new conversation starts with none.
+- A finished list goes with your next prompt. If Claude leaves an open one alone for ten tool calls, the mod reminds it once.
+
+### Files
+
+Edits always show. What a shell command changed shows only with the models Claude Code reports it for: Opus, and not Sonnet or Haiku, in 2.1.358.
+
+### Docs
+
+Claude keeps this list through another tool of the mod: it adds the architecture, design and notes documents it writes or relies on, and you can ask it to add or remove one. The list is kept in your home folder, not in your repository.
+
+### Agents from herdr-core
+
+If your terminal belongs to herdr-core, the agents it started with `hc run` are listed too. Press one to see its task and the end of its screen. Elsewhere this does nothing.
+
+## The bar
+
+Under the prompt, in the status line's place: branch, model and effort, context window, estimated cost and subscription usage. Your own status line command keeps running, but its text is not drawn. The cost is an estimate at API prices, not your bill.
+
+## Colors
+
+`/skin` lists the presets and `/skin plum` applies one: `default`, `tokyonight`, `catppuccin-mocha`, `catppuccin-latte`, `gruvbox-dark`, `nord`, `rose-pine`, `rose-pine-dawn`, `kanagawa-wave`, `everforest`, `one-dark` and `plum`. A preset also sets Claude Code's own light or dark theme.
+
+## Options
+
+Change them in `/config`. A color is a hex, a color name or a Claude Code theme key.
+
+| Option | Default | What it changes |
+| --- | --- | --- |
+| `terminalOnly` | on | Change the terminal only. Off, the desktop app gets the look and the panel too. |
+| `opencodeStyle` | on | The barred blocks and reply band. Off keeps Claude Code's own transcript. |
+| `commandFrames` | on | Frames around commands and code. On, it also asks Claude to tag each command block with its shell. |
+| `statusPanel` | on | The status panel. |
+| `statusBar` | on | The bar under the prompt. Off leaves the status line to Claude Code and moves context and usage to the panel. |
+| `symbol` | a cube icon | The icon before the project's name. Empty draws none. |
+| `narrowPrompt` | on | The prompt ends where the docked panel starts. |
+| `hideDivider` | off | Blank the line between the transcript and the panel. Dragging it still resizes the panel. |
+| `placeholder` | `type, or / for commands` | The dim text in a new session's empty prompt. Empty keeps Claude Code's own. |
+| `panelWidth` | `48` | The columns the panel asks for. A width you dragged wins over it. |
+| `contextWarnAt` | `50` | Context fill, in percent, where the meter turns yellow. |
+| `contextDangerAt` | `75` | Context fill, in percent, where it turns red. |
+| `accent` | `#f0a6ec` | The bar beside your prompts and the panel's highlights. |
+| `surface` | `#24242c` | Background of tool and error blocks. |
+| `promptSurface` | `#24242c` | Background of your prompts. |
+| `toolBar` | `#55555f` | The bar beside tool calls and cards. |
+| `error` | `#ff6b5b` | The bar beside errors. |
+| `muted` | `#7f7f8a` | Secondary text. |
+| `command` | `bashBorder` | The frame of shell commands. |
+| `background` | `#1c1c22` | The band behind Claude's replies, or `none`. |
+| `panelBackground` | `transparent` | Background of the panel. `/skin` leaves it as it is. |
 
 ## Check it
 
@@ -26,4 +107,4 @@ claude plugin test plugins/quick-look
 
 ## License
 
-MIT. [LICENSE](LICENSE) is openskin's; [NOTICE](NOTICE) credits openskin and better-claude, by midudev.
+MIT. `quick-look` is a fork of [openskin](https://github.com/nahuel893/refined-claude-code) 0.13.0, by nahuel893, whose license is in [LICENSE](LICENSE). It includes code from [better-claude](https://github.com/midudev/better-claude), by midudev. [NOTICE](NOTICE) says which parts.

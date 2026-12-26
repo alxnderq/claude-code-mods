@@ -1,5 +1,9 @@
 {
   "name": "guardrails",
   "version": "0.1.0",
-  "description": "Asks before Claude runs a shell command that can destroy work: a recursive delete outside the project, a forced push, a hard reset, a git clean, or a write to a disk."
+  "description": "Asks before Claude runs a shell command that can destroy work: a recursive delete outside the project, a forced push, a hard reset, a git clean, or a write to a disk.",
+  "author": { "name": "alxnderq" },
+  "homepage": "https://github.com/alxnderq/claude-code-mods/tree/main/plugins/guardrails",
+  "repository": "https://github.com/alxnderq/claude-code-mods",
+  "license": "MIT"
 }

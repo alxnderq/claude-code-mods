@@ -2,6 +2,18 @@
 
 A Claude Code mod that asks you before Claude runs a shell command that can destroy work. It asks in every permission mode, `bypass permissions` included.
 
+## Install
+
+Inside Claude Code:
+
+```text
+/plugin install guardrails --marketplace alxnderq/claude-code-mods
+```
+
+Answer `y` to add the marketplace, then choose a scope. The mod is active right away. There is nothing to configure.
+
+## What it catches
+
 It asks before:
 
 - A recursive `rm`, or a `find … -delete` or `find … -exec rm -r`, outside the project, on the whole project or on its `.git`. Folders under `/tmp`, `/var/tmp` and `$TMPDIR` are free. When it cannot tell which folder would go, it asks.
@@ -27,3 +39,7 @@ It reads the command's text, so it stops accidents. It is not a sandbox:
 claude plugin validate plugins/guardrails
 claude plugin test plugins/guardrails
 ```
+
+## License
+
+[MIT](LICENSE).
