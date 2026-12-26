@@ -34,6 +34,7 @@ Checked in the 2.1.358 type definitions or in openskin's source:
 - `$.ui.scroll({ to: { requestId } })` moves the transcript to a row, even one off the screen, but only in answer to the person's own press or command. A prompt's row has the `uuid` that `$.session.messages({ last })` gives it. That list also holds rows Claude Code writes as the person's (`hooks/prompts.tsx` leaves them out).
 - A `Box` with `overflowY="scroll"` in a pane is the part that scrolls, terminal only: the panel's tabs stay above it.
 - A folded `ToolGroup` keeps its click to open whatever a hook draws in it. `isCallsOnly` is false once a call failed or the group holds other rows, so `hooks/groups.tsx` then keeps the engine's line and adds to it.
+- A Bash result carries `bashEditDiff`, the files the command changed, in `tool.call` and in `$.session.messages`. It is marked internal, and in 2.1.358 it came with Opus 5.6 and not with Sonnet or Haiku. No result says which files a shell command read.
 - `ToolProgress` is a row of its own under a running call's block.
 - `InfoNotice` is only the lines under the logo. A background task's notice is a `UserMessage` of origin `task-notification`, whose `task.status` says how it ended.
 - The echo's background and the spinner's color come from the theme, and the person can have one of their own in `~/.claude/themes/<name>.json` (`userMessageBackground`, `claude`), chosen with `/theme`. The prompt that stays at the top while scrolled back is the engine's too, with no component of its own.

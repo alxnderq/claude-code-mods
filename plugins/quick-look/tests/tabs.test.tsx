@@ -6,14 +6,14 @@ import { BOARD, pane, press, startSession, SUMMARY, texts, typed, world } from '
 
 const SUMMARY_TEXT = 'The goal was a parser for the config files.\n\nIt is written and tested; the docs come next.\n'
 
-test('the panel opens on a bar of five tabs, Panel shown, a line under them heavier under the shown one', async ($, on) => {
+test('the panel opens on a bar of six tabs, Panel shown, a line under them heavier under the shown one', async ($, on) => {
   const { clock } = world(on)
   await startSession($, clock)
 
   const ui = await $.ui.mount(pane())
   const buttons = (await ui.findAll({ type: 'Button' })).filter(button => String(button.props.key).startsWith('tab:'))
-  expect(buttons.map(button => button.props.key)).toEqual(['tab:panel', 'tab:prompts', 'tab:git', 'tab:summary', 'tab:docs'])
-  expect(buttons.map(button => button.text)).toEqual(['Panel', 'Prompts', 'Git', 'Summary', 'Docs'])
+  expect(buttons.map(button => button.props.key)).toEqual(['tab:panel', 'tab:prompts', 'tab:files', 'tab:git', 'tab:summary', 'tab:docs'])
+  expect(buttons.map(button => button.text)).toEqual(['Panel', 'Prompts', 'Files', 'Git', 'Summary', 'Docs'])
   // The engine would write a letter of its own before the label.
   expect(buttons.every(button => button.props.plain === true && button.props.hotkey === undefined)).toBe(true)
   const all = (await ui.findAll({ type: 'Text' })).map(text => text.text ?? '')
@@ -23,7 +23,7 @@ test('the panel opens on a bar of five tabs, Panel shown, a line under them heav
 
   await press($, 'tab:git')
   // Git starts after Panel and the space between two tabs.
-  expect(await texts($)).toContain(`${'─'.repeat(20)}━━━${'─'.repeat(36)}`)
+  expect(await texts($)).toContain(`${'─'.repeat(28)}━━━${'─'.repeat(28)}`)
 })
 
 test('only what is under the tabs scrolls, so they stay in sight', async ($, on) => {
@@ -45,7 +45,7 @@ test("each tab's letter shows it, from a Button that takes no room", async ($, o
 
   const ui = await $.ui.mount(pane())
   const keys = (await ui.findAll({ type: 'Button' })).filter(button => String(button.props.key).startsWith('key:'))
-  expect(keys.map(button => button.props.hotkey)).toEqual(['p', 'r', 'g', 's', 'd'])
+  expect(keys.map(button => button.props.hotkey)).toEqual(['p', 'r', 'f', 'g', 's', 'd'])
   const hidden = (await ui.findAll({ type: 'Box' })).find(box => box.props.height === 0)
   expect(hidden?.props.overflow).toBe('hidden')
   await ui.unmount()
@@ -64,12 +64,12 @@ test('the letters are underlined while the panel holds the keys, as only then th
     return all
   }
   expect(await underlined(false)).toEqual([])
-  expect(await underlined(true)).toEqual(['P', 'r', 'G', 'S', 'D'])
+  expect(await underlined(true)).toEqual(['P', 'r', 'F', 'G', 'S', 'D'])
 })
 
 test('a narrow panel sets the tabs closer', async () => {
-  expect(tabLine('docs', 32)).toEqual(['─'.repeat(28), '━━━━', ''])
-  expect(tabLine('docs', 47)).toEqual(['─'.repeat(36), '━━━━', '─'.repeat(7)])
+  expect(tabLine('docs', 38)).toEqual(['─'.repeat(34), '━━━━', ''])
+  expect(tabLine('docs', 47)).toEqual(['─'.repeat(39), '━━━━', '─'.repeat(4)])
 })
 
 test('the Panel tab keeps the Status card and the board, and no longer holds the summary', async ($, on) => {
@@ -147,7 +147,7 @@ test('/panel <tab> shows that tab and opens the panel with the keys once the com
   await startSession($, clock)
 
   const { text } = await $.command.run(typed(' Summary '))
-  expect(text).toBe('Status panel opened on Summary: p, r, g, s and d switch tabs while it has the keys.')
+  expect(text).toBe('Status panel opened on Summary: p, r, f, g, s and d switch tabs while it has the keys.')
   // Focus asked inside the command is refused (the composer is busy): the open comes after.
   expect(opened).toEqual([])
   await clock.advance(100)
@@ -172,7 +172,7 @@ test('/panel with an unknown tab names the tabs and opens nothing', async ($, on
   await startSession($, clock)
 
   const { text } = await $.command.run(typed('logs'))
-  expect(text).toBe('No tab "logs": /panel opens the panel, /panel panel, /panel prompts, /panel git, /panel summary or /panel docs opens it on that tab.')
+  expect(text).toBe('No tab "logs": /panel opens the panel, /panel panel, /panel prompts, /panel files, /panel git, /panel summary or /panel docs opens it on that tab.')
   await clock.advance(100)
   expect(opened).toEqual([])
   expect(await texts($)).toContain('AGENTS')
@@ -184,10 +184,11 @@ test('the shown tab is bold in the accent color, the others muted', async ($, on
 
   await press($, 'tab:git')
   const ui = await $.ui.mount(pane())
-  const labels = (await ui.findAll({ type: 'Text' })).filter(text => /^(Panel|Prompts|Git|Summary|Docs)$/.test(text.text ?? ''))
+  const labels = (await ui.findAll({ type: 'Text' })).filter(text => /^(Panel|Prompts|Files|Git|Summary|Docs)$/.test(text.text ?? ''))
   expect(labels.map(text => [text.text, text.props.bold === true, text.props.color])).toEqual([
     ['Panel', false, THEME_DEFAULTS.muted],
     ['Prompts', false, THEME_DEFAULTS.muted],
+    ['Files', false, THEME_DEFAULTS.muted],
     ['Git', true, THEME_DEFAULTS.accent],
     ['Summary', false, THEME_DEFAULTS.muted],
     ['Docs', false, THEME_DEFAULTS.muted],

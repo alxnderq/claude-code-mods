@@ -24,6 +24,7 @@ import { boardSection, startNotes, summarySection } from './notes'
 import { changesSection, GIT_EVERY, inputDir, noteTitle, pollTitle, projectStatus, sessionTitle, shortHome, startProject } from './project'
 import { readSymbol } from './prompt'
 import { drawTabBar, drawTabKeys, showTab, shownTab, tabNamed, TABS } from './tabs'
+import { fileRows, noteFiles, pollFiles, staleFiles } from './files'
 import { pollPrompts, promptRows, stalePrompts } from './prompts'
 import { readLeftAlone, paint, type Theme } from './theme'
 import type { PanelTab, StatusLines } from '../types'
@@ -316,9 +317,12 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     if (e.isInteractive) {
       void pollTitle($).catch(() => undefined)
       stalePrompts()
+      staleFiles()
       void pollPrompts($).catch(() => undefined)
+      void pollFiles($).catch(() => undefined)
       $.clock.every(REFRESH_MS, () => {
         void pollPrompts($).catch(() => undefined)
+        void pollFiles($).catch(() => undefined)
         void pollAgents($)
         void pollTitle($).catch(() => undefined)
         if (hasBar) void pollBar($).catch(() => undefined)
@@ -420,7 +424,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
 
     await $.command.register({
       name: 'panel',
-      description: 'Open the status panel beside the transcript; /panel panel, prompts, git, summary or docs opens it on that tab',
+      description: 'Open the status panel beside the transcript; /panel panel, prompts, files, git, summary or docs opens it on that tab',
     })
 
     return next(e)
@@ -492,6 +496,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
 
   on('classic.SessionStart', async ($, e, next) => {
     stalePrompts()
+    staleFiles()
     await noteTitle($, e.session_title)
     const result = await next(e)
     return { ...result, additionalContext: [...(result.additionalContext ?? []), docsHintOf(DOCS_TOOL)] }
@@ -503,6 +508,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   on('tool.call', async ($, e, next) => {
     void countTool($).catch(() => undefined)
     const result = e.tool === DOCS_TOOL ? { result: await callDocsTool($, docsStore, e as Record<string, unknown>) } : await next(e)
+    void noteFiles($, e.tool_use_id, (result as { result?: unknown }).result).catch(() => undefined)
     if (MAY_CHANGE_GIT.has(e.tool)) void pollProject()
     const tab = await shownPaneTab($)
     if (tab === 'git') void pollGit()
@@ -519,7 +525,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
 
     const tab = tabNamed(e.args)
     if (tab === null) {
-      return { text: `No tab "${e.args.trim()}": /panel opens the panel, /panel panel, /panel prompts, /panel git, /panel summary or /panel docs opens it on that tab.` }
+      return { text: `No tab "${e.args.trim()}": /panel opens the panel, /panel panel, /panel prompts, /panel files, /panel git, /panel summary or /panel docs opens it on that tab.` }
     }
 
     await showTab($, tab)
@@ -594,7 +600,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   })
 
   // The tab bar, then the tab shown. Panel: the project, then a card per section that has something
-  // to show. Summary: the session summary's card, or a card that says there is none. Prompts: a row per prompt sent. Docs: the index's list,
+  // to show. Summary: the session summary's card, or a card that says there is none. Prompts: a row per prompt sent. Files: a row per file changed. Docs: the index's list,
   // then the picked document.
   // A cell beside the prompt, which gives up its columns: empty but for the end of the bar, on the status line's row.
   if (isPromptNarrow) {
@@ -733,6 +739,9 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       body = [summary ? drawSection(summary) : card(null, [<Text dimColor>No summary yet: /summ writes one.</Text>])]
     } else if (tab === 'prompts') {
       body = [sent ? card('PROMPTS', sent.rows, sent.note) : card(null, [<Text dimColor>No prompts yet.</Text>])]
+    } else if (tab === 'files') {
+      const files = await fileRows({ Text }, $, theme, columns, project?.root ?? '', homeDir)
+      body = [files ? card('CHANGED THIS SESSION', files.rows, files.note) : card(null, [<Text dimColor>No files changed yet.</Text>])]
     } else if (tab === 'git') {
       // The pane's body less the tab bar's two rows and the clear one under them.
       body = drawGitTab({ Box, Button, Text }, $, theme, git, e.props.scroll.bodyRows - 3, columns, homeDir, card, pollGit)

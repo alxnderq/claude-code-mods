@@ -38,6 +38,12 @@ export type Stats = {
 /** What the bar says of the session's model: its name, the last request's effort, and the tokens at which it compacts. */
 export type Engine = { model: string; effort: string; compactAt: number | null }
 
+/** A file a tool call changed: the call's id, the file's absolute path and the lines it added and removed. */
+export type FileChange = { id: string; path: string; added: number; removed: number; state?: 'new' | 'deleted' }
+
+/** The changes of one session, in order. */
+export type FileChanges = { session: string; changes: FileChange[] }
+
 /** A prompt the person sent: its row's id in the transcript and its text on one line. */
 export type PromptRow = { id: string; text: string }
 
@@ -55,7 +61,7 @@ export type Fill = { value: number; isEstimate: boolean; tokens?: number; window
 export type Limit = { kind: string; percentUsed: number; resetsAt?: string }
 
 /** The status panel's tab shown: the cards, the prompts sent, the Git view, the session summary or the project's docs. */
-export type PanelTab = 'panel' | 'prompts' | 'git' | 'summary' | 'docs'
+export type PanelTab = 'panel' | 'prompts' | 'files' | 'git' | 'summary' | 'docs'
 
 /** Where a file of the Git tab stands: staged in the index, changed in the work tree, or untracked. */
 export type GitGroup = 'staged' | 'unstaged' | 'untracked'
@@ -114,6 +120,7 @@ declare module 'claude-code' {
       engine: Engine
       agents: AgentRow[]
       prompts: PromptRow[]
+      fileChanges: FileChanges
       title: string
       folded: string[]
       docked: number
