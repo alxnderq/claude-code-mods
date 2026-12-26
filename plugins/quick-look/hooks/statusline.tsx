@@ -719,7 +719,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       return card(section.heading, [...(atWork > 0 ? section.rows.map(row => drawRow(row)) : []), ...started.rows], count > 0 ? `${count} at work` : 'idle')
     }
 
-    // The top of the Panel tab, a row each: the project, the worktree when in one, the directory and
+    // The PROJECT card, first in the Panel tab, a row each: the project, the worktree when in one, the directory and
     // the session's title, then the status line's rows, one per part.
     const fact = (glyph: string, color: string, text: JSX.Element, wrap: 'wrap' | 'truncate-end' | 'truncate-start' = 'truncate-end') => {
       const icon = iconOn(e.surface, glyph)
@@ -761,7 +761,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       // The pane's body less the tab bar's two rows and the clear one under them.
       body = drawDocsTab({ Box, Button, Text }, $, theme, docs, e.props.scroll.bodyRows - 3, columns, card, pollDocs)
     } else {
-      body = [...(header.length > 0 ? [card(null, header)] : []), ...sections.map(section => (section === agents ? drawAgents(section) : drawSection(section)))]
+      body = [...(header.length > 0 ? [card('PROJECT', header)] : []), ...sections.map(section => (section === agents ? drawAgents(section) : drawSection(section)))]
     }
 
     return (

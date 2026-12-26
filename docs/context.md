@@ -36,6 +36,7 @@ Checked in the 2.1.358 type definitions or in openskin's source:
 - A folded `ToolGroup` keeps its click to open whatever a hook draws in it. `isCallsOnly` is false once a call failed or the group holds other rows, so `hooks/groups.tsx` then keeps the engine's line and adds to it.
 - A Bash result carries `bashEditDiff`, the files the command changed, in `tool.call` and in `$.session.messages`. It is marked internal, and in 2.1.358 it came with Opus 5.6 and not with Sonnet or Haiku. No result says which files a shell command read.
 - Agents started with `hc run` are programs of their own: `$.agent.list()` does not know them. `hc ls --all --json` gives each one's `parent`, which matches `HC_TERMINAL_ID`; `hc get` adds the times and the title. Closing a finished agent reads as `killed`, so that is no failure (`hooks/helpers.tsx`).
+- The pane's close mark cannot be taken away: no option hides it, and a `Box` drawn over its row (`top={-1}`) stays under it, unlike the divider.
 - `ToolProgress` is a row of its own under a running call's block.
 - `InfoNotice` is only the lines under the logo. A background task's notice is a `UserMessage` of origin `task-notification`, whose `task.status` says how it ended.
 - The echo's background and the spinner's color come from the theme, and the person can have one of their own in `~/.claude/themes/<name>.json` (`userMessageBackground`, `claude`), chosen with `/theme`. The prompt that stays at the top while scrolled back is the engine's too, with no component of its own.
