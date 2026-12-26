@@ -21,7 +21,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - S13. The panel's cards have a thin line at the left, a row of padding above and below, and a `▾` title that folds the card on a press.
 - S14. The prompt ends where the docked panel starts, and follows its width; option `narrowPrompt`.
 - S15. The divider beside the docked panel shows and meets the prompt's line at the corner; option `hideDivider` (off) blanks it but for its first and last cells, which the engine keeps. The bar runs across the whole window, its end drawn in the cell beside the prompt. The session title comes from the transcript when the hooks carry none.
-- S16. The panel's top holds a row each, told apart by Nerd Font icons: the project (the repository's name), the worktree when in a linked one, the directory, the session title. The bar's branch has an icon. The branch is read again as soon as a tool that may change it ends.
+- S16. The panel's top holds a row each, told apart by Nerd Font icons: the project (the repository's name), the worktree when in a linked one, the work tree's top directory (it does not follow the session into its subdirectories), the session title. The bar's branch has an icon. The branch is read again as soon as a tool that may change it ends.
 - Out of scope: the Subscriptions box and `alt+u` (dropped by the user), and the better-claude behavior plugins.
 
 ## Tasks
@@ -72,3 +72,4 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - 2026-12-26, user on the panel's first three lines: "y es posible mejorar esta parte: [Image #16] ? que me quiere decir cada linea ?", then "si" to the proposal.
 - 2026-12-26, user: "ejecute el rename, pero no se actualiza el titulo". The title was read only on a prompt; it now follows the transcript on the panel's timer.
 - 2026-12-26, user: "si estos datos representan a proyecto, ruta de carpeta y titulo de la sesion, no se verian mejor si estuviesen una linea para cada uno? y que icons podria usar para diferenciarlos"; "si estuviese en un worktree, como se veria?"; "si en una sesion se decide crear nuevo branch, este cambia automaticamente?"; then "si, y usa nerd font icons... por ahora este es mod personal. tmabien puedes agregarle un icon de branch al "main" que aparece en la barra inferior?"
+- 2026-12-26, user on the path row: "aqui que muestra ahora: la ruta de lo que se esta modificando, o la ruta del proyecto?"; then "si" to keeping it at the project's root.

@@ -13,11 +13,11 @@ export type StatusLines = string[]
 export type BoardLines = string[]
 
 /**
- * The session's project as the Status card shows it: its directory, the repository's name (the
+ * The session's project as the Status card shows it: its directory, the work tree's top one, the repository's name (the
  * directory's outside one), the linked worktree's or null, and inside a git work tree the branch and the uncommitted changes (files changed or untracked; lines added and deleted in
  * tracked files). `branch` null outside a work tree, the counts 0 then.
  */
-export type ProjectStatus = { dir: string; name: string; worktree: string | null; branch: string | null; files: number; added: number; deleted: number }
+export type ProjectStatus = { dir: string; root: string; name: string; worktree: string | null; branch: string | null; files: number; added: number; deleted: number }
 
 /**
  * What the STATS card counts in `session`: the conversation's turns and their length, every

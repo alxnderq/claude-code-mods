@@ -691,7 +691,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       <Box flexDirection="column" paddingX={1} marginY={1}>
         {project ? fact(symbol, theme.accent, <Text bold>{project.name}</Text>) : null}
         {project?.worktree ? fact(ICONS.worktree, theme.accent, <Text>{project.worktree}</Text>) : null}
-        {project ? fact(ICONS.folder, theme.muted, <Text color={theme.muted}>{shortHome(project.dir, homeDir)}</Text>) : null}
+        {project ? fact(ICONS.folder, theme.muted, <Text color={theme.muted}>{shortHome(project.root, homeDir)}</Text>, 'truncate-start') : null}
         {title ? fact(ICONS.title, theme.accent, <Text>{title}</Text>, 'wrap') : null}
         {rows.map(row => drawRow(parseAnsi(row)))}
       </Box>

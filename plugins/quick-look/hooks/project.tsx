@@ -97,17 +97,17 @@ export const coalesce = (work: () => Promise<void>) => {
 const lastPart = (path: string) => path.split('/').filter(Boolean).at(-1)
 
 /**
- * `git rev-parse --git-dir --git-common-dir --show-toplevel` as the repository's name and, in a linked
- * worktree, the worktree's. Outside a repository the name is the directory's.
+ * `git rev-parse --git-dir --git-common-dir --show-toplevel` as the repository's name, the linked
+ * worktree's when in one, and the top directory. Outside a repository name and root are the directory's.
  */
-export const parseRepo = (stdout: string, dir: string): { name: string; worktree: string | null } => {
+export const parseRepo = (stdout: string, dir: string): { name: string; worktree: string | null; root: string } => {
   const [own, common, top] = stdout.split('\n')
-  if (!own?.startsWith('/') || !common?.startsWith('/') || !top?.startsWith('/')) return { name: lastPart(dir) ?? '/', worktree: null }
-  if (own === common) return { name: lastPart(top) ?? '/', worktree: null }
+  if (!own?.startsWith('/') || !common?.startsWith('/') || !top?.startsWith('/')) return { name: lastPart(dir) ?? '/', worktree: null, root: dir }
+  if (own === common) return { name: lastPart(top) ?? '/', worktree: null, root: top }
 
   // `app/.git`, or a bare `app.git`.
   const repository = common.replace(/\/\.git$/, '').replace(/\.git$/, '')
-  return { name: lastPart(repository) ?? '/', worktree: lastPart(top) ?? null }
+  return { name: lastPart(repository) ?? '/', worktree: lastPart(top) ?? null, root: top }
 }
 
 /**

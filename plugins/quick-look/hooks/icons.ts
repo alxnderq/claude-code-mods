@@ -4,10 +4,10 @@ export const ICONS = {
   project: '\u{f01a7}',
   /** nf-fa-tree */
   worktree: '\uf1bb',
-  /** nf-fa-folder */
-  folder: '\uf07b',
-  /** nf-fa-comment */
-  title: '\uf075',
+  /** nf-md-folder */
+  folder: '\u{f024b}',
+  /** nf-md-message_text */
+  title: '\u{f0369}',
   /** nf-md-git */
   branch: '\u{f02a2}',
 }

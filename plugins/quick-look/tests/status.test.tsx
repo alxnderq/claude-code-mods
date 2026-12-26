@@ -178,16 +178,27 @@ test('the session title goes under the project once Claude Code names one', asyn
 
 test("the repository's name, and the worktree's where the directory is in one", async () => {
   const app = '/p/app'
-  expect(parseRepo(`${app}/.git\n${app}/.git\n${app}\n`, `${app}/src`)).toEqual({ name: 'app', worktree: null })
+  expect(parseRepo(`${app}/.git\n${app}/.git\n${app}\n`, `${app}/src`)).toEqual({ name: 'app', worktree: null, root: app })
   expect(parseRepo(`${app}/.git/worktrees/fix-login\n${app}/.git\n/p/app-worktrees/fix-login\n`, '/p/app-worktrees/fix-login')).toEqual({
     name: 'app',
     worktree: 'fix-login',
+    root: '/p/app-worktrees/fix-login',
   })
   // A bare repository's worktrees, a submodule, and no repository at all.
-  expect(parseRepo('/p/app.git/worktrees/main\n/p/app.git\n/p/main\n', '/p/main')).toEqual({ name: 'app', worktree: 'main' })
-  expect(parseRepo(`${app}/.git/modules/lib\n${app}/.git/modules/lib\n${app}/lib\n`, `${app}/lib`)).toEqual({ name: 'lib', worktree: null })
-  expect(parseRepo('', '/srv/notes')).toEqual({ name: 'notes', worktree: null })
-  expect(parseRepo('', '/')).toEqual({ name: '/', worktree: null })
+  expect(parseRepo('/p/app.git/worktrees/main\n/p/app.git\n/p/main\n', '/p/main')).toEqual({ name: 'app', worktree: 'main', root: '/p/main' })
+  expect(parseRepo(`${app}/.git/modules/lib\n${app}/.git/modules/lib\n${app}/lib\n`, `${app}/lib`)).toEqual({ name: 'lib', worktree: null, root: `${app}/lib` })
+  expect(parseRepo('', '/srv/notes')).toEqual({ name: 'notes', worktree: null, root: '/srv/notes' })
+  expect(parseRepo('', '/')).toEqual({ name: '/', worktree: null, root: '/' })
+})
+
+test("inside the repository the path stays the repository's, cut at its start", async ($, on) => {
+  const { clock, state } = world(on)
+  state.repo = '/home/test/projects/.git\n/home/test/projects/.git\n/home/test/projects\n'
+  await startSession($, clock)
+  const ui = await $.ui.mount(PANE)
+  const row = (await ui.findAll({ type: 'Text' })).find(text => text.text === `${ICONS.folder} ~/projects`)
+  expect(row?.props.wrap).toBe('truncate-start')
+  await ui.unmount()
 })
 
 test('in a worktree the panel names the repository, then the worktree', async ($, on) => {
