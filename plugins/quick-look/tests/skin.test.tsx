@@ -24,6 +24,7 @@ test('every preset sets every color option but the panel background, and a dark 
     'kanagawa-wave',
     'everforest',
     'one-dark',
+    'plum',
   ])
   for (const preset of Object.values(PRESETS)) {
     const { theme, ...colors } = preset
@@ -79,6 +80,7 @@ test('/skin <name> sets the theme and every color option of that preset', async 
     theme: 'dark',
     'quick-look.accent': '#88c0d0',
     'quick-look.surface': '#3b4252',
+    'quick-look.promptSurface': '#3b4252',
     'quick-look.toolBar': '#4c566a',
     'quick-look.error': '#bf616a',
     'quick-look.muted': '#81a1c1',
@@ -86,6 +88,12 @@ test('/skin <name> sets the theme and every color option of that preset', async 
     'quick-look.background': '#2e3440',
   })
   expect(text).toMatch(/nord/)
+})
+
+test('plum gives the prompts a background of their own; the other presets draw them as the tool blocks', async () => {
+  for (const [name, preset] of Object.entries(PRESETS)) {
+    expect(preset.promptSurface === preset.surface).toBe(name !== 'plum')
+  }
 })
 
 test('a light preset switches Claude Code to its light theme', async ($, on) => {
@@ -139,7 +147,7 @@ test('a refused option is reported, the rest still applied', async ($, on) => {
 
   const { text } = await $.command.run(typed('tokyonight'))
 
-  expect(sets).toHaveLength(7)
+  expect(sets).toHaveLength(8)
   expect(text).toContain('theme')
   expect(text).toContain('set by managed settings')
 })

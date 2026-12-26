@@ -6,7 +6,7 @@ A Claude Code mod that redraws the CLI: the transcript and a status panel. It is
 - Shell commands in a frame with a `[copy]` button, and tables fitted to the transcript.
 - A status panel with Panel, Git, Summary and Docs tabs: `/panel`, or `/panel git` for one tab.
 - The panel opens 48 columns wide; the `panelWidth` option changes it, and dragging its left edge wins over both.
-- Color presets: `/skin` lists them, `/skin nord` applies one.
+- Color presets: `/skin` lists them, `/skin plum` applies one. Your prompts and the tool blocks have a background option each, `promptSurface` and `surface`.
 
 Do not enable it together with openskin: both draw the same components, and Claude Code gives them no fixed order.
 

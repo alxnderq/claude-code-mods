@@ -24,7 +24,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - [x] T2 (S2, inline): swap the installed plugins. On-screen check by the user pending.
 - [x] T7 (S8, S9, inline): tool block spacing and turn footer, RED then GREEN. On-screen check by the user pending.
 - [x] T8 (S10, inline): `panelWidth`, RED then GREEN. On-screen check by the user pending.
-- [ ] T3 (S3, inline): colors and preset.
+- [x] T3 (S3, inline): `promptSurface` option and `plum` preset, colors measured on the reference. RED then GREEN. On-screen check by the user pending.
 - [ ] T4 (S4, inline): panel.
 - [ ] T5 (S5, inline): bottom bar.
 - [ ] T6 (S6, inline): waiting row and placeholder.

@@ -6,6 +6,7 @@ const SURFACES = ['terminal', 'desktop'] as const
 const DEFAULTS = {
   accent: '#f0a6ec',
   surface: '#24242c',
+  promptSurface: '#24242c',
   toolBar: '#55555f',
   error: '#ff6b5b',
   muted: '#7f7f8a',
@@ -192,6 +193,16 @@ test(
   },
 )
 
+test('prompts and tool blocks take their backgrounds from options of their own', { options: { surface: '#111111', promptSurface: '#222222' } }, async $ => {
+  for (const [target, expected] of [[prompt('hello'), '#222222'], [toolUse, '#111111']] as const) {
+    const ui = await $.ui.mount({ ...target, surface: 'terminal' })
+    const { content } = await block(ui)
+
+    expect(content?.props.backgroundColor).toBe(expected)
+    await ui.unmount()
+  }
+})
+
 // --- The person's prompts -----------------------------------------------------
 
 function prompt(text: string, kind: 'composer' | 'bridge' | 'task-notification' | 'peer' = 'composer', isExpanded = false) {
@@ -219,7 +230,7 @@ test("the person's prompt is a full-width block with an accent bar and a row of 
       expect(await ui.find({ type: 'Text', text: 'fix the build\nplease' })).toBeDefined()
       expect(row?.props).toMatchObject({ marginX: 2, marginTop: 1 })
       expect(bar?.props.backgroundColor).toBe(DEFAULTS.accent)
-      expect(content?.props).toMatchObject({ backgroundColor: DEFAULTS.surface, paddingTop: 1, paddingBottom: 1 })
+      expect(content?.props).toMatchObject({ backgroundColor: DEFAULTS.promptSurface, paddingTop: 1, paddingBottom: 1 })
       await ui.unmount()
     }
   }

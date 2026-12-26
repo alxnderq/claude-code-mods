@@ -47,8 +47,14 @@
     },
     "surface": {
       "type": "string",
-      "title": "Block background",
-      "description": "The background of the prompt, tool and error blocks: a hex such as #24242c, a color name, or a Claude Code theme key.",
+      "title": "Tool block background",
+      "description": "The background of the tool and error blocks: a hex such as #24242c, a color name, or a Claude Code theme key.",
+      "default": "#24242c"
+    },
+    "promptSurface": {
+      "type": "string",
+      "title": "Prompt background",
+      "description": "The background of your prompts: a hex such as #24242c, a color name, or a Claude Code theme key.",
       "default": "#24242c"
     },
     "toolBar": {

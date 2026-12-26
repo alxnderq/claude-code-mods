@@ -60,16 +60,16 @@ const TEXT_INDENT = GUTTER + 1 + 2
 
 /**
  * A full-width block: a one-column bar in `bar` down the left edge (it stretches to
- * the block's height) and the content on the theme's surface, `air` rows above and below.
+ * the block's height) and the content on `surface`, `air` rows above and below.
  */
-export const drawBlock = ({ Box }: Pick<Ui, 'Box'>, theme: Theme, bar: string, air: Air, content: RenderChildren) => (
+export const drawBlock = ({ Box }: Pick<Ui, 'Box'>, surface: string, bar: string, air: Air, content: RenderChildren) => (
   <Box flexDirection="row" alignItems="stretch" marginX={GUTTER} marginTop={air.above}>
     <Box width={1} flexShrink={0} backgroundColor={bar} />
     <Box
       flexDirection="column"
       flexGrow={1}
       flexShrink={1}
-      backgroundColor={theme.surface}
+      backgroundColor={paint(surface)}
       paddingX={2}
       paddingTop={air.top}
       paddingBottom={air.bottom}
@@ -147,7 +147,7 @@ export const registerOpencode = (on: On, theme: Theme, tracker: Tracker) => {
 
     const ui = $.ui.resolve(e)
     const { Text } = ui
-    return drawBlock(ui, theme, theme.accent, ROOMY, <Text>{e.props.text}</Text>)
+    return drawBlock(ui, theme.promptSurface, theme.accent, ROOMY, <Text>{e.props.text}</Text>)
   })
 
   // A standalone call is two adjacent rows, the call and its result: air above the
@@ -155,17 +155,17 @@ export const registerOpencode = (on: On, theme: Theme, tracker: Tracker) => {
   // result row yet, so it closes the block itself.
   on('ui.render', { component: 'ToolUse' }, async ($, e, next) => {
     tracker.see(e)
-    return drawBlock($.ui.resolve(e), theme, theme.toolBar, { above: 1, top: toolTop(e.surface), bottom: e.props.isRunning ? 1 : 0 }, await next(e))
+    return drawBlock($.ui.resolve(e), theme.surface, theme.toolBar, { above: 1, top: toolTop(e.surface), bottom: e.props.isRunning ? 1 : 0 }, await next(e))
   })
 
   on('ui.render', { component: 'ToolResult' }, async ($, e, next) =>
-    drawBlock($.ui.resolve(e), theme, theme.toolBar, { above: 0, top: 0, bottom: 1 }, await next(e)),
+    drawBlock($.ui.resolve(e), theme.surface, theme.toolBar, { above: 0, top: 0, bottom: 1 }, await next(e)),
   )
 
   // An unfolded group draws each call as a ToolUse row, which gets its own block.
   on('ui.render', { component: 'ToolGroup' }, async ($, e, next) => {
     tracker.see(e)
-    return e.props.isExpanded ? next(e) : drawBlock($.ui.resolve(e), theme, theme.toolBar, { ...ROOMY, top: toolTop(e.surface) }, await next(e))
+    return e.props.isExpanded ? next(e) : drawBlock($.ui.resolve(e), theme.surface, theme.toolBar, { ...ROOMY, top: toolTop(e.surface) }, await next(e))
   })
 
   // The transcript's system error line: a slash command that threw.
@@ -175,7 +175,7 @@ export const registerOpencode = (on: On, theme: Theme, tracker: Tracker) => {
 
     const ui = $.ui.resolve(e)
     const { Text } = ui
-    return drawBlock(ui, theme, theme.error, ROOMY, <Text color={theme.muted}>{e.props.text}</Text>)
+    return drawBlock(ui, theme.surface, theme.error, ROOMY, <Text color={theme.muted}>{e.props.text}</Text>)
   })
 
   // The line closing a turn becomes `▣ <duration>`; while it

@@ -3,7 +3,10 @@ import type { PluginOptions } from 'claude-code'
 /** Every color the mod draws with, as the manifest's `userConfig` names them. */
 export const THEME_DEFAULTS = {
   accent: '#f0a6ec',
+  /** Behind tool calls and errors. */
   surface: '#24242c',
+  /** Behind the person's prompts. */
+  promptSurface: '#24242c',
   toolBar: '#55555f',
   error: '#ff6b5b',
   muted: '#7f7f8a',
