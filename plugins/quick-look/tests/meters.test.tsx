@@ -167,7 +167,7 @@ const texts = async ($: Engine) => {
   return all
 }
 
-test('the panel draws the Context and Usage sections', async ($, on) => {
+test('the panel draws the Context and Usage sections', { options: { statusBar: false } }, async ($, on) => {
   world(on, fill(30))
   await startSession($)
   await turnEnd($, USAGE)
@@ -182,7 +182,7 @@ test('the panel draws the Context and Usage sections', async ($, on) => {
   await ui.unmount()
 })
 
-test('the cards come in order: AGENTS, STATS, CONTEXT, USAGE', async ($, on) => {
+test('the cards come in order: AGENTS, STATS, CONTEXT, USAGE', { options: { statusBar: false } }, async ($, on) => {
   world(on, fill(30))
   await startSession($)
   await turnEnd($, USAGE)
@@ -191,7 +191,7 @@ test('the cards come in order: AGENTS, STATS, CONTEXT, USAGE', async ($, on) => 
   expect(headings).toEqual(['AGENTS', 'STATS', 'CONTEXT', 'USAGE'])
 })
 
-test('a section with nothing to show is left out', async ($, on) => {
+test('a section with nothing to show is left out', { options: { statusBar: false } }, async ($, on) => {
   world(on, fill(), [])
   await startSession($)
 
@@ -200,7 +200,7 @@ test('a section with nothing to show is left out', async ($, on) => {
   expect(all).not.toContain('USAGE')
 })
 
-test('the context section follows each measurement, yellow from 50% and red from 75%', async ($, on) => {
+test('the context section follows each measurement, yellow from 50% and red from 75%', { options: { statusBar: false } }, async ($, on) => {
   world(on, fill(10))
   await startSession($)
 
@@ -217,7 +217,7 @@ test('the context section follows each measurement, yellow from 50% and red from
   await ui.unmount()
 })
 
-test('the context thresholds are options', { options: { contextWarnAt: 20, contextDangerAt: 40 } }, async ($, on) => {
+test('the context thresholds are options', { options: { statusBar: false, contextWarnAt: 20, contextDangerAt: 40 } }, async ($, on) => {
   world(on, fill(30))
   await startSession($)
 
@@ -226,7 +226,7 @@ test('the context thresholds are options', { options: { contextWarnAt: 20, conte
   await ui.unmount()
 })
 
-test('with no figure yet the context is counted once, as /context does, and shown with ~', async ($, on) => {
+test('with no figure yet the context is counted once, as /context does, and shown with ~', { options: { statusBar: false } }, async ($, on) => {
   const w = world(on, fill())
   w.live.estimate = 16
   await startSession($)
@@ -237,7 +237,7 @@ test('with no figure yet the context is counted once, as /context does, and show
   expect(all).toContain(' (32000/200000)')
 })
 
-test('the usage section takes the rate limits each response measures', async ($, on) => {
+test('the usage section takes the rate limits each response measures', { options: { statusBar: false } }, async ($, on) => {
   world(on, fill(), [])
   await startSession($)
   await measure($, 12, [{ ...LIMITS[0]!, percentUsed: 91 }])
@@ -248,7 +248,7 @@ test('the usage section takes the rate limits each response measures', async ($,
   await ui.unmount()
 })
 
-test('the usage section adopts a newer reading another session stored', async ($, on) => {
+test('the usage section adopts a newer reading another session stored', { options: { statusBar: false } }, async ($, on) => {
   const w = world(on)
   await startSession($)
   w.store.usageLimits = [{ ...LIMITS[0], percentUsed: 77 }, LIMITS[1]]
@@ -258,7 +258,7 @@ test('the usage section adopts a newer reading another session stored', async ($
   expect(await texts($)).toContain(' 77%')
 })
 
-test('a new session shows the last stored reading before its first response', async ($, on) => {
+test('a new session shows the last stored reading before its first response', { options: { statusBar: false } }, async ($, on) => {
   const w = world(on, fill(), [])
   w.store.usageLimits = [LIMITS[0]]
   w.store.usageAt = NOW - 1000

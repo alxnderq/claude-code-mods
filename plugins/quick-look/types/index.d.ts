@@ -35,6 +35,9 @@ export type Stats = {
   usd: number | null
 }
 
+/** What the bar says of the session's model: its name, the last request's effort, and the tokens at which it compacts. */
+export type Engine = { model: string; effort: string; compactAt: number | null }
+
 /** An agent at work, as the AGENTS card shows it. */
 export type AgentRow = { id: string; name: string; label: string; elapsed: string; tokens: number }
 
@@ -105,6 +108,7 @@ declare module 'claude-code' {
     'quick-look': {
       statusLines: StatusLines
       stats: Stats
+      engine: Engine
       agents: AgentRow[]
       title: string
       contextFill: Fill

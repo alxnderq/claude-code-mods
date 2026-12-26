@@ -28,7 +28,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - [x] T3 (S3, inline): `promptSurface` option and `plum` preset, colors measured on the reference. RED then GREEN. On-screen check by the user pending.
 - [x] T9 (S11, inline): command output block, RED then GREEN. On-screen check by the user pending.
 - [x] T4 (S4, inline): panel cards, RED then GREEN, 205 tests pass. On-screen check by the user pending.
-- [ ] T5 (S5, inline): bottom bar.
+- [x] T5 (S5, inline): bottom bar (`hooks/bar.ts`, option `statusBar`), RED then GREEN, 212 tests pass. CONTEXT and USAGE left the panel. On-screen check by the user pending.
 - [ ] T6 (S6, inline): waiting row and placeholder.
 
 ## Log
@@ -46,3 +46,4 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - 2026-12-26, user on the `panelWidth` option with 48 columns by default: "agregalo"
 - 2026-12-26, user on the command output block, then the panel: "si"
 - 2026-12-26, T4: `panelBackground` now defaults to `transparent`; STATS replaces the Tokens card and is kept with the conversation.
+- 2026-12-26: the user confirmed the panel on screen with a screenshot after "Si se ve bien, sigo con la barra inferior."

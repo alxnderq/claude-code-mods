@@ -1,6 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, On, PluginOptions } from 'claude-code'
 import { agentsSection, pollAgents } from './agents'
+import { barData, barSpans, noteEffort, pollBar } from './bar'
 import { integrationsSection } from './integrations'
 import { contextSection, measureContext, readThresholds, startContextMeter, stopContextMeter } from './meters/context'
 import { countTool, countTurn, startStats, statsSection } from './meters/stats'
@@ -234,6 +235,7 @@ export const readPanelWidth = (options: PluginOptions): number => {
 export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions, tracker: Tracker) => {
   const thresholds = readThresholds(options)
   const width = readPanelWidth(options)
+  const hasBar = options.statusBar !== false
   // What every opening of the panel asks for. A color of the person's own is painted by the panel itself.
   const seat = {
     id: PANE,
@@ -265,9 +267,12 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   on('session.start', async ($, e, next) => {
     // The meters drawn under the status line; one that fails leaves the others and the status line be.
     await Promise.allSettled([startContextMeter($), startStats($), startUsageMeter($, e.isInteractive), pollAgents($)])
+    // Counting the compaction threshold takes a moment: the start does not wait for it.
+    if (hasBar) void pollBar($).catch(() => undefined)
     if (e.isInteractive) {
       $.clock.every(REFRESH_MS, () => {
         void pollAgents($)
+        if (hasBar) void pollBar($).catch(() => undefined)
       })
     }
 
@@ -378,6 +383,40 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   })
 
   // MCP tools may wait behind ToolSearch, where the model sees the name alone: one line says when to use it.
+  if (hasBar) {
+    // The settings hooks carry the effort a request ran at: known from the first tool call, or the turn's end.
+    on('classic.PostToolUse', async ($, e, next) => {
+      if (e.agent_id === undefined) await noteEffort($, e.effort)
+      return next(e)
+    }).catch(($, e, next) => next(e))
+
+    on('classic.Stop', async ($, e, next) => {
+      await noteEffort($, e.effort)
+      return next(e)
+    }).catch(($, e, next) => next(e))
+
+    // The bar takes the status line's row: the branch at the left, the rest at the right.
+    on('ui.render', { component: 'StatusLine' }, async ($, e) => {
+      const { Box, Text } = $.ui.resolve(e)
+      const [data, project] = await Promise.all([barData($), projectStatus($)])
+      const branch = project?.branch ?? ''
+      const room = e.props.columns - (branch ? branch.length + 2 : 0)
+
+      return (
+        <Box flexDirection="row" justifyContent="space-between" width={e.props.columns} gap={2}>
+          <Text bold wrap="truncate-end">
+            {branch}
+          </Text>
+          <Text wrap="truncate-end">
+            {barSpans(data, room, thresholds, theme).map(({ text, ...style }) => (
+              <Text {...style}>{text}</Text>
+            ))}
+          </Text>
+        </Box>
+      )
+    }).catch(($, e, next) => next(e))
+  }
+
   on('classic.UserPromptSubmit', async ($, e, next) => {
     await noteTitle($, e.session_title)
     return next(e)
@@ -505,7 +544,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       boardSection($, theme),
     ])
     const rows = panelRows(lines)
-    const sections = [agents, changesSection(project, theme), stats, context, usage, integrations, board].filter(
+    const sections = [agents, changesSection(project, theme), stats, ...(hasBar ? [] : [context, usage]), integrations, board].filter(
       (section): section is Section => section !== null,
     )
 

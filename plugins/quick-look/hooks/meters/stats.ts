@@ -90,3 +90,8 @@ export async function statsSection($: EngineInterface, theme: Theme): Promise<Se
 
   return { heading: 'STATS', ...(held.usd === null ? {} : { note: `≈ ${money(held.usd)}` }), rows: statsRows(held, theme) }
 }
+
+/** The cost so far, for the bar under the prompt; null where the host keeps none. */
+export async function sessionCost($: EngineInterface): Promise<number | null> {
+  return (await read($, stats)).usd
+}

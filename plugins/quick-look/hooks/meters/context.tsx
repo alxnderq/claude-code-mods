@@ -119,6 +119,11 @@ export async function measureContext($: EngineInterface, e: SessionMeasureInput)
   if (e.changed.includes('context')) await sync($, e.context, true)
 }
 
+/** The fill, for the bar under the prompt. */
+export async function contextFill($: EngineInterface): Promise<Fill> {
+  return read($, percent)
+}
+
 /** The Context section of the panel; nothing while there is neither a figure nor an estimate. */
 export async function contextSection($: EngineInterface, { warnAt, dangerAt }: Thresholds, theme: Theme): Promise<Section | null> {
   const fill = await read($, percent)

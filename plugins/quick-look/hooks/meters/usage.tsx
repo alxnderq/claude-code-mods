@@ -46,7 +46,15 @@ export const until = (ms: number) => {
   return `${Math.floor(hours / 24)}d ${hours % 24}h`
 }
 
-const labelOf = (limit: Limit) => LABELS[limit.kind] ?? limit.kind
+export const labelOf = (limit: Limit) => LABELS[limit.kind] ?? limit.kind
+
+/** Where a window stands at `now`: past its reset it is back to 0%, with no time left to count (null). */
+export const standing = (limit: Limit, now: number): { percent: number; resetsIn: number | null } => {
+  const resetsIn = limit.resetsAt === undefined ? null : Date.parse(limit.resetsAt) - now
+  if (resetsIn !== null && resetsIn <= 0) return { percent: 0, resetsIn: null }
+
+  return { percent: limit.percentUsed, resetsIn }
+}
 
 /**
  * One window as a row of `columns` at most: its label padded to `labelWidth`, a bar of ten
@@ -54,13 +62,11 @@ const labelOf = (limit: Limit) => LABELS[limit.kind] ?? limit.kind
  * is short it gives up the bar, then the reset time. A window past its reset reads 0%.
  */
 export const usageRow = (limit: Limit, now: number, columns: number, labelWidth: number, theme: Theme): Span[] => {
-  const resetsIn = limit.resetsAt === undefined ? undefined : Date.parse(limit.resetsAt) - now
-  const hasReset = resetsIn !== undefined && resetsIn <= 0
-  const percent = hasReset ? 0 : limit.percentUsed
+  const { percent, resetsIn } = standing(limit, now)
   const filled = Math.round((Math.min(Math.max(percent, 0), 100) / 100) * CELLS)
   const label = labelOf(limit).padEnd(labelWidth)
   const used = ` ${Math.round(percent)}%`
-  const reset = resetsIn !== undefined && !hasReset ? ` ↻ ${until(resetsIn)}` : ''
+  const reset = resetsIn !== null ? ` ↻ ${until(resetsIn)}` : ''
 
   const short = widthOf(label + used)
   const fit = [
@@ -145,6 +151,13 @@ export const stopUsageMeter = () => {
 /** At `session.measure`: the windows the response reported. */
 export async function measureUsage($: EngineInterface, rateLimits: readonly SessionRateLimit[]) {
   await remember($, windowsOf(rateLimits))
+}
+
+/** The windows, for the bar under the prompt; reading the tick redraws its countdown. */
+export async function readLimits($: EngineInterface): Promise<Limit[]> {
+  const [all] = await Promise.all([read($, limits), read($, tick)])
+
+  return all
 }
 
 /** The Usage section of the panel, its rows `columns` wide at most; nothing off a subscription. */
