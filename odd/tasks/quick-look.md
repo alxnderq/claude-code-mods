@@ -19,6 +19,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - S11. What a slash command prints is a tool-style block right under its echo; errors keep the red bar. The echo itself is drawn by the engine alone.
 - S12. No scrollbar for the transcript: the engine lets no mod drag it, so the one inherited from openskin is removed, as Claude Code itself has none.
 - S13. The panel's cards have a thin line at the left, a row of padding above and below, and a `▾` title that folds the card on a press.
+- S14. The prompt and the bar under it end where the docked panel starts, and follow its width; option `narrowPrompt`.
 - Out of scope: the Subscriptions box and `alt+u` (dropped by the user), and the better-claude behavior plugins.
 
 ## Tasks
@@ -34,6 +35,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - [x] T10 (S12, inline): scrollbar removed, with its state and tests; RED then GREEN.
 - [x] T11 (S13, inline): card design, RED then GREEN, checked in a virtual terminal.
 - [x] T6 (S6, inline): placeholder and symbol (`hooks/prompt.tsx`), checked in a virtual terminal.
+- [x] T12 (S14, inline): prompt beside the panel, RED then GREEN, checked in a virtual terminal with the panel open and closed.
 
 ## Log
 

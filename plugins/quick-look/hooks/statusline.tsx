@@ -178,6 +178,10 @@ const CARD_CHROME = 1 + 2
 // The Panel tab's cards folded to their title, by heading.
 const folded = atom({ plugin: 'quick-look', key: 'folded' } as const, [] as string[])
 
+// The columns the docked panel is drawn in, for the prompt to leave free; 0 with none docked.
+const docked = atom({ plugin: 'quick-look', key: 'docked' } as const, 0)
+const DOCKED_MS = 250
+
 /** The line down a card's left side: longer than any card, which cuts it. */
 const LINE = Array.from({ length: 200 }, () => '▎').join('\n')
 
@@ -239,6 +243,9 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   const width = readPanelWidth(options)
   const hasBar = options.statusBar !== false
   const symbol = readSymbol(options)
+  const isPromptNarrow = options.narrowPrompt !== false
+  // The width the panel was last drawn in beside the transcript: a render hook cannot write state, so a timer does.
+  let drawnWidth = 0
   // What every opening of the panel asks for. A color of the person's own is painted by the panel itself.
   const seat = {
     id: PANE,
@@ -345,6 +352,18 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       // Edits made outside the session change no input: git is read anyway every GIT_EVERY ticks.
       if (++ticks % GIT_EVERY === 0) void pollProject()
     })
+    // The prompt ends where the panel starts, and takes the width back once the panel is gone.
+    if (isPromptNarrow) {
+      let written = 0
+      await update($, docked, () => 0)
+      $.clock.every(DOCKED_MS, async () => {
+        const isShown = drawnWidth > 0 && (await $.ui.panes().catch(() => [])).some(pane => pane.id === PANE && pane.isPlaced && pane.isShown)
+        const width = isShown ? drawnWidth : 0
+        if (width === written) return
+        written = width
+        await update($, docked, () => width)
+      })
+    }
     // The Git tab follows the repository while it is shown: edits made anywhere show up within GIT_TAB_MS.
     $.clock.every(GIT_TAB_MS, () => {
       void shownPaneTab($).then(tab => (tab === 'git' ? pollGit() : undefined))
@@ -519,7 +538,19 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   // The tab bar, then the tab shown. Panel: the project, then a card per section that has something
   // to show. Summary: the session summary's card, or a dim line without one. Docs: the index's list,
   // then the picked document.
+  // An empty cell beside the prompt: the prompt and what is under it give up its columns.
+  if (isPromptNarrow) {
+    on('ui.render', { component: 'BesidePrompt' }, async ($, e, next) => {
+      const width = Math.min(await read($, docked), e.props.maxColumns)
+      if (width <= 0) return next(e)
+      const { Box } = $.ui.resolve(e)
+
+      return <Box width={width} height={1} />
+    }).catch(($, e, next) => next(e))
+  }
+
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
+    drawnWidth = e.props.placement === 'dock' ? e.props.bodyColumns : 0
     const { Box, Button, Text } = $.ui.resolve(e)
     // The body less each card's bar and padding, and the gutter.
     const columns = Math.max(1, e.props.bodyColumns - CARD_CHROME - GUTTER)

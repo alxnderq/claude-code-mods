@@ -33,6 +33,12 @@
       "description": "The mark before the project's name in the panel. Empty draws none.",
       "default": "✿"
     },
+    "narrowPrompt": {
+      "type": "boolean",
+      "title": "Prompt beside the panel",
+      "description": "The prompt and the bar under it end where the docked status panel starts, instead of running under it. The engine gives up at most a third of the terminal's width.",
+      "default": true
+    },
     "placeholder": {
       "type": "string",
       "title": "Prompt placeholder",
