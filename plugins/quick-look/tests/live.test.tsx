@@ -42,7 +42,7 @@ test('the spinner says what the turn is doing, set in with the replies\' text', 
   }
 })
 
-test('a message over the spinner\'s word is kept, and other surfaces keep their row', async ($, on) => {
+test('a message over the spinner\'s word is kept, and other surfaces keep their row', { options: { terminalOnly: false } }, async ($, on) => {
   engine(on)
   expect((await draw($, 'Spinner', spinner('thinking', 'Compacting'))).line).toBe('engine: Compacting')
   expect((await draw($, 'Spinner', spinner('thinking'), 'desktop')).line).toBe('engine: Sauteing')

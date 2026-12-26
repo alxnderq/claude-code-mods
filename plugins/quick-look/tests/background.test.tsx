@@ -37,7 +37,7 @@ const BAND = {
   gap: 1,
 }
 
-test('a reply is drawn on a band of the default background, with the blocks\' side gutters, on every surface', async $ => {
+test('a reply is drawn on a band of the default background, with the blocks\' side gutters, on every surface', { options: { terminalOnly: false } }, async $ => {
   for (const surface of SURFACES) {
     for (const text of REPLIES) {
       const ui = await $.ui.mount({ ...message(text), surface })
@@ -67,7 +67,7 @@ test('a blank reply background falls back to the default', { options: { backgrou
   await ui.unmount()
 })
 
-test('a reply background of "none" paints nothing but keeps the band\'s layout', { options: { background: 'none' } }, async $ => {
+test('a reply background of "none" paints nothing but keeps the band\'s layout', { options: { terminalOnly: false, background: 'none' } }, async $ => {
   for (const surface of SURFACES) {
     for (const text of REPLIES) {
       const ui = await $.ui.mount({ ...message(text), surface })

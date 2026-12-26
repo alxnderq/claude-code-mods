@@ -43,7 +43,7 @@ const block = async (ui: Drawing) => {
 
 // --- Claude's replies -------------------------------------------------------
 
-test('a shell block is drawn as a framed command between the prose, in a reply band with no bullet, on every surface', async $ => {
+test('a shell block is drawn as a framed command between the prose, in a reply band with no bullet, on every surface', { options: { terminalOnly: false } }, async $ => {
   const text = 'Run this:\n\n```bash\nsudo pacman -Sc\n```\n\nThen tell me.'
 
   for (const surface of SURFACES) {
@@ -94,7 +94,7 @@ test('every shell block of a reply gets its own frame, tilde fences and list ind
   await ui.unmount()
 })
 
-test('a reply with no shell block is drawn as markdown, in a reply band with no bullet', async ($, on) => {
+test('a reply with no shell block is drawn as markdown, in a reply band with no bullet', { options: { terminalOnly: false } }, async ($, on) => {
   on('ui.render', ($, e) => {
     const { Text } = $.ui.resolve(e)
 
@@ -220,7 +220,7 @@ function prompt(text: string, kind: 'composer' | 'bridge' | 'task-notification' 
   }
 }
 
-test("the person's prompt is a full-width block with an accent bar and a row of air around it, on every surface", async ($, on) => {
+test("the person's prompt is a full-width block with an accent bar and a row of air around it, on every surface", { options: { terminalOnly: false } }, async ($, on) => {
   on('ui.render', ($, e) => {
     const { Text } = $.ui.resolve(e)
 
@@ -242,7 +242,7 @@ test("the person's prompt is a full-width block with an accent bar and a row of 
   }
 })
 
-test('user rows that are not the person\'s own prompt keep the engine drawing', async ($, on) => {
+test('user rows that are not the person\'s own prompt keep the engine drawing', { options: { terminalOnly: false } }, async ($, on) => {
   on('ui.render', ($, e) => {
     const { Text } = $.ui.resolve(e)
 
@@ -361,7 +361,7 @@ test('a folded tool group is one tool block; an unfolded one leaves its calls to
   }
 })
 
-test('off the terminal the app fits its tool rows itself: they keep its drawing', async ($, on) => {
+test('off the terminal the app fits its tool rows itself: they keep its drawing', { options: { terminalOnly: false } }, async ($, on) => {
   on('ui.render', ($, e) => {
     const { Text } = $.ui.resolve(e)
 
@@ -385,7 +385,7 @@ const commandOutput = (isErrored: boolean) => ({
   props: { command: 'deploy', args: '', text: 'Error: deploy failed', isErrored },
 })
 
-test("a slash command's output is a tool-barred block right under its echo; its error line an error-barred one", async ($, on) => {
+test("a slash command's output is a tool-barred block right under its echo; its error line an error-barred one", { options: { terminalOnly: false } }, async ($, on) => {
   on('ui.render', ($, e) => {
     const { Text } = $.ui.resolve(e)
 

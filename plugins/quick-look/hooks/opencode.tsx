@@ -141,13 +141,15 @@ const STEP_WORDS = {
 
 /**
  * The OpenCode look for every row but Claude's replies, which `register` draws itself
- * because one hook has to own them (see there).
+ * because one hook has to own them (see there). `isLeftAlone` surfaces keep their own drawing.
  */
-export const registerOpencode = (on: On, theme: Theme) => {
+export const registerOpencode = (on: On, theme: Theme, isLeftAlone: (surface: string) => boolean) => {
   // The person's prompt is drawn whole in every view, so an expanded row loses nothing.
   // A background task's notification is a tool-style block, red when the task failed; ctrl+o
   // shows it whole, as the engine draws it. Other parties' messages keep the engine's drawing.
   on('ui.render', { component: 'UserMessage' }, async ($, e, next) => {
+    if (isLeftAlone(e.surface)) return next(e)
+
     if (e.props.origin.kind === 'task-notification' && !e.props.isExpanded && e.props.text.trim()) {
       const ui = $.ui.resolve(e)
       const { Text } = ui
@@ -200,6 +202,8 @@ export const registerOpencode = (on: On, theme: Theme) => {
   // What a slash command printed, right under its echo, which the engine alone draws. One that
   // threw is an error block.
   on('ui.render', { component: 'CommandOutput' }, async ($, e, next) => {
+    if (isLeftAlone(e.surface)) return next(e)
+
     const ui = $.ui.resolve(e)
     if (!e.props.isErrored) {
       if (!e.props.text.trim()) return next(e)

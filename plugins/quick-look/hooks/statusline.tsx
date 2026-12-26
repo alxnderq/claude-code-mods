@@ -24,7 +24,7 @@ import { boardSection, startNotes, summarySection } from './notes'
 import { changesSection, GIT_EVERY, inputDir, noteTitle, pollTitle, projectStatus, sessionTitle, shortHome, startProject } from './project'
 import { readSymbol } from './prompt'
 import { drawTabBar, drawTabKeys, showTab, shownTab, tabNamed, TABS } from './tabs'
-import { paint, type Theme } from './theme'
+import { readLeftAlone, paint, type Theme } from './theme'
 import type { PanelTab, StatusLines } from '../types'
 
 /**
@@ -261,6 +261,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   const hasBar = options.statusBar !== false
   const symbol = readSymbol(options)
   const isPromptNarrow = options.narrowPrompt !== false
+  const isLeftAlone = readLeftAlone(options)
   const isDividerHidden = options.hideDivider === true
   // The width the panel was last drawn in beside the transcript: a render hook cannot write state, so a timer does.
   let drawnWidth = 0
@@ -533,6 +534,9 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   let isBusy = false
   let lastColumns = 0
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    // Left alone, a surface gets no panel unasked: /panel still opens it.
+    if (isLeftAlone(e.surface)) return next(e)
+
     const columns = e.viewport?.isFullscreen === true ? e.viewport.columns : 0
     const wasDocked = lastColumns >= DOCK_COLUMNS
     if (columns > 0) lastColumns = columns
@@ -584,6 +588,8 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   // A cell beside the prompt, which gives up its columns: empty but for the end of the bar, on the status line's row.
   if (isPromptNarrow) {
     on('ui.render', { component: 'BesidePrompt' }, async ($, e, next) => {
+      if (isLeftAlone(e.surface)) return next(e)
+
       mostBeside = e.props.maxColumns
       const width = Math.min(await read($, docked), e.props.maxColumns)
       if (width <= 0) return next(e)

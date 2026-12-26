@@ -110,7 +110,7 @@ test('a table inside a fence is code, never columns', async $ => {
   }
 })
 
-test('the desktop draws a reply table itself: the reply stays one markdown', async $ => {
+test('the desktop draws a reply table itself: the reply stays one markdown', { options: { terminalOnly: false } }, async $ => {
   const ui = await $.ui.mount({ ...message(TABLE), surface: 'desktop' })
   expect((await ui.findAll({ type: 'Markdown' })).map(node => node.text)).toEqual([TABLE])
   await ui.unmount()

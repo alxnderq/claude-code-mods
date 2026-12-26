@@ -43,6 +43,12 @@ export const readTheme = (options: PluginOptions): Theme => {
  */
 export const paint = (color: string): string | undefined => (/^(none|transparent)$/i.test(color) ? undefined : color)
 
+/**
+ * Whether the mod leaves a surface with its own drawing: every one but the terminal, unless the
+ * `terminalOnly` option is explicitly `false`.
+ */
+export const readLeftAlone = (options: PluginOptions) => (surface: string) => options.terminalOnly !== false && surface !== 'terminal'
+
 /** The two parts of the mod, each one its own switch in the manifest. */
 export type Switches = { opencodeStyle: boolean; commandFrames: boolean }
 

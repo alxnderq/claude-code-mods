@@ -91,7 +91,7 @@ const rows = [
 const mountRow = ($: Engine, row: (typeof rows)[number], surface: (typeof SURFACES)[number]) =>
   $.ui.mount({ plugin: 'quick-look', requestId: 'row-1', ...row, surface } as Parameters<Engine['ui']['mount']>[0])
 
-test('with opencodeStyle off, prompts, tool rows, errors and the turn line keep the engine drawing', { options: { opencodeStyle: false } }, async ($, on) => {
+test('with opencodeStyle off, prompts, tool rows, errors and the turn line keep the engine drawing', { options: { terminalOnly: false, opencodeStyle: false } }, async ($, on) => {
   on('session.model', () => ({ value: 'claude-opus-5-5' }))
   engine(on)
 
@@ -107,7 +107,7 @@ test('with opencodeStyle off, prompts, tool rows, errors and the turn line keep 
   }
 })
 
-test('with opencodeStyle off, a reply with no shell command keeps the engine drawing as it came', { options: { opencodeStyle: false } }, async ($, on) => {
+test('with opencodeStyle off, a reply with no shell command keeps the engine drawing as it came', { options: { terminalOnly: false, opencodeStyle: false } }, async ($, on) => {
   const seen = engine(on)
 
   for (const surface of SURFACES) {
@@ -125,7 +125,7 @@ test('with opencodeStyle off, a reply with no shell command keeps the engine dra
 
 test(
   'with opencodeStyle off, the engine draws the prose of a reply and only its shell commands are framed, lined up with its text',
-  { options: { opencodeStyle: false } },
+  { options: { terminalOnly: false, opencodeStyle: false } },
   async ($, on) => {
     const seen = engine(on)
 
@@ -176,7 +176,7 @@ test('with opencodeStyle off, the system prompt still asks for tagged shell fenc
 
 // --- commandFrames off ------------------------------------------------------------
 
-test('with commandFrames off, a reply is one markdown piece, its shell blocks unframed, in the OpenCode look', { options: { commandFrames: false } }, async ($, on) => {
+test('with commandFrames off, a reply is one markdown piece, its shell blocks unframed, in the OpenCode look', { options: { terminalOnly: false, commandFrames: false } }, async ($, on) => {
   engine(on)
 
   for (const surface of SURFACES) {
@@ -207,7 +207,7 @@ test('with commandFrames off, the prompt still gets its OpenCode block', { optio
 
 // --- both off ---------------------------------------------------------------------
 
-test('with both switches off, the transcript and the system prompt are the engine\'s own', { options: { opencodeStyle: false, commandFrames: false } }, async ($, on) => {
+test('with both switches off, the transcript and the system prompt are the engine\'s own', { options: { terminalOnly: false, opencodeStyle: false, commandFrames: false } }, async ($, on) => {
   on('prompt.compose', () => ({ sections: [{ id: 'intro', text: 'You are Claude Code.', scope: 'shared' as const }] }))
   const seen = engine(on)
 

@@ -4,7 +4,7 @@ import { drawReply, drawSummary, registerOpencode } from './opencode'
 import { registerPrompt } from './prompt'
 import { registerSkin } from './skin'
 import { registerStatusPanel } from './statusline'
-import { readSwitches, readTheme } from './theme'
+import { readLeftAlone, readSwitches, readTheme } from './theme'
 
 export { splitCommands } from './commands'
 export { formatDuration, formatModel } from './opencode'
@@ -16,10 +16,13 @@ const asProse = (text: string): Segment[] => (text.trim() ? [{ kind: 'prose', te
 export const register: Register = (on, options) => {
   const theme = readTheme(options)
   const { opencodeStyle, commandFrames } = readSwitches(options)
+  const isLeftAlone = readLeftAlone(options)
 
   if (commandFrames) {
     on('prompt.compose', async ($, e, next) => {
       const { sections } = await next(e)
+      // Nothing frames the commands where every surface drawing the session is left alone.
+      if (e.surfaces.length > 0 && e.surfaces.every(isLeftAlone)) return { sections }
 
       return { sections: [...sections, SHELL_FENCE_RULE] }
     })
@@ -27,7 +30,7 @@ export const register: Register = (on, options) => {
 
   const copyState: CopyState = { copied: new Set() }
 
-  if (opencodeStyle) registerOpencode(on, theme)
+  if (opencodeStyle) registerOpencode(on, theme, isLeftAlone)
 
   // The status band above the prompt has its own switch, on unless explicitly false.
   if (options.statusPanel !== false) registerStatusPanel(on, theme, options)
@@ -44,6 +47,8 @@ export const register: Register = (on, options) => {
   // The reply and its command frames live in one hook: two mods redrawing the same
   // message have no fixed order, so a separate frame mod could sit beneath and never run.
   on('ui.render', { component: 'AssistantMessage' }, async ($, e, next) => {
+    if (isLeftAlone(e.surface)) return next(e)
+
     const ui = $.ui.resolve(e)
     const copy: CopyContext = { state: copyState, requestId: e.requestId, isClickable: e.viewport?.isFullscreen !== false }
 

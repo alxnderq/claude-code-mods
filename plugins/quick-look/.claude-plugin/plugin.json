@@ -3,6 +3,12 @@
   "version": "0.1.0",
   "description": "A new look for the Claude Code CLI: barred transcript blocks, framed shell commands and a tabbed status panel. A fork of openskin.",
   "userConfig": {
+    "terminalOnly": {
+      "type": "boolean",
+      "title": "Terminal only",
+      "description": "Change nothing outside the terminal: the desktop app keeps its own look, and the panel opens there only when you run /panel. Off draws the transcript and the panel there too.",
+      "default": true
+    },
     "opencodeStyle": {
       "type": "boolean",
       "title": "OpenCode look",

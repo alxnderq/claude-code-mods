@@ -168,7 +168,7 @@ test('the project heads the panel, then the status line rows, then CHANGES with 
   await ui.unmount()
 })
 
-test('in an app the panel has no icon font: no icon, and a painted bar in place of a line of glyphs', async ($, on) => {
+test('in an app the panel has no icon font: no icon, and a painted bar in place of a line of glyphs', { options: { terminalOnly: false } }, async ($, on) => {
   const { clock, state } = world(on)
   state.repo = '/home/test/projects/main-app/.git/worktrees/app\n/home/test/projects/main-app/.git\n/home/test/projects/app\n'
   await startSession($, clock)
