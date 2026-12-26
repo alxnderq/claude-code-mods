@@ -10,6 +10,8 @@ const WRAPPERS = new Set(['sudo', 'doas', 'env', 'command', 'builtin', 'exec', '
 const DECLARES = new Set(['export', 'local', 'declare', 'readonly', 'typeset'])
 /** `find` tests that pick some of what a folder holds; without one it takes all of it. */
 const PICKS = /^-(?:i?name|i?path|i?wholename|i?regex|empty|size|perm|user|group|newer\w*|[acm](?:time|min))$/
+/** The `find` actions that run the words after them, up to `;` or `+`. */
+const RUNS = /^-(?:exec|ok)(?:dir)?$/
 /** Options whose value is a person's name, never a command's. */
 const NAMES_A_USER = new Set(['-u', '-g', '-U', '--user', '--group'])
 /** Git's own options that take the next word as their value. */
@@ -84,6 +86,15 @@ const gitRisk = (words: string[]): string | null => {
   }
 }
 
+/** The text xargs replaces with what it reads (`-I{}`, `-I %`, `-i`, `--replace`); empty when it adds it at the end. */
+const placeholderOf = (options: string[]): string => {
+  for (const [i, option] of options.entries()) {
+    const [, given] = /^(?:-I|-i|--replace=?)(.*)$/s.exec(option) ?? []
+    if (given !== undefined) return given || (option === '-I' ? (options[i + 1] ?? '') : '{}')
+  }
+  return ''
+}
+
 /** What `script` could destroy, each thing said once, in the order it would run. Empty: nothing found. */
 export const findRisks = (script: string, place: Place): string[] => {
   const risks = new Set<string>()
@@ -108,22 +119,33 @@ export const findRisks = (script: string, place: Place): string[] => {
     const args = rest.slice(1)
 
     if (WRAPPERS.has(name)) {
-      let found: string[] = []
       if (name === 'find') {
         const from = args.findIndex(arg => !/^-(?:[HLP]|O\d*)$/.test(arg))
         const paths = from < 0 ? [] : args.slice(from)
         const end = paths.findIndex(arg => /^[-(!]/.test(arg))
         const roots = end < 0 ? paths : paths.slice(0, end)
-        found = (roots.length ? roots : ['.']).map(root => (args.some(arg => PICKS.test(arg)) ? `${root}/{}` : root))
+        const found = (roots.length ? roots : ['.']).map(root => (args.some(arg => PICKS.test(arg)) ? `${root}/{}` : root))
         if (args.includes('-delete')) found.forEach(path => add(deleteRisk(path, scope, place)))
+        args.forEach((arg, i) => {
+          if (!RUNS.test(arg)) return
+          const run = args.slice(i + 1)
+          const stop = run.findIndex(word => word === ';' || word === '+')
+          const inner = stop < 0 ? run : run.slice(0, stop)
+          for (const path of found) visit({ words: inner.map(word => word.replaceAll('{}', path)), files: [], body }, copyScope(scope))
+        })
+        return
       }
       // `watch 'git push'` runs its words as a script.
       const isNamed = (arg: string) => isKnown(baseName(name === 'watch' ? arg.trim().split(/\s/)[0]! : arg))
       const at = args.findIndex((arg, i) => isNamed(arg) && !NAMES_A_USER.has(args[i - 1] ?? ''))
       if (at >= 0 && name === 'watch') return readScript(args.slice(at).join(' '), copyScope(scope), visit)
       if (at < 0) return
-      const inner = args.slice(at).flatMap(arg => (name === 'find' && arg === '{}' ? found : [arg]))
-      return visit({ words: name === 'xargs' ? [...inner, UNKNOWN] : inner, files: [], body }, scope)
+      const inner = args.slice(at)
+      if (name !== 'xargs') return visit({ words: inner, files: [], body }, scope)
+
+      // What xargs reads is unknown: it goes where its placeholder stands, or at the end.
+      const mark = placeholderOf(args.slice(0, at))
+      return visit({ words: mark ? inner.map(word => word.replaceAll(mark, UNKNOWN)) : [...inner, UNKNOWN], files: [], body }, scope)
     }
     if (SHELLS.has(name)) {
       const flag = args.findIndex(arg => hasShort(arg, /c/))

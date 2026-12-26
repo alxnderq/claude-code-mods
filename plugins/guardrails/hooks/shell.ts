@@ -53,6 +53,15 @@ const arithmeticEnd = (text: string, from: number): number => {
   return end < 0 || text.slice(from, end).includes('\n') ? -1 : end + 2
 }
 
+/** Where the `$'…'` opened just before `from` closes: unlike in plain quotes, a backslash escapes there. */
+const closingAnsiQuote = (text: string, from: number): number => {
+  for (let i = from; i < text.length; i++) {
+    if (text[i] === '\\') i++
+    else if (text[i] === "'") return i
+  }
+  return text.length
+}
+
 /** Where the double quote opened just before `from` closes. */
 const closingQuote = (text: string, from: number): number => {
   for (let i = from; i < text.length; i++) {
@@ -70,6 +79,7 @@ const closingParen = (text: string, from: number): number => {
   for (let i = from; i < text.length; i++) {
     const c = text[i]
     if (c === '\\') i++
+    else if (c === '$' && text[i + 1] === "'") i = closingAnsiQuote(text, i + 2)
     else if (c === "'") {
       const end = text.indexOf("'", i + 1)
       if (end < 0) return text.length
@@ -224,7 +234,7 @@ export const readScript = (script: string, scope: Scope, visit: Visit): void => 
       i += 2
     } else if (c === "'" || (c === '$' && after === "'")) {
       const from = i + (c === '$' ? 2 : 1)
-      const found = script.indexOf("'", from)
+      const found = c === '$' ? closingAnsiQuote(script, from) : script.indexOf("'", from)
       const end = found < 0 ? script.length : found
       const text = script.slice(from, end)
       word += c === '$' && text.includes('\\') ? UNKNOWN : text

@@ -86,6 +86,17 @@ const RISKY: [string, RegExp][] = [
   ["watch -n1 'git push --force'", /remote/],
   ['dd if=a.iso of=/dev/$DISK', /disk/],
   ['wipefs -a /dev/sda', /disk/],
+  // Found by the review
+  ['find ~/git -name node_modules -exec rm -rf {} +', /\/home\/me\/git/],
+  ['find ~ -name bash -exec rm -rf {} +', /outside the project/],
+  ['find . -name x -exec echo {} \\; -exec rm -rf /opt/x \\;', /\/opt\/x/],
+  ['find dist /opt -name x -execdir rm -rf {} +', /\/opt/],
+  ['find /opt -name x -exec rm -rf {}/cache \\;', /\/opt/],
+  ["find /opt -name x -exec sh -c 'rm -rf \"{}\"' \\;", /\/opt/],
+  ["ls -d /opt/* | xargs -I{} sh -c 'rm -rf {}'", /cannot tell/],
+  ['ls -d /opt/* | xargs -I % rm -rf %/cache', /cannot tell/],
+  ["git commit -m $'don\\'t crash' && git push --force", /remote/],
+  ["x=$(echo $'a\\'b)'); rm -rf /opt/x", /\/opt\/x/],
   // Git
   ['git push --force', /remote/],
   ['git push -f origin main', /remote/],
@@ -140,6 +151,9 @@ const SAFE = [
   'cd /tmp/work || exit 1; rm -rf ./out',
   "find . -name '*.pyc' -delete",
   "find . -type d -empty -delete",
+  "find . -name x -exec sh -c 'rm -rf \"{}/cache\"' \\;",
+  "find ~ -name git -exec ls {} +",
+  "git commit -m $'don\\'t rm -rf /opt/x'",
 ]
 
 for (const [command, reason] of RISKY) {
