@@ -24,6 +24,7 @@ Do not enable it together with openskin: both draw the same components, and Clau
 - Shell commands get a frame with a `[copy]` button. Other code gets a quieter one named after its language, and tables fit the transcript.
 - A folded run of tool calls says which command or file it was, such as `Ran git log`. For several, it is the engine's count with the last call, or the one that failed. A click still opens it.
 - A result with ten lines of code or more, such as a diff, ends in `▾ hide 45 lines`. A click leaves a row for each file with its lines added and removed, and another brings the code back. `ctrl+o` shows everything, and errors always show whole. Turn `foldResults` on to start with them hidden.
+- The bar beside a tool call is yellow while it runs and red when it failed, with a slightly red background. A folded line turns red when any of its calls failed.
 - A background task's notification is a block, its bar red when the task failed, and the spinner says what the turn is doing.
 
 ## The panel
@@ -108,8 +109,8 @@ Change them in `/config`. A color is a hex, a color name or a Claude Code theme 
 | `accent` | `#f0a6ec` | The bar beside your prompts and the panel's highlights. |
 | `surface` | `#24242c` | Background of tool and error blocks. |
 | `promptSurface` | `#24242c` | Background of your prompts. |
-| `toolBar` | `#55555f` | The bar beside tool calls and cards. |
-| `error` | `#ff6b5b` | The bar beside errors. |
+| `toolBar` | `#55555f` | The bar beside finished tool calls and cards. |
+| `error` | `#ff6b5b` | The bar beside errors and failed tool calls. |
 | `muted` | `#7f7f8a` | Secondary text. |
 | `command` | `bashBorder` | The frame of shell commands. |
 | `background` | `#1c1c22` | The band behind Claude's replies, or `none`. |

@@ -3,7 +3,7 @@ import { drawFence, ENGINE_GUTTER, type CopyContext, type Segment } from './comm
 import { drawGroup } from './groups'
 import { drawResult, isFolded, longResult } from './results'
 import { drawTable, splitTables } from './tables'
-import { paint, type Theme } from './theme'
+import { paint, type Theme, tint } from './theme'
 
 /** The origins of a user row that are the person's own prompt: typed, sent from a phone, or a host app's. */
 const OWN_PROMPT_ORIGINS = new Set(['composer', 'bridge', 'sdk'])
@@ -134,6 +134,23 @@ export const drawSummary = ({ Box }: Pick<Ui, 'Box'>, drawn: RenderChildren) => 
   <Box paddingLeft={TEXT_INDENT - ENGINE_GUTTER}>{drawn}</Box>
 )
 
+/** How a tool row stands. */
+type Standing = 'running' | 'failed' | 'done'
+
+/** A call the person stopped did not fail. */
+const didFail = (call: { isErrored: boolean; isInterrupted: boolean }) => call.isErrored && !call.isInterrupted
+
+/** A tool row's block: its bar yellow at work and red once failed, over a surface a little red; else as any other. */
+const drawTool = (ui: Pick<Ui, 'Box'>, theme: Theme, standing: Standing, air: Air, content: RenderChildren, indent?: number) =>
+  drawBlock(
+    ui,
+    standing === 'failed' ? tint(theme.surface, theme.error) : theme.surface,
+    { running: 'warning', failed: theme.error, done: theme.toolBar }[standing],
+    air,
+    content,
+    indent,
+  )
+
 /** What each step of a turn is called, in place of the engine's random word. */
 const STEP_WORDS = {
   requesting: 'Thinking',
@@ -178,15 +195,16 @@ export const registerOpencode = (on: On, theme: Theme, isLeftAlone: (surface: st
   on('ui.render', { component: 'ToolUse' }, async ($, e, next) => {
     if (e.surface !== 'terminal') return next(e)
 
-    return drawBlock($.ui.resolve(e), theme.surface, theme.toolBar, { above: 1, top: 0, bottom: e.props.isRunning ? 1 : 0 }, await next(e))
+    const standing = e.props.isRunning ? 'running' : didFail(e.props) ? 'failed' : 'done'
+    return drawTool($.ui.resolve(e), theme, standing, { above: 1, top: 0, bottom: e.props.isRunning ? 1 : 0 }, await next(e))
   })
 
   on('ui.render', { component: 'ToolResult' }, async ($, e, next) => {
     if (e.surface !== 'terminal') return next(e)
 
     const ui = $.ui.resolve(e)
-    const draw = (content: RenderChildren) => drawBlock(ui, theme.surface, theme.toolBar, { above: 0, top: 0, bottom: 1 }, content)
     const { tool_use_id: id, output, isErrored, isExpanded } = e.props
+    const draw = (content: RenderChildren) => drawTool(ui, theme, isErrored ? 'failed' : 'done', { above: 0, top: 0, bottom: 1 }, content)
     // An error is always whole, and so is the ctrl+o view.
     const long = isErrored || isExpanded ? null : longResult(id, output)
     // Outside fullscreen no click is heard.
@@ -204,7 +222,7 @@ export const registerOpencode = (on: On, theme: Theme, isLeftAlone: (surface: st
 
     const ui = $.ui.resolve(e)
     const { Text } = ui
-    return drawBlock(ui, theme.surface, theme.toolBar, { above: 0, top: 0, bottom: 1 }, <Text color={theme.muted}>{hint}</Text>)
+    return drawTool(ui, theme, 'running', { above: 0, top: 0, bottom: 1 }, <Text color={theme.muted}>{hint}</Text>)
   })
 
   // An unfolded group draws each call as a ToolUse row, which gets its own block. The line keeps the
@@ -215,7 +233,8 @@ export const registerOpencode = (on: On, theme: Theme, isLeftAlone: (surface: st
     const ui = $.ui.resolve(e)
     const [line, cwd] = await Promise.all([next(e), $.session.cwd().catch(() => '')])
     const isAtWork = e.props.isActive || e.props.calls.some(call => call.isRunning)
-    return drawBlock(ui, theme.surface, theme.toolBar, { ...ROOMY, top: 0 }, drawGroup(ui, theme, e.props, cwd, line), isAtWork ? ENGINE_GUTTER : 0)
+    const standing = isAtWork ? 'running' : e.props.calls.some(didFail) ? 'failed' : 'done'
+    return drawTool(ui, theme, standing, { ...ROOMY, top: 0 }, drawGroup(ui, theme, e.props, cwd, line), isAtWork ? ENGINE_GUTTER : 0)
   })
 
   // What a slash command printed, right under its echo, which the engine alone draws. One that

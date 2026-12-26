@@ -40,6 +40,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - S31. The Panel tab has a TASKS card while there is a plan: how many are done, the step at work and those that wait, with their notes (the next step when none is at work), and how many are left. A press on a step opens the Todo tab.
 - S32. The STATS card also says how many tool calls failed (a refused one is not a failure), how many agents ran with their tokens and estimated cost, and, with two models or more, the tokens of each. Counts kept by an earlier version go on. The engine gives a mod no cost by model.
 - S33. A changes viewer over the whole window, opened with `/changes` or from the CHANGES card: files by group at the left, the picked one's diff at the right, `j`/`k`/click to pick, `r` to read again, esc to close. It only reads.
+- S34. A tool row's bar says how it stands: yellow at work, red over a slightly red surface once failed, the usual one when it went well. A folded line is red when any of its calls failed. A call the person stopped did not fail.
 
 ## Tasks
 
@@ -83,6 +84,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - [x] T31 (S31, inline): RED then GREEN, seen in a real session with a real click.
 - [x] T32 (S32, inline): RED then GREEN, seen in a real session with a foreground agent: two failures counted, the agent's cost as /cost has it. Not seen live: background agents, `/branch`.
 - [x] T33 (S33, inline): tests with the viewer; in a real session, both ways of opening, keys, clicks, scrolling and esc. The clicks on the list failed there first (the diff lay over it) and were fixed. Not seen live: outside fullscreen.
+- [x] T34 (S34, inline): RED then GREEN, the three seen in a real session. Not seen live: a refused call (the engine marks it as failed) and light presets.
 
 ## Log
 
@@ -134,3 +136,4 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - 2026-12-26, user: "realiza el push y genera la documentacion correspondiente para el readme, el mod y demas que consideres necesario", then "Solo ocultar el email": every commit was rewritten with GitHub's private address, so the hashes here are the new ones.
 - 2026-12-26, user: "he notado que en algunos casos las sangrias de los textos y respuestas no son consistentes. puedes validarlo? lo otro, es posible agregar un modo compacto en las secciones que se muestra mucho codigo", then, on having it on by default: "o que por defecto que aparezca como esta, pero tendria la opcion de ocultar lineas o el ctrl+o".
 - 2026-12-26, user, on ideas taken from Gentle Shell's look: "ok, agregalo. mientras tanto para la 2 a la 4 se puede investigar usando algun otro agente en paralelo?" (2: fuller STATS, 3: session topic, 4: wide changes viewer). The topic is already in the PROJECT card.
+- 2026-12-26, user, on how Gentle Shell colors its bars by outcome: "si, agregalo".

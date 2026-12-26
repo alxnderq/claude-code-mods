@@ -57,7 +57,7 @@ test('the hint under a running command goes on with its block, without parenthes
   const { line, texts, boxes } = await draw($, 'ToolProgress', progress('(ctrl+b to run in background)'))
   expect(line).toBe('ctrl+b to run in background')
   expect(texts[0]?.color).toBe(MUTED)
-  expect(bar(boxes)).toBe(TOOL_BAR)
+  expect(bar(boxes)).toBe('warning')
   // Right under the block, which left its own row of air.
   expect(boxes[0]?.marginTop).toBe(0)
 })

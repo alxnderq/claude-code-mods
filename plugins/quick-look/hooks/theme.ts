@@ -43,6 +43,25 @@ export const readTheme = (options: PluginOptions): Theme => {
  */
 export const paint = (color: string): string | undefined => (/^(none|transparent)$/i.test(color) ? undefined : color)
 
+/** How much of the color a tinted surface takes. */
+const TINT = 0.12
+
+const channels = (color: string): number[] | null => {
+  const hex = /^#([\da-f]{3}|[\da-f]{6})$/i.exec(color)?.[1]
+  if (!hex) return null
+  const full = hex.length === 3 ? [...hex].map(digit => digit + digit).join('') : hex
+
+  return [0, 2, 4].map(at => parseInt(full.slice(at, at + 2), 16))
+}
+
+/** `surface` with a little of `color` in it; as it is when either is not a hex, whose channels are not known. */
+export const tint = (surface: string, color: string): string => {
+  const [under, over] = [channels(surface), channels(color)]
+  if (!under || !over) return surface
+
+  return `#${under.map((value, i) => Math.round(value + (over[i]! - value) * TINT).toString(16).padStart(2, '0')).join('')}`
+}
+
 /**
  * Whether the mod leaves a surface with its own drawing: every one but the terminal, unless the
  * `terminalOnly` option is explicitly `false`.
