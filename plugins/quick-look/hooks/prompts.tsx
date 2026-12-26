@@ -1,5 +1,6 @@
 import { atom, read, update } from 'claude-code'
 import type { Elements, EngineInterface } from 'claude-code'
+import { isSame } from './same'
 import type { PromptRow } from '../types'
 import type { Theme } from './theme'
 
@@ -25,9 +26,8 @@ const NOT_OWN =
 
 export const isOwnPrompt = (text: string): boolean => text.trim() !== '' && !NOT_OWN.test(text.trim())
 
-// Whether the conversation may have changed since it was last read, and what was last written.
+// Whether the conversation may have changed since it was last read.
 let isStale = true
-let seen = ''
 
 /** A prompt was sent, a turn ended or another conversation began. */
 export const stalePrompts = () => {
@@ -44,10 +44,7 @@ export async function pollPrompts($: EngineInterface) {
   const rows = messages.flatMap(({ role, text, uuid }) =>
     role === 'user' && uuid && isOwnPrompt(text) ? [{ id: uuid, text: text.replace(/\s+/g, ' ').trim().slice(0, KEPT) }] : [],
   )
-  const now = JSON.stringify(rows)
-  if (now === seen) return
-  seen = now
-  await update($, prompts, () => rows)
+  if (!isSame(await read($, prompts), rows)) await update($, prompts, () => rows)
 }
 
 /**

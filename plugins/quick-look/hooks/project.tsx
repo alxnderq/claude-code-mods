@@ -2,6 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface } from 'claude-code'
 import type { ProjectStatus } from '../types'
 import { iconOn, ICONS } from './icons'
+import { isSame } from './same'
 import type { Section } from './statusline'
 import type { Theme } from './theme'
 
@@ -136,15 +137,10 @@ async function readGit($: EngineInterface, dir: string): Promise<ProjectStatus> 
  */
 export function startProject($: EngineInterface, cwd: string) {
   let dir = cwd
-  let seen = ''
 
   const run = coalesce(async () => {
     const status = await readGit($, dir)
-    const text = JSON.stringify(status)
-    if (text !== seen) {
-      seen = text
-      await update($, project, () => status)
-    }
+    if (!isSame(await read($, project), status)) await update($, project, () => status)
   })
   return (next?: string): Promise<void> => {
     if (next) dir = next

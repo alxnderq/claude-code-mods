@@ -2,6 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { Elements, EngineInterface } from 'claude-code'
 import type { HelperRow, HelperView } from '../types'
 import { formatDuration } from './opencode'
+import { isSame } from './same'
 import type { Theme } from './theme'
 
 /**
@@ -82,10 +83,9 @@ async function readTail($: EngineInterface, id: string) {
   return screen === null ? null : tailOf(screen, TAIL)
 }
 
-// What each terminal said of itself, asked again when it moved on; and what was last written.
+// What each terminal said of itself, asked again when it moved on.
 const details = new Map<string, { at: string; said: Details }>()
 let isBusy = false
-let seen = ''
 
 async function detailsOf($: EngineInterface, terminal: Terminal): Promise<Details> {
   const at = [terminal.state, terminal.status, terminal.turn].join()
@@ -123,11 +123,7 @@ async function readHelpers($: EngineInterface) {
     }),
   )
   const next = { rows, hidden: Math.max(0, all.length - SHOWN) }
-  const text = JSON.stringify(next)
-  if (text !== seen) {
-    seen = text
-    await update($, helpers, () => next)
-  }
+  if (!isSame(await read($, helpers), next)) await update($, helpers, () => next)
 
   // An open one that is still going is read again.
   const view = await read($, opened)

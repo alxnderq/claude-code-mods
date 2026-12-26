@@ -2,6 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { Elements, EngineInterface } from 'claude-code'
 import { CARD_ROWS, type Card, cutStart } from './git'
 import { coalesce } from './project'
+import { isSame } from './same'
 import type { Theme } from './theme'
 import type { DocEntry, DocsIndex, DocsView } from '../types'
 
@@ -231,7 +232,6 @@ export const documentRows = (text: string) => {
  * its mtime moved. The view is written only when it changed; a pick no longer in the index is dropped.
  */
 export function startDocsView($: EngineInterface, home: string, cwd: string) {
-  let seen = ''
   // The picked document as last read, kept while its mtime holds.
   let file: { path: string; mtimeMs: number; rows: string[] | null } | null = null
 
@@ -268,11 +268,7 @@ export function startDocsView($: EngineInterface, home: string, cwd: string) {
       })),
       file: shown,
     }
-    const text = JSON.stringify(next)
-    if (text !== seen) {
-      seen = text
-      await update($, view, () => next)
-    }
+    if (!isSame(await read($, view), next)) await update($, view, () => next)
   })
 }
 

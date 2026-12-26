@@ -6,7 +6,7 @@ import { iconOn, ICONS } from './icons'
 import { integrationsSection } from './integrations'
 import { contextSection, measureContext, readThresholds, startContextMeter, stopContextMeter } from './meters/context'
 import { countTool, countTurn, startStats, statsSection } from './meters/stats'
-import { measureUsage, startUsageMeter, stopUsageMeter, usageSection } from './meters/usage'
+import { measureUsage, startUsageMeter, stopUsageMeter, syncFromStore, usageSection } from './meters/usage'
 import {
   callDocsTool,
   createDocsStore,
@@ -302,6 +302,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   }
   // This session's mark in DOCKED, known once session.start has read the home and session id.
   let dockedMark = ''
+  let isMarked = false
   // The home directory, which the Status card writes as `~`.
   let homeDir = ''
   // The Git tab's reader, known once session.start has run.
@@ -352,17 +353,17 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       Object.assign(docsStore, { home, cwd: projectDir })
       pollDocsView = startDocsView($, home, projectDir)
     }
-    const id = await $.session.id().catch(() => '')
+    let id = await $.session.id().catch(() => '')
     if (!home || !id) return next(e)
     homeDir = home
 
-    const source = `${home}/${SESSIONS}/${id}.json`
+    let source = `${home}/${SESSIONS}/${id}.json`
     const script = `${home}/${SCRIPT}`
     dockedMark = `${home}/${DOCKED}/${id}`
     let seenMtime = -1
     let seenJson = ''
     let isBusy = false
-    const pollNotes = startNotes($, home, projectDir, id)
+    let pollNotes = startNotes($, home, projectDir, id)
     pollProject = startProject($, e.cwd)
     gitView = startGitView($, e.cwd)
     let ticks = 0
@@ -401,10 +402,27 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       }
     }
 
+    // `/clear` and a resume put another conversation in this process, with every value empty and no
+    // `session.start`: the files named after the session are the new one's from here on.
+    const followSession = async () => {
+      const now = await $.session.id().catch(() => '')
+      if (!now || now === id) return
+      id = now
+      source = `${home}/${SESSIONS}/${id}.json`
+      dockedMark = `${home}/${DOCKED}/${id}`
+      isMarked = false
+      seenMtime = -1
+      seenJson = ''
+      pollNotes = startNotes($, home, projectDir, id)
+      void pollProject()
+      await Promise.allSettled([startStats($), syncFromStore($)])
+    }
+
     void refresh()
     void pollProject()
     await pollNotes()
-    $.clock.every(REFRESH_MS, () => {
+    $.clock.every(REFRESH_MS, async () => {
+      await followSession()
       void refresh()
       void pollNotes()
       // Edits made outside the session change no input: git is read anyway every GIT_EVERY ticks.
@@ -412,20 +430,13 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     })
     // The prompt ends where the panel starts, and takes the width back once the panel is gone.
     if (isPromptNarrow) {
-      let written = 0
-      let writtenFooter = 0
       await Promise.all([update($, docked, () => 0), update($, footer, () => 0)])
       $.clock.every(DOCKED_MS, async () => {
         const isShown = drawnWidth > 0 && (await $.ui.panes().catch(() => [])).some(pane => pane.id === PANE && pane.isPlaced && pane.isShown)
         const width = isShown ? drawnWidth : 0
         const columns = lastFooter
-        if (columns !== writtenFooter) {
-          writtenFooter = columns
-          await update($, footer, () => columns)
-        }
-        if (width === written) return
-        written = width
-        await update($, docked, () => width)
+        if ((await read($, footer)) !== columns) await update($, footer, () => columns)
+        if ((await read($, docked)) !== width) await update($, docked, () => width)
       })
     }
     // The Git tab follows the repository while it is shown: edits made anywhere show up within GIT_TAB_MS.
@@ -446,8 +457,11 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   })
 
   on('session.end', ($, e, next) => {
-    stopContextMeter()
-    stopUsageMeter()
+    // `/clear` and a resume end the conversation, not the process: the meters go on with the next one.
+    if (e.reason !== 'clear' && e.reason !== 'resume') {
+      stopContextMeter()
+      stopUsageMeter()
+    }
     return next(e)
   })
 
@@ -570,7 +584,6 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   // Only the fullscreen layout docks a pane beside the transcript; elsewhere a pane
   // would take rows above the prompt, so the status line stays where it is.
   let isOpened = false
-  let isMarked = false
   // Hidden by a terminal narrowed under the dock, until the engine docks the panel again.
   let isHidden = false
   let isBusy = false

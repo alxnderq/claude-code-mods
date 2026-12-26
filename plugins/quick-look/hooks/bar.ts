@@ -130,7 +130,7 @@ export async function pollBar($: EngineInterface) {
   const key = `${id} ${context.window}`
   const held = (await $.state.get({ plugin: 'quick-look', key: 'engine' })).value
 
-  if (key === countedFor && held) return
+  if (key === countedFor && held?.model) return
   countedFor = key
   // `summary` is counted on this machine: it sends no request.
   const breakdown = (await $.session.usage({ breakdown: 'summary' }).catch(() => null))?.context.breakdown

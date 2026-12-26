@@ -41,12 +41,13 @@ export function world(on: On, git: GitAnswer[] = []) {
   const opened: { id: string; focus?: true }[] = []
   const closed: string[] = []
   const open = new Set<string>()
-  const state = { git, projectDir: undefined as string | undefined, hcId: undefined as string | undefined, hc: (_args: string): unknown => undefined }
+  const state = { session: 'session-1', usage: { startedAt: 0, context: { window: 200_000 }, rateLimits: [] } as object, git, projectDir: undefined as string | undefined, hcId: undefined as string | undefined, hc: (_args: string): unknown => undefined }
+  const stored = new Map<string, unknown>()
   const hcRuns: string[] = []
   let writes = 0
   on('env.get', (_$, e) => ({ value: e.name === 'HC_TERMINAL_ID' ? state.hcId : HOME }))
   on('process.hookEnv', () => ({ value: (state.projectDir ? { CLAUDE_PROJECT_DIR: state.projectDir } : {}) as never }))
-  on('session.id', () => ({ value: 'session-1' }))
+  on('session.id', () => ({ value: state.session }))
   on('fs.stat', ($, e) => {
     reads.push(e.path)
     const file = files.get(e.path)
@@ -72,6 +73,19 @@ export function world(on: On, git: GitAnswer[] = []) {
     const answer = state.git.find(({ pattern }) => pattern.test(line))
     return { value: { exitCode: answer?.exitCode ?? 0, stdout: answer?.stdout ?? '', stderr: '' } as never }
   })
+  // What /clear emptied and the mod has not written again: it reads as never written.
+  const known = new Set<string>()
+  const emptied = new Set<string>()
+  on('state.set', async ($, e, next) => {
+    const answer = await next(e)
+    known.add(e.key)
+    emptied.delete(e.key)
+    return answer
+  })
+  on('state.get', async ($, e, next) => {
+    const answer = (await next(e)) as { value?: { value?: unknown; version: number } }
+    return (emptied.has(e.key) ? { value: { version: answer.value?.version ?? 0 } } : answer) as never
+  })
   on('ui.open', ($, e) => {
     opened.push({ ...e })
     open.add(e.id)
@@ -88,9 +102,14 @@ export function world(on: On, git: GitAnswer[] = []) {
     commands.push({ name: e.name, description: e.description })
     return { value: { command: e.name } }
   })
-  on('store.get', () => ({ value: undefined }))
+  on('store.get', (_$, e) => ({ value: stored.get(e.key) }))
+  on('store.set', (_$, e) => {
+    stored.set(e.key, e.value)
+    return { value: undefined } as never
+  })
   on('session.start', ($, e) => ({ cwd: e.cwd }))
-  on('session.usage', () => ({ value: { startedAt: 0, context: { window: 200_000 }, rateLimits: [] } }))
+  on('session.usage', () => ({ value: state.usage as never }))
+  on('session.end', (_$, e) => ({ sessionId: e.sessionId }) as never)
 
   return {
     clock,
@@ -102,6 +121,14 @@ export function world(on: On, git: GitAnswer[] = []) {
     opened,
     closed,
     write: (path: string, text: string) => files.set(path, { text, mtimeMs: ++writes }),
+    /** As /clear leaves the mod: every value empty and another session id, with no `session.start`. */
+    clear: async ($: Engine) => {
+      await $.session.end({ reason: 'clear', sessionId: state.session, resume: {} } as never)
+      for (const key of known) emptied.add(key)
+      state.session = 'session-2'
+      await $.classic.SessionStart({ source: 'clear' })
+      await clock.advance(10_000)
+    },
     remove: (path: string) => files.delete(path),
     /** The person closes a pane (its close mark, or leaving fullscreen takes it away). */
     closePane: (id: string) => {

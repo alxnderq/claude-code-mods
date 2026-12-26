@@ -1,6 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { Elements, EngineInterface } from 'claude-code'
 import { coalesce, runGit, shortHome } from './project'
+import { isSame } from './same'
 import type { Theme } from './theme'
 import type { GitFile, GitGroup, GitPick, GitView } from '../types'
 
@@ -210,17 +211,12 @@ async function readGitView($: EngineInterface, dir: string, pick: GitPick | null
  */
 export function startGitView($: EngineInterface, cwd: string) {
   let dir = cwd
-  let seen = ''
 
   const poll = coalesce(async () => {
     const pick = await read($, picked)
     const next = await readGitView($, dir, pick)
     if (pick && !next.diff) await update($, picked, () => null)
-    const text = JSON.stringify(next)
-    if (text !== seen) {
-      seen = text
-      await update($, view, () => next)
-    }
+    if (!isSame(await read($, view), next)) await update($, view, () => next)
   })
   return {
     poll,

@@ -11,6 +11,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, PluginOptions, SessionContextUsage, SessionMeasureInput, Timer } from 'claude-code'
 import type { Fill } from '../../types'
+import { isSame } from '../same'
 import type { Section, Span } from '../statusline'
 import type { Theme } from '../theme'
 
@@ -52,20 +53,11 @@ export const readThresholds = (options: PluginOptions): Thresholds => ({
 
 // One count at a time: a check that comes while one runs leaves it be.
 let isCounting = false
-let lastFill: Fill = null
 let timer: Timer | undefined
 
-/** Writes the fill when it differs from the one shown (an equal write would redraw for nothing). */
+/** Writes the fill when it differs from the one shown. */
 async function show($: EngineInterface, next: Fill) {
-  if (
-    lastFill?.value === next?.value &&
-    lastFill?.isEstimate === next?.isEstimate &&
-    lastFill?.tokens === next?.tokens &&
-    lastFill?.window === next?.window
-  )
-    return
-  lastFill = next
-  await update($, percent, () => next)
+  if (!isSame(await read($, percent), next)) await update($, percent, () => next)
 }
 
 /**
@@ -78,7 +70,7 @@ async function sync($: EngineInterface, context: SessionContextUsage, canCount: 
     const known = context.tokens === undefined ? {} : { tokens: context.tokens, window: context.window }
     return show($, { value: context.percent, isEstimate: false, ...known })
   }
-  if (lastFill?.isEstimate || !canCount || isCounting) return
+  if ((await read($, percent))?.isEstimate || !canCount || isCounting) return
 
   isCounting = true
   try {
@@ -98,7 +90,6 @@ async function sync($: EngineInterface, context: SessionContextUsage, canCount: 
 export async function startContextMeter($: EngineInterface) {
   timer?.cancel()
   isCounting = false
-  lastFill = null
   await update($, percent, () => null)
   await sync($, (await $.session.usage()).context, false)
   // A resume or a rewind changes the fill without a measurement, so the meter reads the figure

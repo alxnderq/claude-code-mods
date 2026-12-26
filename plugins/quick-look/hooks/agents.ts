@@ -3,6 +3,7 @@ import type { AgentInfo, EngineInterface } from 'claude-code'
 import type { AgentRow } from '../types'
 import { short } from './meters/stats'
 import { formatDuration } from './opencode'
+import { isSame } from './same'
 import type { Section, Span } from './statusline'
 import type { Theme } from './theme'
 
@@ -14,8 +15,6 @@ const agents = atom({ plugin: 'quick-look', key: 'agents' } as const, [] as Agen
 
 const AT_WORK = new Set<AgentInfo['status']>(['pending', 'running', 'waiting'])
 const SHOWN = 4
-
-let seen = ''
 
 /** Reads the agents at work; a host that lists none leaves the card idle. */
 export async function pollAgents($: EngineInterface) {
@@ -29,10 +28,7 @@ export async function pollAgents($: EngineInterface) {
       elapsed: formatDuration(Math.max(0, now - agent.startTime)),
       tokens: agent.tokenCount,
     }))
-  const text = JSON.stringify(rows)
-  if (text === seen) return
-  seen = text
-  await update($, agents, () => rows)
+  if (!isSame(await read($, agents), rows)) await update($, agents, () => rows)
 }
 
 /** Two rows an agent: who and what on one line, then how long and how much. */

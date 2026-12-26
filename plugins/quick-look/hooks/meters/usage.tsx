@@ -102,10 +102,10 @@ async function remember($: EngineInterface, found: Limit[]) {
   await $.store.set(STORE_AT, seenAt) // after the limits, so a reader that sees the new time finds the new limits
 }
 
-/** Adopts the reading another session left in the shared store, when it is newer than ours. */
-async function syncFromStore($: EngineInterface) {
+/** Adopts the reading in the shared store when it is newer than ours, or ours went with a `/clear`. */
+export async function syncFromStore($: EngineInterface) {
   const storedAt = Number(await $.store.get(STORE_AT)) || 0
-  if (storedAt <= seenAt) return
+  if (storedAt <= seenAt && (await read($, limits)).length > 0) return
   const saved = await $.store.get(STORE_LIMITS)
   if (!Array.isArray(saved)) return
   seenAt = storedAt
