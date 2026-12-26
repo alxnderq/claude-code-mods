@@ -140,9 +140,9 @@ test('a document pressed shows its contents under the list, cut to the pane; pre
   expect((await ui.findAll({ type: 'Text', text: /^docs\/architecture\.md$/ })).at(-1)?.props.color).toBe(THEME_DEFAULTS.accent)
   await ui.unmount()
 
-  // 10 rows: the tab bar 1, the list 2 + 2 and the document's border 2 leave 3 rows inside its
+  // 14 rows: the tab bar 1, the list 4 + 2 and the document's card 4 leave 3 rows inside its
   // card: its first two rows, then how many more there are.
-  const short = await texts($, 10)
+  const short = await texts($, 14)
   expect(short).toContain('# Architecture')
   expect(short).not.toContain('One')
   expect(short).toContain('… 8 more lines')

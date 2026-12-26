@@ -127,7 +127,42 @@ test('INTEGRATIONS lists the MCP servers, the ones in trouble first, without the
   expect(many.rows.at(-1)?.[0]?.text).toBe('… 3 more')
 })
 
-test('the panel draws no scrollbar: its buttons are the tabs, and nothing sits over the divider', async $ => {
+test("a press on a card's title folds it to that row, and another opens it again", async ($, on) => {
+  world(on)
+  const pane = {
+    plugin: 'quick-look',
+    component: 'Pane',
+    requestId: 'quick-look-status',
+    surface: 'terminal',
+    props: { title: 'Status', isFocused: false, bodyColumns: 48, placement: 'dock', scroll: { offset: 0, bodyRows: 40 }, view: {} },
+  } as const
+  const drawnTexts = async () => {
+    const ui = await $.ui.mount(pane)
+    const all = (await ui.findAll({ type: 'Text' })).map(text => text.text ?? '')
+    await ui.unmount()
+    return all
+  }
+  const press = async () => {
+    const ui = await $.ui.mount(pane)
+    await ui.press({ key: 'fold:AGENTS' })
+    await ui.unmount()
+  }
+
+  expect(await drawnTexts()).toContain('▾ AGENTS')
+  expect(await drawnTexts()).toContain('none running')
+
+  await press()
+  const folded = await drawnTexts()
+  expect(folded).toContain('▸ AGENTS')
+  expect(folded).toContain('idle')
+  expect(folded).not.toContain('none running')
+  expect(folded).toContain('▾ STATS')
+
+  await press()
+  expect(await drawnTexts()).toContain('none running')
+})
+
+test("the panel draws no scrollbar: its buttons are the tabs and the cards' titles, and nothing sits over the divider", async $ => {
   const ui = await $.ui.mount({
     plugin: 'quick-look',
     component: 'Pane',
@@ -137,7 +172,7 @@ test('the panel draws no scrollbar: its buttons are the tabs, and nothing sits o
   })
   const keys = (await ui.findAll({ type: 'Button' })).map(button => String(button.key))
   expect(keys.length).toBeGreaterThan(0)
-  expect(keys.every(key => key.startsWith('tab:'))).toBe(true)
-  expect((await ui.findAll({ type: 'Box' })).filter(box => box.props.position === 'absolute')).toHaveLength(0)
+  expect(keys.every(key => /^(tab|fold):/.test(key))).toBe(true)
+  expect((await ui.findAll({ type: 'Box' })).filter(box => box.props.position === 'absolute' && Number(box.props.left) < 0)).toHaveLength(0)
   await ui.unmount()
 })

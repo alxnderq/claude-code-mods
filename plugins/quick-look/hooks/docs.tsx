@@ -1,6 +1,6 @@
 import { atom, read, update } from 'claude-code'
 import type { Elements, EngineInterface } from 'claude-code'
-import type { Card } from './git'
+import { CARD_ROWS, type Card } from './git'
 import { coalesce } from './project'
 import type { Theme } from './theme'
 import type { DocEntry, DocsIndex, DocsView } from '../types'
@@ -334,8 +334,7 @@ export function drawDocsTab(
   const cards = [card('§ Docs', list)]
   if (pick === null) return cards
 
-  // The list's card is its rows and its border's two.
-  const room = Math.max(2, rows - (list.length + 2) - 2)
+  const room = Math.max(2, rows - (list.length + CARD_ROWS) - CARD_ROWS)
   const isMissing = current.groups.some(group => group.docs.some(doc => doc.path === pick && doc.isMissing))
   const file = current.file
   let body: JSX.Element[]

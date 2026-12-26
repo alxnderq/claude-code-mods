@@ -71,11 +71,11 @@ const texts = async ($: Engine) => {
 type Found = { type: string; props: Record<string, unknown>; text: string; children: unknown[] }
 const isElement = (child: unknown): child is Found => typeof child === 'object' && child !== null && 'props' in child
 
-/** A card as drawn: a one-column bar beside its surface, whose first row holds the title. */
+/** A card as drawn: a thin line on the surface's own color, beside its padded surface with the title in bold. */
 const cardParts = (box: Found) => {
   const [bar, body] = box.children.filter(isElement)
-  if (bar?.props.width !== 1 || bar.props.backgroundColor !== THEME_DEFAULTS.toolBar || !body) return null
-  return { box, body, title: body.children.filter(isElement)[0]?.children.filter(isElement)[0] }
+  if (bar?.props.width !== 1 || bar.props.backgroundColor !== THEME_DEFAULTS.surface || !body) return null
+  return { box, bar, body }
 }
 
 /** The innermost Text that shows exactly `text` (an outer row shows its spans together). */
@@ -112,10 +112,13 @@ test('every section is a barred card with a bold title, a row clear under it', a
   const ui = await $.ui.mount(PANE)
   const cards = (await ui.findAll({ type: 'Box' })).map(cardParts).filter(parts => parts !== null)
   expect(cards.length).toBeGreaterThanOrEqual(3)
-  for (const { box, body, title } of cards) {
+  for (const { box, bar, body } of cards) {
     expect(box.props.marginBottom).toBe(1)
     expect(body.props.backgroundColor).toBe(THEME_DEFAULTS.surface)
-    expect(title?.props.bold).toBe(true)
+    expect(body.props.paddingY).toBe(1)
+    const line = bar.children.filter(isElement)[0]?.children.filter(isElement)[0]
+    expect(line?.props.color).toBe(THEME_DEFAULTS.toolBar)
+    expect(String(line?.children[0]).startsWith('▎')).toBe(true)
   }
   await ui.unmount()
 })

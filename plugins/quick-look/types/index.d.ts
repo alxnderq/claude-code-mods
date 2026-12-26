@@ -111,6 +111,7 @@ declare module 'claude-code' {
       engine: Engine
       agents: AgentRow[]
       title: string
+      folded: string[]
       contextFill: Fill
       usageLimits: Limit[]
       usageTick: number

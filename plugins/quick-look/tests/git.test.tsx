@@ -194,9 +194,9 @@ test('a file pressed shows its diff, cut to the rows the pane has; pressed again
   expect((await tall.findAll({ type: 'Text', text: /^-Old line$/ })).at(-1)?.props.color).toBe(THEME_DEFAULTS.error)
   await tall.unmount()
 
-  // 32 rows: the tab bar 1, Status 2 + 10, Branches 2 + 6, Log 2 + 5 and the diff's border 2 leave
+  // 40 rows: the tab bar 1, Status 4 + 10, Branches 4 + 6, Log 4 + 5 and the diff's card 4 leave
   // 2 rows inside the diff's card: its first row, then how many more there are.
-  const short = await texts($, 32)
+  const short = await texts($, 40)
   expect(short).toContain('Δ README.md')
   expect(short).toContain('@@ -1,3 +1,6 @@')
   expect(short).not.toContain('-Old line')

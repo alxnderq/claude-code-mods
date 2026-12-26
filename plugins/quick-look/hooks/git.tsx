@@ -244,7 +244,10 @@ export async function gitTabState($: EngineInterface) {
 
 export type GitTabUi = Pick<Elements['terminal'], 'Box' | 'Button' | 'Text'>
 
-/** A card of the panel: its title on the border, its rows inside. */
+/** Rows a card of the panel adds to its body's: its title, the padding above and below, the row clear under it. */
+export const CARD_ROWS = 4
+
+/** A card of the panel: its title, then its rows. */
 export type Card = (title: string, body: JSX.Element[]) => JSX.Element
 
 const GROUPS: { group: GitGroup; label: string }[] = [
@@ -343,9 +346,8 @@ export function drawGitTab(
   const cards = [card('± Status', status), card('⎇ Branches', branches), card('◆ Log', log)]
   if (!pick) return cards
 
-  // Each card is its rows and its border's two.
-  const used = [status, branches, log].reduce((sum, body) => sum + body.length + 2, 0)
-  const room = Math.max(2, rows - used - 2)
+  const used = [status, branches, log].reduce((sum, body) => sum + body.length + CARD_ROWS, 0)
+  const room = Math.max(2, rows - used - CARD_ROWS)
   const diff = current.diff
   let body: JSX.Element[]
   if (!diff || diff.group !== pick.group || diff.path !== pick.path) body = [<Text dimColor>Reading the diff…</Text>]
