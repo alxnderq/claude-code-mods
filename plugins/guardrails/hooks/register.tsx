@@ -35,7 +35,7 @@ const refusal = (risks: Risk[], answer: string | null) => {
 
 /** The parts at risk the heading shows, and the most characters of each: the engine takes 12 rows of 40 columns. */
 const HEADED = 3
-const HEADED_PART = 70
+const HEADED_PART = 60
 
 export const register: Register = on => {
   // The questions waiting for an answer, with the parts at risk as they would run.
@@ -69,11 +69,11 @@ export const register: Register = on => {
     const { Box, Text } = $.ui.resolve(e)
     return (
       <Box flexDirection="column">
-        <Box flexDirection="row" alignItems="stretch">
+        <Box flexDirection="row" alignItems="stretch" marginX={2} marginTop={1}>
           <Box backgroundColor="error">
             <Text> </Text>
           </Box>
-          <Box flexDirection="column" flexGrow={1} flexShrink={1} backgroundColor="userMessageBackground" paddingX={1}>
+          <Box flexDirection="column" flexGrow={1} flexShrink={1} paddingX={2} paddingY={1}>
             <Text bold color="error">
               DESTRUCTIVE COMMAND
             </Text>

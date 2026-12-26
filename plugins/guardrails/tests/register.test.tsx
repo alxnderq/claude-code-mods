@@ -83,12 +83,17 @@ test('of a long command, the part at risk is shown wherever it stands', async ($
 
 // --- The dialog's heading ---------------------------------------------------
 
+/** The boxes of the last heading drawn. */
+let drawn: Record<string, unknown>[] = []
+
 /** What is drawn over the dialog asking `question`, while the person has not answered. */
 const heading = async ($: Engine, question: string, surface: 'terminal' | 'desktop' = 'terminal') => {
   const props = { tool: 'AskUserQuestion', questions: [{ question, header: 'Guardrails', options: [], multiSelect: false }] }
   const ui = await $.ui.mount({ plugin: 'guardrails', component: 'AskUserQuestion', requestId: 'ask', surface, props } as never)
   const texts = (await ui.findAll({ type: 'Text' })).map(({ text, props }) => ({ text, color: props.color }))
+  const boxes = (await ui.findAll({ type: 'Box' })).map(({ props }) => props)
   await ui.unmount()
+  drawn = boxes
   return texts
 }
 
@@ -124,6 +129,13 @@ test('the dialog has a red heading, over the whole question', async ($, on) => {
   expect(texts.some(({ text }) => text === 'git push --force')).toBe(false)
 })
 
+test('it stands apart, in line with the transcript, on the terminal\'s own background', async ($, on) => {
+  await whileAsked($, on, 'git push --force')
+  expect(drawn.some(box => box.marginTop === 1 && box.marginX === 2)).toBe(true)
+  expect(drawn.some(box => box.paddingX === 2 && box.paddingY === 1)).toBe(true)
+  expect(drawn.map(box => box.backgroundColor).filter(Boolean)).toEqual(['error'])
+})
+
 test('it shows what would run once the variables are filled in', async ($, on) => {
   const { texts } = await whileAsked($, on, 'D=/opt/x; ls; rm -rf "$D"')
   expect(texts.some(({ text }) => text === 'rm -rf /opt/x')).toBe(true)
@@ -134,7 +146,8 @@ test('it never grows past what the engine takes', async ($, on) => {
   const { texts } = await whileAsked($, on, many)
   // The bar, the title and three parts at most.
   expect(texts).toHaveLength(5)
-  expect(texts.reduce((rows, { text }) => rows + Math.ceil(text.length / 36), 0)).toBeLessThan(11)
+  // At 40 columns: the margins, the bar and the padding leave 31 for the text; three rows are air.
+  expect(texts.slice(1).reduce((rows, { text }) => rows + Math.ceil(text.length / 31), 3)).toBeLessThanOrEqual(12)
 })
 
 test('other surfaces, and any other question, keep the engine\'s drawing alone', async ($, on) => {
