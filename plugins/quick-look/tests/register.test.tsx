@@ -98,7 +98,9 @@ test('a reply with no shell block is drawn as markdown, in a reply band with no 
   })
 
   for (const surface of SURFACES) {
-    for (const text of ['No commands here.', '```ts\nconst x = 1\n```', '```bash\nnever closed']) {
+    // The terminal frames code (see code.test.tsx); the other surfaces draw it well themselves.
+    const code = surface === 'terminal' ? [] : ['```ts\nconst x = 1\n```']
+    for (const text of ['No commands here.', ...code, '```bash\nnever closed']) {
       const ui = await $.ui.mount({ ...message(text), surface })
 
       expect((await ui.find({ type: 'Markdown' }))?.text).toBe(text)
@@ -144,12 +146,12 @@ test('an untagged fence that opens like a command is framed as one, highlighted 
   }
 })
 
-test('an untagged fence that does not open like a command stays in the prose', async $ => {
+test('an untagged fence that does not open like a command is not framed as one', async $ => {
   const text = 'Output:\n\n```\ntotal 610492\ndrwx------ 1 nh nh 5572 oct 25 .\n```'
   const ui = await $.ui.mount({ ...message(text), surface: 'terminal' })
 
-  expect(await ui.find({ type: 'Code' })).toBeUndefined()
-  expect((await ui.find({ type: 'Markdown' }))?.text).toBe(text)
+  expect((await ui.find({ type: 'Code' }))?.props.language).toBe('text')
+  expect(await ui.find({ type: 'Text', text: /command/ })).toBeUndefined()
   await ui.unmount()
 })
 

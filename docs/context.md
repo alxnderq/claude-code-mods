@@ -65,4 +65,4 @@ A second mod, `plugins/guardrails`, asks before Claude runs a destructive shell 
 
 ## Next step
 
-None agreed: every task in `odd/tasks/quick-look.md` is closed. Not redrawn yet: `CodeBlock` and `Welcome`.
+None agreed: every task in `odd/tasks/quick-look.md` is closed. Not redrawn yet: `Welcome`. Code blocks need no `CodeBlock` hook: a reply is already split at its fences (`hooks/commands.tsx`).

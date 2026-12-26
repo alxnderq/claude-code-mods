@@ -27,6 +27,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - Out of scope: the Subscriptions box and `alt+u` (dropped by the user), and the better-claude behavior plugins.
 - S19. A background task's notification is a tool-style block, its bar the error color when the task failed. The spinner starts where the replies' text does and says what the turn is doing, keeping the engine's time and tokens. The permission mode's label stays the engine's: no mod can redraw it.
 - S20. `ctrl+b to run in background` goes on with the block of the call it belongs to.
+- S21. On the terminal, every other fenced block of a reply has a frame like the commands' one, quieter, named after its language (`text` when it has none), with its `[copy]`. Open, empty and indented fences stay in the markdown.
 
 ## Tasks
 
@@ -56,6 +57,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - [x] T18 (S19, inline): notifications and spinner, RED then GREEN, both seen in a real session.
 
 - [x] T19 (S20, inline): the background hint, RED then GREEN, seen in a real session.
+- [x] T20 (S21, inline): code frames, RED then GREEN, seen in a real reply.
 
 ## Log
 
@@ -92,3 +94,4 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - 2026-12-26, user: "que mas se puede editar o personalizar en claude code?", then "si" to restyling the permission mode, the notices and the spinner. A probe mod showed that the engine never hands over the mode's label, so that part was removed.
 - 2026-12-26, user, asked whether the seven tasks with a pending on-screen check look right: "si, estan bien. cierralo". Every task is closed.
 - 2026-12-26, user: "queda alguna sugerencia para mejora visual?", then "si" to the question dialog and the background hint. The dialog's heading lives in `guardrails`.
+- 2026-12-26, user: "ok, que otra mejora visual queda pendiente?", then "si" to framing the code blocks.

@@ -19,7 +19,7 @@ export const SHELL_FENCE_RULE = {
 /** The engine's own gutter in front of a row it draws (its bullet column). */
 export const ENGINE_GUTTER = 2
 
-export type Segment = { kind: 'prose'; text: string } | { kind: 'command'; code: string; language: string }
+export type Segment = { kind: 'prose'; text: string } | { kind: 'command' | 'code'; code: string; language: string }
 
 const OPENING_FENCE = /^( {0,3})(`{3,}|~{3,})[ \t]*([^\s`~]*)/
 
@@ -33,9 +33,10 @@ const stripIndent = (line: string, indent: number) => line.replace(new RegExp(`^
 
 /**
  * Splits a reply's markdown into prose and shell commands. Only closed fences whose
- * language is a shell become commands; every other fence stays in the prose as written.
+ * language is a shell become commands. With `withCode`, the other fences become code, but for an
+ * empty one and an indented one, which may belong to a list; the rest stays in the prose as written.
  */
-export const splitCommands = (text: string): Segment[] => {
+export const splitCommands = (text: string, withCode = false): Segment[] => {
   const lines = text.split('\n')
   const segments: Segment[] = []
   let prose: string[] = []
@@ -60,12 +61,15 @@ export const splitCommands = (text: string): Segment[] => {
     const body = lines.slice(i + 1, close)
     const isUntaggedCommand = language === '' && LOOKS_LIKE_COMMAND.test(body.find(l => l.trim()) ?? '')
 
-    if (SHELL_LANGUAGES.has(language) || isUntaggedCommand) {
+    const isCommand = SHELL_LANGUAGES.has(language) || isUntaggedCommand
+    const isCode = withCode && open[1] === '' && body.some(l => l.trim())
+
+    if (isCommand || isCode) {
       flushProse()
       segments.push({
-        kind: 'command',
+        kind: isCommand ? 'command' : 'code',
         code: body.map(l => stripIndent(l, open[1]!.length)).join('\n'),
-        language: language || 'bash',
+        language: language || (isCommand ? 'bash' : 'text'),
       })
     } else {
       prose.push(line, ...body, lines[close]!)
@@ -111,6 +115,7 @@ export async function pressCopy(
   address: string,
   text: string,
   surface: Parameters<EngineInterface['ui']['copy']>[0]['surface'],
+  what: 'command' | 'code' = 'command',
 ) {
   let reason = 'the clipboard did not answer'
   try {
@@ -128,41 +133,44 @@ export async function pressCopy(
   } catch {
     // Keep the generic reason.
   }
-  $.ui.toast(`Could not copy the command: ${reason}`)
+  $.ui.toast(`Could not copy the ${what}: ${reason}`)
 }
 
 /**
- * A shell command in its round frame, labelled `❯ command`, highlighted in its language. With a
+ * A shell command in its round frame, labelled `❯ command`, highlighted in its language; other code
+ * has a quieter one, labelled with the language, so a command still stands out. With a
  * `copy` context, a `[copy]` button sits over the right end of the top border: an absolutely
  * positioned sibling after the bordered Box (a Box clips its children to its inside, see the
  * panel's cards), so it paints over the border without moving the frame's content.
  */
-export function drawCommand(
+export function drawFence(
   { Box, Text, Code, Button }: CommandUi,
   $: CopyEngine,
   theme: Theme,
-  command: Extract<Segment, { kind: 'command' }>,
+  block: Exclude<Segment, { kind: 'prose' }>,
   key?: string,
   copy?: CopyContext,
 ) {
-  const address = `copy:${key ?? 'command'}`
+  const address = `copy:${key ?? block.kind}`
   const memory = copy && `${copy.requestId}:${address}`
   const isCopied = memory !== undefined && copy!.state.copied.has(memory)
 
+  const isCommand = block.kind === 'command'
+
   return (
     <Box key={key} flexDirection="column">
-      <Box flexDirection="column" borderStyle="round" borderColor={theme.command} paddingX={1}>
-        <Text color={theme.command} bold>
-          ❯ command
+      <Box flexDirection="column" borderStyle="round" borderColor={isCommand ? theme.command : theme.toolBar} paddingX={1}>
+        <Text color={isCommand ? theme.command : theme.muted} bold={isCommand}>
+          {isCommand ? '❯ command' : block.language}
         </Text>
-        <Code source={command.code} language={command.language} />
+        <Code source={block.code} language={block.language} />
       </Box>
       {copy?.isClickable && (
         <Box position="absolute" top={0} right={2}>
           <Button
             key={address}
             plain
-            onPress={press => pressCopy($, copy.state, memory!, command.code, press.surface)}
+            onPress={press => pressCopy($, copy.state, memory!, block.code, press.surface, block.kind)}
           >
             <Text color={isCopied ? theme.accent : theme.muted}>{isCopied ? 'copied' : '[copy]'}</Text>
           </Button>
@@ -194,7 +202,7 @@ export async function drawFramedCommands(
         </Box>
       ) : (
         <Box key={`command:${i}`} flexDirection="column" paddingLeft={ENGINE_GUTTER} marginTop={1}>
-          {drawCommand(ui, $, theme, segment, `command:${i}`, copy)}
+          {drawFence(ui, $, theme, segment, `command:${i}`, copy)}
         </Box>
       ),
     ),

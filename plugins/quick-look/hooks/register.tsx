@@ -50,7 +50,7 @@ export const register: Register = (on, options) => {
     if (opencodeStyle) {
       if (e.props.isSummary) return drawSummary(ui, await next({ ...e, props: { ...e.props, isFirstOfReply: false } }))
 
-      const segments = commandFrames ? splitCommands(e.props.text) : asProse(e.props.text)
+      const segments = commandFrames ? splitCommands(e.props.text, e.surface === 'terminal') : asProse(e.props.text)
 
       return drawReply(ui, $, theme, segments, copy, e.surface === 'terminal')
     }

@@ -84,16 +84,27 @@ test('cells follow the header: escaped pipes are text, short rows are padded, ex
   await ui.unmount()
 })
 
-test('what only looks like a table stays the engine markdown: no delimiter row, inside a fence, in a quote or a list', async $ => {
+test('what only looks like a table stays the engine markdown: no delimiter row, in a quote or a list', async $ => {
   for (const text of [
     'a | b\nc | d',
-    '```text\n| A | B |\n|---|---|\n| 1 | 2 |\n```',
-    '```\n```ts\n| A | B |\n|---|---|\n| 1 | 2 |\n```',
+    '```text\n| A | B |\n|---|---|\n| 1 | 2 |',
     '> | A | B |\n> |---|---|\n> | 1 | 2 |',
     '- item\n\n    | A | B |\n    |---|---|\n    | 1 | 2 |',
   ]) {
     const ui = await $.ui.mount({ ...message(text), surface: 'terminal' })
     expect((await ui.findAll({ type: 'Markdown' })).map(node => node.text)).toEqual([text])
+    expect(cells(await ui.findAll({ type: 'Box' }))).toEqual([])
+    await ui.unmount()
+  }
+})
+
+test('a table inside a fence is code, never columns', async $ => {
+  for (const [open, source] of [
+    ['```text', '| A | B |\n|---|---|\n| 1 | 2 |'],
+    ['```', '```ts\n| A | B |\n|---|---|\n| 1 | 2 |'],
+  ]) {
+    const ui = await $.ui.mount({ ...message(`${open}\n${source}\n\`\`\``), surface: 'terminal' })
+    expect((await ui.find({ type: 'Code' }))?.text).toBe(source)
     expect(cells(await ui.findAll({ type: 'Box' }))).toEqual([])
     await ui.unmount()
   }

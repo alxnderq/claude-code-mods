@@ -1,5 +1,5 @@
 import type { Elements, EngineInterface, On, RenderChildren } from 'claude-code'
-import { drawCommand, ENGINE_GUTTER, type CopyContext, type Segment } from './commands'
+import { drawFence, ENGINE_GUTTER, type CopyContext, type Segment } from './commands'
 import { drawTable, splitTables } from './tables'
 import { paint, type Theme } from './theme'
 
@@ -110,7 +110,7 @@ export function drawReply(
       gap={1}
     >
       {segments.flatMap((segment, i) => {
-        if (segment.kind === 'command') return [drawCommand(ui, $, theme, segment, `command:${i}`, copy)]
+        if (segment.kind !== 'prose') return [drawFence(ui, $, theme, segment, `${segment.kind}:${i}`, copy)]
         if (!tables) return [<ui.Markdown key={`prose:${i}`} text={segment.text} />]
 
         return splitTables(segment.text).map((piece, j) =>

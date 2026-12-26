@@ -11,8 +11,8 @@
     },
     "commandFrames": {
       "type": "boolean",
-      "title": "Shell command frames",
-      "description": "Frame the shell commands in Claude's replies and ask Claude to tag every command fence with its shell. Off leaves commands as plain code blocks.",
+      "title": "Command and code frames",
+      "description": "Frame the shell commands and code blocks in Claude's replies and ask Claude to tag every command fence with its shell. Off leaves both as plain code blocks.",
       "default": true
     },
     "statusPanel": {
