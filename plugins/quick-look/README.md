@@ -32,7 +32,7 @@ Do not enable it together with openskin: both draw the same components, and Clau
 
 | Tab | Key | What it shows |
 | --- | --- | --- |
-| Panel | `p` | The project, the agents at work, uncommitted changes, the session's turns, tokens and estimated cost, and the MCP servers. |
+| Panel | `p` | The project, the step of the plan at work, the agents running, uncommitted changes, the session's turns, tokens and estimated cost, and the MCP servers. |
 | Prompts | `r` | What you sent, newest first. Press one to go back to it. |
 | Files | `f` | The files Claude changed in this session, committed or not. |
 | Git | `g` | Status, branches and the last commits, read only. Press a file to see its diff. |
@@ -44,6 +44,8 @@ Do not enable it together with openskin: both draw the same components, and Clau
 ### Todo
 
 ![The Todo tab, with three steps done and one waiting](../../docs/images/quick-look-todo.png)
+
+The Panel tab has a short version: what is done, the step at work and how many are left. Press that step to open this tab.
 
 Claude keeps this list by itself in work of three steps or more, through a tool the mod gives it. You can also ask: "add to the todo: update the changelog".
 

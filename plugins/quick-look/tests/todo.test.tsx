@@ -136,3 +136,43 @@ test('a conversation that goes on, as after a compaction, is handed its open lis
   await call($, { action: 'update', number: 1, status: 'done' })
   expect(await context()).not.toContain('as it stands')
 })
+
+test('the Panel tab says what is done, at work and left, and a press on a task opens the Todo tab', async ($, on) => {
+  const { clock } = session(on)
+  await startSession($, clock)
+  expect(await texts($)).not.toContain('TASKS')
+
+  await call($, { action: 'write', tasks: [{ title: 'Read', status: 'done' }, { title: 'Plan', status: 'done' }, ...three.slice(1), { title: 'Ship', status: 'blocked', note: 'waiting for a yes' }, { title: 'Tell' }] })
+  const all = await texts($)
+  for (const text of ['TASKS', '2 of 6', '2 done', 'Write the tab', 'writing tests', 'Ship', 'waiting for a yes', '2 to do']) expect(all).toContain(text)
+  for (const text of ['Read', 'Plan', 'Commit', 'Tell']) expect(all).not.toContain(text)
+
+  await press($, 'task:2')
+  const opened = await texts($)
+  for (const text of ['TODO', 'Read', 'Commit']) expect(opened).toContain(text)
+  expect(opened).not.toContain('TASKS')
+})
+
+test('with nothing at work the card says the next step, and a finished list just its count', async ($, on) => {
+  const { clock } = session(on)
+  await startSession($, clock)
+  await call($, { action: 'write', tasks: [{ title: 'Read', status: 'done' }, { title: 'Commit' }, { title: 'Tell' }] })
+  const all = await texts($)
+  for (const text of ['1 done', 'Commit', '1 to do']) expect(all).toContain(text)
+  expect(all).not.toContain('Tell')
+
+  await call($, { action: 'write', tasks: [{ title: 'Read', status: 'done' }] })
+  const done = await texts($)
+  expect(done).toContain('1 done')
+  expect(done.filter(text => text.endsWith('to do'))).toEqual([])
+})
+
+test('the tasks card folds apart from the Todo tab', async ($, on) => {
+  const { clock } = session(on)
+  await startSession($, clock)
+  await call($, { action: 'write', tasks: three })
+  await press($, 'fold:TASKS')
+  expect(await texts($)).not.toContain('Write the tab')
+  await press($, 'tab:todo')
+  expect(await texts($)).toContain('Write the tab')
+})

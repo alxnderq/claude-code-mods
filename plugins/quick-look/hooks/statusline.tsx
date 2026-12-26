@@ -37,7 +37,7 @@ import {
   TODO_TOOL_NAME,
   TODO_TOOL_SCHEMA,
   todoHintOf,
-  todoRows,
+  taskRows, todoRows,
 } from './todo'
 import { readLeftAlone, paint, type Theme } from './theme'
 import type { PanelTab, StatusLines } from '../types'
@@ -677,7 +677,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       sessionTitle($),
       read($, folded),
       shownTab($),
-      todoRows({ Box, Text }, $, theme),
+      todoRows({ Box, Button, Text }, $, theme),
       gitTabState($),
       docsTabState($),
       agentsSection($, theme),
@@ -797,7 +797,9 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       // The pane's body less the tab bar's two rows and the clear one under them.
       body = drawDocsTab({ Box, Button, Text }, $, theme, docs, e.props.scroll.bodyRows - 3, columns, card, pollDocs)
     } else {
-      body = [...(header.length > 0 ? [card('PROJECT', header)] : []), ...sections.map(section => (section === agents ? drawAgents(section) : drawSection(section)))]
+      // The plan's step at work, whole in the Todo tab.
+      const tasks = await taskRows({ Box, Button, Text }, $, theme, () => showTab($, 'todo'))
+      body = [...(header.length > 0 ? [card('PROJECT', header)] : []), ...(tasks ? [card('TASKS', tasks.rows, tasks.note)] : []), ...sections.map(section => (section === agents ? drawAgents(section) : drawSection(section)))]
     }
 
     return (

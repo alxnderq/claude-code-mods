@@ -156,21 +156,30 @@ export async function openTodo($: EngineInterface): Promise<string[]> {
 
 const MARKS: Record<TodoTask['status'], string> = { pending: '○', in_progress: '◐', blocked: '⊘', done: '✓' }
 
-/** The card's rows; null with no list. */
-export async function todoRows({ Box, Text }: Pick<Elements['terminal'], 'Box' | 'Text'>, $: EngineInterface, theme: Theme) {
-  const tasks = await read($, plan)
-  if (tasks.length === 0) return null
-  const colors = { pending: theme.muted, in_progress: theme.accent, blocked: theme.error, done: 'green' }
+type RowUi = Pick<Elements['terminal'], 'Box' | 'Text' | 'Button'>
 
-  const rows = tasks.map(({ title, status, note }, i) => (
+/** A task: its mark, its title, and the note of one that goes on or waits. `onPress` makes the title a button. */
+const taskRow = ({ Box, Text, Button }: RowUi, theme: Theme, { title, status, note }: TodoTask, i: number, onPress?: () => Promise<void>) => {
+  const colors = { pending: theme.muted, in_progress: theme.accent, blocked: theme.error, done: 'green' }
+  const name = (
+    <Text wrap="wrap" bold={status === 'in_progress'} {...(status === 'done' ? { color: theme.muted } : {})}>
+      {title}
+    </Text>
+  )
+
+  return (
     <Box key={`todo:${i}`} flexDirection="row">
       <Box width={2} flexShrink={0}>
         <Text color={colors[status]}>{MARKS[status]}</Text>
       </Box>
       <Box flexDirection="column" flexShrink={1}>
-        <Text wrap="wrap" bold={status === 'in_progress'} {...(status === 'done' ? { color: theme.muted } : {})}>
-          {title}
-        </Text>
+        {onPress ? (
+          <Button key={`task:${i}`} plain onPress={onPress}>
+            {name}
+          </Button>
+        ) : (
+          name
+        )}
         {note && status !== 'done' ? (
           <Text wrap="wrap" color={theme.muted}>
             {note}
@@ -178,6 +187,43 @@ export async function todoRows({ Box, Text }: Pick<Elements['terminal'], 'Box' |
         ) : null}
       </Box>
     </Box>
-  ))
-  return { rows, note: `${countDone(tasks)} of ${tasks.length}` }
+  )
+}
+
+const noteOf = (tasks: readonly TodoTask[]) => `${countDone(tasks)} of ${tasks.length}`
+
+/** The Todo tab's card: every task; null with no list. */
+export async function todoRows(ui: RowUi, $: EngineInterface, theme: Theme) {
+  const tasks = await read($, plan)
+  if (tasks.length === 0) return null
+
+  return { rows: tasks.map((task, i) => taskRow(ui, theme, task, i)), note: noteOf(tasks) }
+}
+
+/**
+ * The Panel tab's card: how many are done, those at work or waiting (the next one when there are
+ * none) and how many are left. A press on a task runs `onPress`. null with no list.
+ */
+export async function taskRows(ui: RowUi, $: EngineInterface, theme: Theme, onPress: () => Promise<void>) {
+  const tasks = await read($, plan)
+  if (tasks.length === 0) return null
+
+  const { Text } = ui
+  const at = tasks.flatMap(({ status }, i) => (status === 'in_progress' || status === 'blocked' ? [i] : []))
+  const next = tasks.findIndex(({ status }) => status === 'pending')
+  const shown = tasks.some(({ status }) => status === 'in_progress') || next < 0 ? at : [...at, next].sort((a, b) => a - b)
+  const done = countDone(tasks)
+  const left = tasks.length - done - shown.length
+  const count = (mark: string, color: string, text: string) => (
+    <Text>
+      <Text color={color}>{mark}</Text> <Text color={theme.muted}>{text}</Text>
+    </Text>
+  )
+  const rows = [
+    ...(done > 0 ? [count(MARKS.done, 'green', `${done} done`)] : []),
+    ...shown.map(i => taskRow(ui, theme, tasks[i]!, i, onPress)),
+    ...(left > 0 ? [count(MARKS.pending, theme.muted, `${left} to do`)] : []),
+  ]
+
+  return { rows, note: noteOf(tasks) }
 }
