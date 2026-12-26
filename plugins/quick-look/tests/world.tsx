@@ -42,9 +42,10 @@ export function world(on: On, git: GitAnswer[] = []) {
   const opened: { id: string; focus?: true }[] = []
   const closed: string[] = []
   const open = new Set<string>()
-  const state = { git, projectDir: undefined as string | undefined }
+  const state = { git, projectDir: undefined as string | undefined, hcId: undefined as string | undefined, hc: (_args: string): unknown => undefined }
+  const hcRuns: string[] = []
   let writes = 0
-  on('env.get', () => ({ value: HOME }))
+  on('env.get', (_$, e) => ({ value: e.name === 'HC_TERMINAL_ID' ? state.hcId : HOME }))
   on('process.hookEnv', () => ({ value: (state.projectDir ? { CLAUDE_PROJECT_DIR: state.projectDir } : {}) as never }))
   on('session.id', () => ({ value: 'session-1' }))
   on('fs.stat', ($, e) => {
@@ -59,6 +60,13 @@ export function world(on: On, git: GitAnswer[] = []) {
   })
   on('process.run', ($, e) => {
     const argv = [...e.argv]
+    if (argv[0] === 'hc') {
+      const args = argv.slice(1).join(' ')
+      hcRuns.push(args)
+      const said = state.hc(args)
+      const stdout = typeof said === 'string' ? said : said === undefined ? '' : JSON.stringify(said)
+      return { value: { exitCode: said === undefined ? 1 : 0, stdout, stderr: '' } as never }
+    }
     if (argv[0] !== 'git') return { value: { exitCode: 0, stdout: '', stderr: '' } as never }
     gitRuns.push(argv)
     const line = argv.join(' ')
@@ -89,6 +97,7 @@ export function world(on: On, git: GitAnswer[] = []) {
     clock,
     state,
     gitRuns,
+    hcRuns,
     reads,
     commands,
     opened,

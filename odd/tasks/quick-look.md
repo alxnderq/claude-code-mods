@@ -33,6 +33,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - S24. A Prompts tab lists the prompts the person sent, numbered, newest first; a press takes the transcript to that prompt. The tabs stay in sight while a tab scrolls.
 - S25. On the terminal a folded run of tool calls says what it did: a single call that went well by its command or file; otherwise the engine's count, then the last call that failed or else the last one. A click still opens it, and nothing shown before is hidden.
 - S26. A Files tab lists the files Claude changed in the session, committed or not, latest first, with lines added and removed and whether each is new or deleted. Files only read are left out: shell commands do not report them.
+- S27. The AGENTS card also lists the agents the terminal started with `hc run`: those still open first, then the latest closed, six at most, each with its program, how it stands and how long it was open. A press shows its task and the end of its screen. Outside `hc` nothing changes and nothing is run.
 
 ## Tasks
 
@@ -67,7 +68,8 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - [x] T22 (S23, inline, 2e3450e): the option, RED then GREEN; not confirmed on the app's screen.
 - [x] T23 (S24, inline, ed19d15): the Prompts tab, seen in a real session with a real click.
 - [x] T24 (S25, inline, 0c05268): the folded group's line, RED then GREEN, seen in a real session with a real click.
-- [x] T25 (S26, inline): the Files tab, RED then GREEN, seen in real sessions with Opus and Sonnet and after `/clear`.
+- [x] T25 (S26, inline, c76e86f): the Files tab, RED then GREEN, seen in real sessions with Opus and Sonnet and after `/clear`.
+- [x] T26 (S27, inline): agents started with `hc`, RED then GREEN, seen live with probe terminals and with a real session's list. An agent at work or blocked was seen in tests only.
 
 ## Log
 
@@ -112,3 +114,4 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - 2026-12-26, user, with a screenshot of the scrolled Prompts tab: "el titulo del tab se pierde cuando bajo el scroll".
 - 2026-12-26, user, asked about other ideas in community mods: "ok" to quieter tools, then "si" to saying which command or file a folded line was, as Claude Code already folds them. The idea of the last call comes from NahumLitvin/prismantis; no code was taken.
 - 2026-12-26, user: "sigamos con las otras ideas", then "sii" to the Files tab and "ok" to listing changed files only.
+- 2026-12-26, user: "uso otros agentes (gentle shell, antigravity, opencode) usando herdr-app (hc run interactivo) como medio para esto, y claude como orquestador. me ayudaria esta vista a mi forma de trabajo?", then "si, hazlo" to listing them in AGENTS.

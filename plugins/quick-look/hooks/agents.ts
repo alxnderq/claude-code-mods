@@ -44,6 +44,11 @@ export const agentRows = (rows: readonly AgentRow[], theme: Theme): Span[][] => 
   ...(rows.length > SHOWN ? [[{ text: `… ${rows.length - SHOWN} more`, color: theme.muted }]] : []),
 ]
 
+/** How many are at work. */
+export async function countAgents($: EngineInterface) {
+  return (await read($, agents)).length
+}
+
 export async function agentsSection($: EngineInterface, theme: Theme): Promise<Section> {
   const rows = await read($, agents)
   if (rows.length === 0) return { heading: 'AGENTS', note: 'idle', rows: [[{ text: 'none running', color: theme.muted }]] }

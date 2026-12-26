@@ -1,6 +1,6 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, On, PluginOptions } from 'claude-code'
-import { agentsSection, pollAgents } from './agents'
+import { agentsSection, countAgents, pollAgents } from './agents'
 import { type BarData, barData, barSpans, noteEffort, pollBar, splitSpans } from './bar'
 import { iconOn, ICONS } from './icons'
 import { integrationsSection } from './integrations'
@@ -25,6 +25,7 @@ import { changesSection, GIT_EVERY, inputDir, noteTitle, pollTitle, projectStatu
 import { readSymbol } from './prompt'
 import { drawTabBar, drawTabKeys, showTab, shownTab, tabNamed, TABS } from './tabs'
 import { fileRows, noteFiles, pollFiles, staleFiles } from './files'
+import { helperRows, pollHelpers } from './helpers'
 import { pollPrompts, promptRows, stalePrompts } from './prompts'
 import { readLeftAlone, paint, type Theme } from './theme'
 import type { PanelTab, StatusLines } from '../types'
@@ -324,6 +325,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
         void pollPrompts($).catch(() => undefined)
         void pollFiles($).catch(() => undefined)
         void pollAgents($)
+        void pollHelpers($).catch(() => undefined)
         void pollTitle($).catch(() => undefined)
         if (hasBar) void pollBar($).catch(() => undefined)
       })
@@ -633,7 +635,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     const { Box, Button, Text } = $.ui.resolve(e)
     // The body less each card's bar, padding and indent, and the gutter.
     const columns = Math.max(1, e.props.bodyColumns - CARD_CHROME - INDENT - GUTTER)
-    const [lines, project, title, closed, tab, summary, git, docs, agents, stats, context, usage, integrations, board, sent] = await Promise.all([
+    const [lines, project, title, closed, tab, summary, git, docs, agents, stats, context, usage, integrations, board, sent, started, atWork] = await Promise.all([
       read($, statusLines),
       projectStatus($),
       sessionTitle($),
@@ -649,6 +651,8 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       integrationsSection($, theme),
       boardSection($, theme),
       promptRows({ Button, Text }, $, theme, columns),
+      helperRows({ Button, Text }, $, theme, columns),
+      countAgents($),
     ])
     const rows = panelRows(lines)
     const sections = [agents, changesSection(project, theme, e.surface), stats, ...(hasBar ? [] : [context, usage]), integrations, board].filter(
@@ -707,6 +711,14 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     }
     const drawSection = ({ heading, note, rows: body, wrap }: Section) => card(heading, body.map(row => drawRow(row, wrap)), note)
 
+    // Claude's own agents, then those started with `hc`; its own alone while there are none.
+    const drawAgents = (section: Section) => {
+      if (started.rows.length === 0) return drawSection(section)
+      const count = atWork + started.atWork
+
+      return card(section.heading, [...(atWork > 0 ? section.rows.map(row => drawRow(row)) : []), ...started.rows], count > 0 ? `${count} at work` : 'idle')
+    }
+
     // The top of the Panel tab, a row each: the project, the worktree when in one, the directory and
     // the session's title, then the status line's rows, one per part.
     const fact = (glyph: string, color: string, text: JSX.Element, wrap: 'wrap' | 'truncate-end' | 'truncate-start' = 'truncate-end') => {
@@ -749,7 +761,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       // The pane's body less the tab bar's two rows and the clear one under them.
       body = drawDocsTab({ Box, Button, Text }, $, theme, docs, e.props.scroll.bodyRows - 3, columns, card, pollDocs)
     } else {
-      body = [...(header.length > 0 ? [card(null, header)] : []), ...sections.map(drawSection)]
+      body = [...(header.length > 0 ? [card(null, header)] : []), ...sections.map(section => (section === agents ? drawAgents(section) : drawSection(section)))]
     }
 
     return (

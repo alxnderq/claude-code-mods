@@ -38,6 +38,19 @@ export type Stats = {
 /** What the bar says of the session's model: its name, the last request's effort, and the tokens at which it compacts. */
 export type Engine = { model: string; effort: string; compactAt: number | null }
 
+/** An agent this terminal started with `hc run`: its address, how it stands, how long it has been open. */
+export type HelperRow = {
+  id: string
+  name: string
+  program: string
+  mark: 'working' | 'blocked' | 'waiting' | 'failed' | 'closed'
+  elapsed: string
+  title: string
+}
+
+/** The one opened in the card and the end of its screen. */
+export type HelperView = { id: string; lines: string[] }
+
 /** A file a tool call changed: the call's id, the file's absolute path and the lines it added and removed. */
 export type FileChange = { id: string; path: string; added: number; removed: number; state?: 'new' | 'deleted' }
 
@@ -119,6 +132,8 @@ declare module 'claude-code' {
       stats: Stats
       engine: Engine
       agents: AgentRow[]
+      helpers: { rows: HelperRow[]; hidden: number }
+      helperView: HelperView | null
       prompts: PromptRow[]
       fileChanges: FileChanges
       title: string
