@@ -7,7 +7,6 @@ import { THEME_DEFAULTS } from '../hooks/theme'
 const HOME = '/home/test'
 const PROJECT = `${HOME}/.cache/refined-claude-code/projects/-home-test-projects-app`
 const BOARD = `${PROJECT}/session-1/board.md`
-const SUMMARY = `${PROJECT}/session-1/summary.md`
 
 const PANE = {
   plugin: 'quick-look',
@@ -58,7 +57,7 @@ const texts = async ($: Engine) => {
 }
 
 test("both files are in the session's folder, under the project's slug", async () => {
-  expect(notePaths(HOME, '/home/test/projects/app', 'session-1')).toEqual({ board: BOARD, summary: SUMMARY })
+  expect(notePaths(HOME, '/home/test/projects/app', 'session-1')).toEqual({ board: BOARD })
 })
 
 test('a board line: done struck through and dim, pending plain, waiting marked in the accent', async () => {
@@ -75,15 +74,14 @@ test('a board line: done struck through and dim, pending plain, waiting marked i
   ])
 })
 
-test('the Panel tab draws the board, one row per line, and the Summary tab the summary wrapped', async ($, on) => {
+test('the Panel tab draws the board, one row per line', async ($, on) => {
   const { write } = world(on)
   write(BOARD, '✓ Parser written\n○ Add tests\n\n◇ Pick a name\n')
-  write(SUMMARY, 'The goal was a parser for the config files, and it is written and tested.\n')
   await startSession($)
 
   const ui = await $.ui.mount(PANE)
   const all = (await ui.findAll({ type: 'Text' })).map(text => text.text)
-  expect(all.filter(text => ['▾ BOARD', '1 of 3', '▾ SUMMARY'].includes(text ?? ''))).toEqual(['▾ BOARD', '1 of 3'])
+  expect(all.filter(text => ['▾ BOARD', '1 of 3'].includes(text ?? ''))).toEqual(['▾ BOARD', '1 of 3'])
   expect((await ui.findAll({ type: 'Text', text: /^(Parser written|Add tests|Pick a name)$/ })).map(text => text.text)).toEqual([
     'Parser written',
     'Add tests',
@@ -91,34 +89,26 @@ test('the Panel tab draws the board, one row per line, and the Summary tab the s
   ])
   expect((await ui.findAll({ type: 'Text', text: /^Parser written$/ })).at(-1)?.props).toMatchObject({ strikethrough: true, dimColor: true })
   expect((await ui.findAll({ type: 'Text', text: /^◇$/ })).at(-1)?.props.color).toBe(THEME_DEFAULTS.accent)
-  await ui.press({ key: 'tab:summary' })
-  expect((await ui.findAll({ type: 'Text' })).map(text => text.text)).toContain('▾ SUMMARY')
-  const summary = (await ui.findAll({ type: 'Text', text: /^The goal was a parser/ }))[0]
-  expect(summary?.props.wrap).toBe('wrap')
   await ui.unmount()
 })
 
 test("another session's files and the old per-project and per-session files are not drawn", async ($, on) => {
   const { write } = world(on)
   write(`${PROJECT}/session-0/board.md`, '○ Another session\n')
-  write(`${PROJECT}/session-0/summary.md`, 'Another session summary.\n')
   write(`${HOME}/.cache/refined-claude-code/board/-home-test-projects-app.md`, '○ The old project board\n')
-  write(`${HOME}/.cache/refined-claude-code/summaries/session-1.md`, 'The old session summary.\n')
   await startSession($)
 
   const all = await texts($)
   expect(all.some(text => text?.startsWith('▾ BOARD'))).toBe(false)
-  expect(all).not.toContain('▾ SUMMARY')
 })
 
 test('an absent or empty file draws no section', async ($, on) => {
   const { write } = world(on)
-  write(SUMMARY, '  \n')
+  write(BOARD, '  \n')
   await startSession($)
 
   const all = await texts($)
   expect(all.some(text => text?.startsWith('▾ BOARD'))).toBe(false)
-  expect(all).not.toContain('▾ SUMMARY')
 })
 
 test('a file that changes is drawn again, and one removed takes its section away', async ($, on) => {
@@ -128,7 +118,6 @@ test('a file that changes is drawn again, and one removed takes its section away
   expect(await texts($)).toContain('Add tests')
 
   write(BOARD, '✓ Add tests\n○ Ship it\n')
-  write(SUMMARY, 'Tests are in.\n')
   await clock.advance(1500)
   const after = await texts($)
   expect(after).toContain('Ship it')
@@ -138,12 +127,4 @@ test('a file that changes is drawn again, and one removed takes its section away
   await clock.advance(1500)
   const gone = await texts($)
   expect(gone.some(text => text?.startsWith('▾ BOARD'))).toBe(false)
-
-  const ui = await $.ui.mount(PANE)
-  await ui.press({ key: 'tab:summary' })
-  expect((await ui.findAll({ type: 'Text' })).map(text => text.text)).toContain('Tests are in.')
-  await ui.unmount()
-  remove(SUMMARY)
-  await clock.advance(1500)
-  expect(await texts($)).not.toContain('▾ SUMMARY')
 })

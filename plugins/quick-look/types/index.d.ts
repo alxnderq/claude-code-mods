@@ -38,6 +38,9 @@ export type Stats = {
 /** What the bar says of the session's model: its name, the last request's effort, and the tokens at which it compacts. */
 export type Engine = { model: string; effort: string; compactAt: number | null }
 
+/** A step of Claude's plan; a note says what goes on or what it waits for. */
+export type TodoTask = { title: string; status: 'pending' | 'in_progress' | 'blocked' | 'done'; note?: string }
+
 /** An agent this terminal started with `hc run`: its address, how it stands, how long it has been open. */
 export type HelperRow = {
   id: string
@@ -73,8 +76,8 @@ export type Fill = { value: number; isEstimate: boolean; tokens?: number; window
 /** One rate-limit window of the subscription, as the last API response reported it. */
 export type Limit = { kind: string; percentUsed: number; resetsAt?: string }
 
-/** The status panel's tab shown: the cards, the prompts sent, the Git view, the session summary or the project's docs. */
-export type PanelTab = 'panel' | 'prompts' | 'files' | 'git' | 'summary' | 'docs'
+/** The status panel's tab shown: the cards, the prompts sent, the Git view, Claude's plan or the project's docs. */
+export type PanelTab = 'panel' | 'prompts' | 'files' | 'git' | 'todo' | 'docs'
 
 /** Where a file of the Git tab stands: staged in the index, changed in the work tree, or untracked. */
 export type GitGroup = 'staged' | 'unstaged' | 'untracked'
@@ -144,7 +147,7 @@ declare module 'claude-code' {
       usageLimits: Limit[]
       usageTick: number
       board: BoardLines
-      summary: string
+      plan: TodoTask[]
       project: ProjectStatus | null
       tab: PanelTab
       gitView: GitView | null

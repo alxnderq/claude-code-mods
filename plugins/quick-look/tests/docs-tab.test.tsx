@@ -2,7 +2,7 @@ import { expect, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import type { On } from 'claude-code'
 import { THEME_DEFAULTS } from '../hooks/theme'
-import { CWD, HOME, pane, press, startSession, SUMMARY, texts, typed, world } from './world'
+import { BOARD, CWD, HOME, pane, press, startSession, texts, typed, world } from './world'
 
 /** The project's docs index. */
 const INDEX = `${HOME}/.cache/refined-claude-code/projects/-home-test-projects-app/docs.json`
@@ -46,16 +46,16 @@ const inOrder = (all: string[], wanted: string[]) =>
 /** How often the Docs tab read the index. */
 const indexReads = (reads: string[]) => reads.filter(path => path === INDEX).length
 
-test('the tab bar gets a last tab, Docs, after Summary, with the letter d', async ($, on) => {
+test('the tab bar gets a last tab, Docs, after Todo, with the letter d', async ($, on) => {
   const { clock } = docsWorld(on)
   await startSession($, clock)
 
   const ui = await $.ui.mount(pane())
   const buttons = (await ui.findAll({ type: 'Button' })).filter(button => String(button.props.key).startsWith('tab:'))
-  expect(buttons.map(button => button.props.key)).toEqual(['tab:panel', 'tab:prompts', 'tab:files', 'tab:git', 'tab:summary', 'tab:docs'])
-  expect(buttons.map(button => button.props.label)).toEqual(['Panel', 'Prompts', 'Files', 'Git', 'Summary', 'Docs'])
+  expect(buttons.map(button => button.props.key)).toEqual(['tab:panel', 'tab:prompts', 'tab:files', 'tab:git', 'tab:todo', 'tab:docs'])
+  expect(buttons.map(button => button.props.label)).toEqual(['Panel', 'Prompts', 'Files', 'Git', 'Todo', 'Docs'])
   const keys = (await ui.findAll({ type: 'Button' })).filter(button => String(button.props.key).startsWith('key:'))
-  expect(keys.map(button => button.props.hotkey)).toEqual(['p', 'r', 'f', 'g', 's', 'd'])
+  expect(keys.map(button => button.props.hotkey)).toEqual(['p', 'r', 'f', 'g', 't', 'd'])
   await ui.unmount()
 })
 
@@ -64,7 +64,7 @@ test('/panel docs opens the panel on the Docs tab with the keys, and names every
   await startSession($, clock)
 
   const { text } = await $.command.run(typed('docs'))
-  expect(text).toBe('Status panel opened on Docs: p, r, f, g, s and d switch tabs while it has the keys.')
+  expect(text).toBe('Status panel opened on Docs: p, r, f, g, t and d switch tabs while it has the keys.')
   await clock.advance(100)
   expect(opened).toEqual([{ id: 'quick-look-status', title: 'Status', columns: 48, backgroundColor: 'transparent', focus: true }])
   expect(await texts($)).toContain('No documents yet: Claude adds them with the docs tool.')
@@ -74,15 +74,15 @@ test('started again from a subdirectory, as a plugin reload can, the index and t
   const { clock, write, state } = docsWorld(on)
   state.projectDir = CWD
   write(INDEX, JSON.stringify({ groups: ['Notes'], docs: [{ path: 'NOTES.md', group: 'Notes' }] }))
-  write(SUMMARY, 'Where we are.')
+  write(BOARD, '○ Where we are\n')
   await $.session.start({ cwd: `${CWD}/plugins/one`, surface: 'terminal', isInteractive: true })
   await clock.advance(1500)
 
   await openDocs($)
   await clock.advance(0)
   expect((await texts($)).some(text => text.startsWith('NOTES.md'))).toBe(true)
-  await press($, 'tab:summary')
-  expect(await texts($)).toContain('Where we are.')
+  await press($, 'tab:panel')
+  expect(await texts($)).toContain('Where we are')
 })
 
 test('the unknown-tab message and the help text name docs', async ($, on) => {
@@ -90,8 +90,8 @@ test('the unknown-tab message and the help text name docs', async ($, on) => {
   await startSession($, clock)
 
   const { text } = await $.command.run(typed('logs'))
-  expect(text).toBe('No tab "logs": /panel opens the panel, /panel panel, /panel prompts, /panel files, /panel git, /panel summary or /panel docs opens it on that tab.')
-  expect(commands.find(command => command.name === 'panel')?.description).toBe('Open the status panel beside the transcript; /panel panel, prompts, files, git, summary or docs opens it on that tab')
+  expect(text).toBe('No tab "logs": /panel opens the panel, /panel panel, /panel prompts, /panel files, /panel git, /panel todo or /panel docs opens it on that tab.')
+  expect(commands.find(command => command.name === 'panel')?.description).toBe('Open the status panel beside the transcript; /panel panel, prompts, files, git, todo or docs opens it on that tab')
 })
 
 test('/panel git still opens on the Git tab', async ($, on) => {
@@ -99,7 +99,7 @@ test('/panel git still opens on the Git tab', async ($, on) => {
   await startSession($, clock)
 
   const { text } = await $.command.run(typed('git'))
-  expect(text).toBe('Status panel opened on Git: p, r, f, g, s and d switch tabs while it has the keys.')
+  expect(text).toBe('Status panel opened on Git: p, r, f, g, t and d switch tabs while it has the keys.')
   await clock.advance(100)
   expect(gitRuns.some(argv => argv.includes('rev-parse'))).toBe(true)
   expect(await texts($)).not.toContain('No documents yet: Claude adds them with the docs tool.')

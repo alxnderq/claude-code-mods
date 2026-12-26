@@ -54,7 +54,7 @@ test('while another tab is shown, the Git tab reads no git, and stops once left'
   const shown = tabReads(gitRuns)
   expect(shown).toBe(2)
 
-  await press($, 'tab:summary')
+  await press($, 'tab:todo')
   await clock.advance(2500 * 4)
   expect(tabReads(gitRuns)).toBe(shown)
 })

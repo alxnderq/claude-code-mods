@@ -20,13 +20,25 @@ import {
   startDocsView,
 } from './docs'
 import { cutStart, drawGitTab, gitTabState, startGitView } from './git'
-import { boardSection, startNotes, summarySection } from './notes'
+import { boardSection, startNotes } from './notes'
 import { changesSection, GIT_EVERY, inputDir, noteTitle, pollTitle, projectStatus, sessionTitle, shortHome, startProject } from './project'
 import { readSymbol } from './prompt'
 import { drawTabBar, drawTabKeys, showTab, shownTab, tabNamed, TABS } from './tabs'
 import { fileRows, noteFiles, pollFiles, staleFiles } from './files'
 import { helperRows, pollHelpers } from './helpers'
 import { pollPrompts, promptRows, stalePrompts } from './prompts'
+import {
+  callTodoTool,
+  clearFinishedTodo,
+  openTodo,
+  remindTodo,
+  TODO_TOOL,
+  TODO_TOOL_DESCRIPTION,
+  TODO_TOOL_NAME,
+  TODO_TOOL_SCHEMA,
+  todoHintOf,
+  todoRows,
+} from './todo'
 import { readLeftAlone, paint, type Theme } from './theme'
 import type { PanelTab, StatusLines } from '../types'
 
@@ -40,9 +52,9 @@ import type { PanelTab, StatusLines } from '../types'
  * Under the project's name the panel draws its cards: the agents (`./agents`), the changes
  * (`./project`), the meters of `./meters/` (stats, context fill, subscription usage) and the MCP
  * servers (`./integrations`). Their hooks are registered here: a module takes one hook per event.
- * Last come the board and the session summary of `./notes`, polled on the same timer.
+ * Last comes the board of `./notes`, polled on the same timer.
  * Over the cards runs a tab bar (`./tabs`): Panel holds the cards, Git the repository (`./git`),
- * Summary the session summary, Docs the project's docs index (`./docs`), which Claude keeps through
+ * Todo Claude's plan, which it keeps through a tool (`./todo`), Docs the project's docs index (`./docs`), which Claude keeps through
  * the `docs` tool.
  *
  * Each card is a thin line beside a padded surface, its title on the first row with a note at the
@@ -333,6 +345,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
 
     // A session whose host takes no tools keeps the rest of the panel.
     await $.tool.register({ name: DOCS_TOOL_NAME, description: DOCS_TOOL_DESCRIPTION, inputSchema: DOCS_TOOL_SCHEMA }).catch(() => undefined)
+    await $.tool.register({ name: TODO_TOOL_NAME, description: TODO_TOOL_DESCRIPTION, inputSchema: TODO_TOOL_SCHEMA }).catch(() => undefined)
 
     const [home, projectDir] = await Promise.all([$.env.get('HOME'), readProjectDir($, e.cwd)])
     if (home) {
@@ -426,7 +439,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
 
     await $.command.register({
       name: 'panel',
-      description: 'Open the status panel beside the transcript; /panel panel, prompts, files, git, summary or docs opens it on that tab',
+      description: 'Open the status panel beside the transcript; /panel panel, prompts, files, git, todo or docs opens it on that tab',
     })
 
     return next(e)
@@ -445,6 +458,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
 
   on('prompt.submit', ($, e, next) => {
     stalePrompts()
+    void clearFinishedTodo($).catch(() => undefined)
     return next(e)
   })
 
@@ -454,14 +468,17 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     return next(e)
   })
 
+  // The settings hooks carry the effort a request ran at, which the bar shows: known from the first tool
+  // call, or the turn's end. A call is also when Claude can be reminded of a todo list left alone.
+  on('classic.PostToolUse', async ($, e, next) => {
+    if (e.agent_id !== undefined) return next(e)
+    if (hasBar) await noteEffort($, e.effort)
+    const [result, reminder] = await Promise.all([next(e), remindTodo($, e.tool_name).catch(() => [])])
+    return reminder.length > 0 ? { ...result, additionalContext: [...(result.additionalContext ?? []), ...reminder] } : result
+  }).catch(($, e, next) => next(e))
+
   // MCP tools may wait behind ToolSearch, where the model sees the name alone: one line says when to use it.
   if (hasBar) {
-    // The settings hooks carry the effort a request ran at: known from the first tool call, or the turn's end.
-    on('classic.PostToolUse', async ($, e, next) => {
-      if (e.agent_id === undefined) await noteEffort($, e.effort)
-      return next(e)
-    }).catch(($, e, next) => next(e))
-
     on('classic.Stop', async ($, e, next) => {
       await noteEffort($, e.effort)
       return next(e)
@@ -501,15 +518,21 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     staleFiles()
     await noteTitle($, e.session_title)
     const result = await next(e)
-    return { ...result, additionalContext: [...(result.additionalContext ?? []), docsHintOf(DOCS_TOOL)] }
+    return { ...result, additionalContext: [...(result.additionalContext ?? []), docsHintOf(DOCS_TOOL), todoHintOf(TODO_TOOL), ...(await openTodo($).catch(() => []))] }
   }).catch(($, e, next) => next(e))
 
-  // The docs tool is answered here: a module takes one hook per event. A tool call that completed may
+  // The docs and todo tools are answered here: a module takes one hook per event. A tool call that completed may
   // have changed the repository, the index or a document: the tab shown reads again at once, without
   // holding the call's result. Should this hook fail, the call settles as it would without it.
   on('tool.call', async ($, e, next) => {
     void countTool($).catch(() => undefined)
-    const result = e.tool === DOCS_TOOL ? { result: await callDocsTool($, docsStore, e as Record<string, unknown>) } : await next(e)
+    const input = e as Record<string, unknown>
+    const result =
+      e.tool === DOCS_TOOL
+        ? { result: await callDocsTool($, docsStore, input) }
+        : e.tool === TODO_TOOL
+          ? { result: await callTodoTool($, input) }
+          : await next(e)
     void noteFiles($, e.tool_use_id, (result as { result?: unknown }).result).catch(() => undefined)
     if (MAY_CHANGE_GIT.has(e.tool)) void pollProject()
     const tab = await shownPaneTab($)
@@ -527,7 +550,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
 
     const tab = tabNamed(e.args)
     if (tab === null) {
-      return { text: `No tab "${e.args.trim()}": /panel opens the panel, /panel panel, /panel prompts, /panel files, /panel git, /panel summary or /panel docs opens it on that tab.` }
+      return { text: `No tab "${e.args.trim()}": /panel opens the panel, /panel panel, /panel prompts, /panel files, /panel git, /panel todo or /panel docs opens it on that tab.` }
     }
 
     await showTab($, tab)
@@ -602,7 +625,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   })
 
   // The tab bar, then the tab shown. Panel: the project, then a card per section that has something
-  // to show. Summary: the session summary's card, or a card that says there is none. Prompts: a row per prompt sent. Files: a row per file changed. Docs: the index's list,
+  // to show. Todo: a row per step of Claude's plan. Prompts: a row per prompt sent. Files: a row per file changed. Docs: the index's list,
   // then the picked document.
   // A cell beside the prompt, which gives up its columns: empty but for the end of the bar, on the status line's row.
   if (isPromptNarrow) {
@@ -635,13 +658,13 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     const { Box, Button, Text } = $.ui.resolve(e)
     // The body less each card's bar, padding and indent, and the gutter.
     const columns = Math.max(1, e.props.bodyColumns - CARD_CHROME - INDENT - GUTTER)
-    const [lines, project, title, closed, tab, summary, git, docs, agents, stats, context, usage, integrations, board, sent, started, atWork] = await Promise.all([
+    const [lines, project, title, closed, tab, plan, git, docs, agents, stats, context, usage, integrations, board, sent, started, atWork] = await Promise.all([
       read($, statusLines),
       projectStatus($),
       sessionTitle($),
       read($, folded),
       shownTab($),
-      summarySection($),
+      todoRows({ Box, Text }, $, theme),
       gitTabState($),
       docsTabState($),
       agentsSection($, theme),
@@ -747,8 +770,8 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     const fill = background === undefined ? {} : { backgroundColor: background, minHeight: e.props.scroll.bodyRows }
 
     let body: JSX.Element[]
-    if (tab === 'summary') {
-      body = [summary ? drawSection(summary) : card(null, [<Text dimColor>No summary yet: /summ writes one.</Text>])]
+    if (tab === 'todo') {
+      body = [plan ? card('TODO', plan.rows, plan.note) : card(null, [<Text dimColor>No tasks yet: Claude lists the steps of longer work here.</Text>])]
     } else if (tab === 'prompts') {
       body = [sent ? card('PROMPTS', sent.rows, sent.note) : card(null, [<Text dimColor>No prompts yet.</Text>])]
     } else if (tab === 'files') {

@@ -3,8 +3,8 @@ import type { Elements, EngineInterface } from 'claude-code'
 import type { PanelTab } from '../types'
 
 /**
- * The status panel's tabs: Panel (the cards), Prompts (what the person sent), Files (what Claude changed), Git (the repository at a glance), Summary (the
- * session summary) and Docs (the project's reference documents). The tab shown is kept in `$.state`, so a press or `/panel <tab>` redraws the
+ * The status panel's tabs: Panel (the cards), Prompts (what the person sent), Files (what Claude changed), Git (the repository at a glance), Todo (Claude's
+ * plan) and Docs (the project's reference documents). The tab shown is kept in `$.state`, so a press or `/panel <tab>` redraws the
  * panel. A tab's letter presses it while the panel holds the keys (ctrl+x tab, or a click), the
  * engine's rule for a Button's `hotkey`.
  */
@@ -13,7 +13,7 @@ export const TABS: readonly { id: PanelTab; label: string; hotkey: string }[] = 
   { id: 'prompts', label: 'Prompts', hotkey: 'r' },
   { id: 'files', label: 'Files', hotkey: 'f' },
   { id: 'git', label: 'Git', hotkey: 'g' },
-  { id: 'summary', label: 'Summary', hotkey: 's' },
+  { id: 'todo', label: 'Todo', hotkey: 't' },
   { id: 'docs', label: 'Docs', hotkey: 'd' },
 ]
 

@@ -5,25 +5,24 @@ import type { Section, Span } from './statusline'
 import type { Theme } from './theme'
 
 /**
- * The Board and Summary sections of the status panel, drawn from the files the board and
- * summarize mods write for this session. Neither mod is needed: with no file there is no section.
- * Each file is polled on the status panel's timer, read again only when its mtime moves, and kept
+ * The Board section of the status panel, drawn from the file the board
+ * mod writes for this session. The mod is not needed: with no file there is no section.
+ * The file is polled on the status panel's timer, read again only when its mtime moves, and kept
  * in `$.state` for the panel to draw.
  */
 const PROJECTS = '.cache/refined-claude-code/projects'
 const MARKS = ['✓', '○', '◇']
 
 const board = atom({ plugin: 'quick-look', key: 'board' } as const, [] as BoardLines)
-const summary = atom({ plugin: 'quick-look', key: 'summary' } as const, '')
 
 /**
- * The board and the summary of session `id`, in its folder under the project in `cwd` (the
+ * The board of session `id`, in its folder under the project in `cwd` (the
  * project's slug: every `/` a `-`). Other sessions' files are never read.
  */
 export const notePaths = (home: string, cwd: string, id: string) => {
   const folder = `${home}/${PROJECTS}/${cwd.replace(/\//g, '-')}/${id}`
 
-  return { board: `${folder}/board.md`, summary: `${folder}/summary.md` }
+  return { board: `${folder}/board.md` }
 }
 
 /**
@@ -46,14 +45,13 @@ const linesOf = (text: string): BoardLines =>
     .filter(line => MARKS.includes(line.slice(0, 1)) && line.length > 2)
 
 /**
- * At `session.start`: answers the poll that brings both sections up to date. A file read once
+ * At `session.start`: answers the poll that brings the section up to date. A file read once
  * is read again only when its mtime moves; a file that goes away empties its section.
  */
 export function startNotes($: EngineInterface, home: string, cwd: string, id: string) {
   const paths = notePaths(home, cwd, id)
   const watched = [
     { path: paths.board, seen: -1, apply: (text: string) => update($, board, () => linesOf(text)) },
-    { path: paths.summary, seen: -1, apply: (text: string) => update($, summary, () => text.trim()) },
   ]
   let isBusy = false
 
@@ -90,14 +88,4 @@ export async function boardSection($: EngineInterface, theme: Theme): Promise<Se
   const done = lines.filter(line => line.startsWith('✓')).length
 
   return { heading: 'BOARD', note: `${done} of ${lines.length}`, rows: lines.map(line => boardRow(line, theme)), wrap: 'wrap' }
-}
-
-/** The Summary section: one row per paragraph, wrapped to the panel; nothing with no summary. */
-export async function summarySection($: EngineInterface): Promise<Section | null> {
-  const text = await read($, summary)
-  if (!text) return null
-
-  const paragraphs = text.split(/\n\s*\n/).map(paragraph => paragraph.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean)
-
-  return { heading: 'SUMMARY', rows: paragraphs.map(paragraph => [{ text: paragraph }]), wrap: 'wrap' }
 }

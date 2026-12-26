@@ -53,19 +53,21 @@ const docsWorld = async ($: Engine, on: On, seed: Record<string, string> = {}) =
 test('the docs tool is registered at session start with an action schema', async ($, on) => {
   const { registered } = await docsWorld($, on)
 
-  expect(registered.map(tool => tool.name)).toEqual(['docs'])
+  expect(registered.map(tool => tool.name)).toEqual(['docs', 'todo'])
   expect(registered[0]?.description).toContain('Docs tab')
   expect(registered[0]?.inputSchema).toEqual(expect.objectContaining({ required: ['action'] }))
 })
 
-test('the session start names the docs tool in one line', async ($, on) => {
+test('the session start names the docs and todo tools, a line each', async ($, on) => {
   await docsWorld($, on)
 
   const context = (await $.classic.SessionStart({ source: 'startup' })).additionalContext ?? []
-  expect(context).toHaveLength(1)
+  expect(context).toHaveLength(2)
   expect(context[0]).toContain(TOOL)
   expect(context[0]).toContain('architecture, design, notes and ODD documents')
   expect(context[0]).not.toContain('\n')
+  expect(context[1]).toContain('mcp__quick-look__todo')
+  expect(context[1]).not.toContain('\n')
 })
 
 test('add indexes a path under its group in the project index and answers the numbered index', async ($, on) => {
