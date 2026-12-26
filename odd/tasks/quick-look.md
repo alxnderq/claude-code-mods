@@ -1,7 +1,7 @@
 # quick-look
 
 Objective: a fork of openskin that makes Claude Code look like `docs/reference/gentle-shell.png`.
-Branch: `main`, no commits yet (the user has not asked for one). Delivery: ask-on-risk.
+Branch: `feat/quick-look`, local only. Delivery: ask-on-risk.
 Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/quick-look`.
 
 ## Specs
@@ -73,3 +73,4 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - 2026-12-26, user: "ejecute el rename, pero no se actualiza el titulo". The title was read only on a prompt; it now follows the transcript on the panel's timer.
 - 2026-12-26, user: "si estos datos representan a proyecto, ruta de carpeta y titulo de la sesion, no se verian mejor si estuviesen una linea para cada uno? y que icons podria usar para diferenciarlos"; "si estuviese en un worktree, como se veria?"; "si en una sesion se decide crear nuevo branch, este cambia automaticamente?"; then "si, y usa nerd font icons... por ahora este es mod personal. tmabien puedes agregarle un icon de branch al "main" que aparece en la barra inferior?"
 - 2026-12-26, user on the path row: "aqui que muestra ahora: la ruta de lo que se esta modificando, o la ruta del proyecto?"; then "si" to keeping it at the project's root.
+- 2026-12-26, user: "genera los commits atomicos de lo implementado hasta ahora". The history was rebuilt by replaying the session's recorded edits, one commit per unit; the tests and `validate` pass at each one that holds the mod. `git log` holds which commit made each task.
