@@ -32,6 +32,12 @@ export type Stats = {
   cacheRead: number
   cacheWrite: number
   tools: number
+  /** Tool calls that ended in an error. */
+  failed: number
+  /** Tokens by the model that answered, its id as the API reports it. */
+  models: Record<string, number>
+  /** What each agent used and cost so far, by its id: the engine forgets those that ended. */
+  agents: Record<string, { tokens: number; usd: number }>
   usd: number | null
 }
 

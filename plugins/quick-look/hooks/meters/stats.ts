@@ -8,13 +8,13 @@
  * conversation.
  */
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, TurnCompleteInput } from 'claude-code'
+import type { AgentInfo, EngineInterface, TurnCompleteInput } from 'claude-code'
 import type { Stats } from '../../types'
-import { formatDuration } from '../opencode'
+import { formatDuration, formatModel } from '../opencode'
 import type { Section, Span } from '../statusline'
 import type { Theme } from '../theme'
 
-export const ZERO: Stats = { session: '', turns: 0, durationMs: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0, tools: 0, usd: null }
+export const ZERO: Stats = { session: '', turns: 0, durationMs: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0, tools: 0, failed: 0, models: {}, agents: {}, usd: null }
 const STATS = { plugin: 'quick-look', key: 'stats' } as const
 const stats = atom(STATS, ZERO)
 
@@ -30,8 +30,26 @@ export const hitRate = ({ input, cacheRead, cacheWrite }: Stats) => {
   return all === 0 ? 0 : Math.round((cacheRead / all) * 100)
 }
 
-/** The counts so far, or none when they are another session's. */
-const own = (held: Stats, session: string): Stats => (held.session === session ? held : { ...ZERO, session })
+/** The counts so far, or none when they are another session's. Those an earlier version kept lack the newer ones. */
+const own = (held: Stats, session: string): Stats => (held.session === session ? { ...ZERO, ...held } : { ...ZERO, session })
+
+type Tokens = NonNullable<TurnCompleteInput['usage']>
+
+const allTokens = (usage: Tokens) =>
+  (usage.input_tokens ?? 0) + (usage.output_tokens ?? 0) + (usage.cache_read_input_tokens ?? 0) + (usage.cache_creation_input_tokens ?? 0)
+
+/** `held` with what the listed agents used. Their figures only grow, but the engine starts them over with a new process. */
+const withAgents = (held: Stats['agents'], listed: readonly AgentInfo[]): Stats['agents'] => {
+  const now = { ...held }
+  for (const { id, usage, cost } of listed) {
+    if (!usage?.length) continue
+    const before = now[id] ?? { tokens: 0, usd: 0 }
+    const tokens = usage.reduce((sum, each) => sum + allTokens(each), 0)
+    now[id] = { tokens: Math.max(before.tokens, tokens), usd: Math.max(before.usd, cost?.usd ?? 0) }
+  }
+
+  return now
+}
 
 /** The cost so far, as /cost totals it: an estimate at API prices, not the subscription's bill. */
 async function syncCost($: EngineInterface) {
@@ -50,6 +68,7 @@ export async function startStats($: EngineInterface) {
 export async function countTurn($: EngineInterface, { agentId, durationMs, usage }: Pick<TurnCompleteInput, 'agentId' | 'durationMs' | 'usage'>) {
   const session = await $.session.id().catch(() => '')
   const isTurn = agentId === undefined
+  const listed = await $.agent.list().catch(() => [] as AgentInfo[])
   await update($, stats, before => {
     const held = own(before, session)
 
@@ -61,6 +80,9 @@ export async function countTurn($: EngineInterface, { agentId, durationMs, usage
       output: held.output + (usage?.output_tokens ?? 0),
       cacheRead: held.cacheRead + (usage?.cache_read_input_tokens ?? 0),
       cacheWrite: held.cacheWrite + (usage?.cache_creation_input_tokens ?? 0),
+      // A turn that changed model counts whole for the last one, the only one it names.
+      models: usage?.model ? { ...held.models, [usage.model]: (held.models[usage.model] ?? 0) + allTokens(usage) } : held.models,
+      agents: withAgents(held.agents, listed),
     }
   })
   await syncCost($)
@@ -74,14 +96,29 @@ export async function countTool($: EngineInterface) {
   await update($, stats, held => ({ ...held, tools: held.tools + 1 }))
 }
 
-export const statsRows = (held: Stats, theme: Theme): Span[][] => {
+/** At a `tool.call` that ended in an error. */
+export async function countFailure($: EngineInterface) {
+  await update($, stats, held => ({ ...held, failed: (held.failed ?? 0) + 1 }))
+}
+
+export const statsRows = (kept: Stats, theme: Theme): Span[][] => {
+  const held = { ...ZERO, ...kept }
   const row = (label: string, text: string): Span[] => [{ text: label.padEnd(7), color: theme.muted }, { text }]
+  const agents = Object.values(held.agents)
+  const usd = agents.reduce((sum, agent) => sum + agent.usd, 0)
+  const used = agents.reduce((sum, agent) => sum + agent.tokens, 0)
+  // One model alone would say the tokens again.
+  const models = Object.entries(held.models).sort(([, a], [, b]) => b - a)
+  const names = models.map(([id]) => formatModel(id))
+  const width = Math.max(...names.map(name => name.length)) + 2
 
   return [
     row('turns', `${held.turns} · ${formatDuration(held.durationMs)}`),
     row('tokens', `in ${short(held.input)} · out ${short(held.output)}`),
     row('cache', `${hitRate(held)}% hit · ${short(held.cacheRead)} read`),
-    row('tools', `${held.tools} ${held.tools === 1 ? 'call' : 'calls'}`),
+    [...row('tools', `${held.tools} ${held.tools === 1 ? 'call' : 'calls'}`), ...(held.failed > 0 ? [{ text: ` · ${held.failed} failed`, color: 'warning' }] : [])],
+    ...(agents.length > 0 ? [row('agents', `${agents.length} ${agents.length === 1 ? 'run' : 'runs'} · ${short(used)} · ≈ ${money(usd)}`)] : []),
+    ...(models.length > 1 ? models.map(([, count], i): Span[] => [{ text: names[i]!.padEnd(width), color: theme.muted }, { text: short(count) }]) : []),
   ]
 }
 

@@ -32,7 +32,7 @@ Do not enable it together with openskin: both draw the same components, and Clau
 
 | Tab | Key | What it shows |
 | --- | --- | --- |
-| Panel | `p` | The project, the step of the plan at work, the agents running, uncommitted changes, the session's turns, tokens and estimated cost, and the MCP servers. |
+| Panel | `p` | The project, the step of the plan at work, the agents running, uncommitted changes, the session's turns, tokens, failed tool calls, what its agents used and the estimated cost, and the MCP servers. |
 | Prompts | `r` | What you sent, newest first. Press one to go back to it. |
 | Files | `f` | The files Claude changed in this session, committed or not. |
 | Git | `g` | Status, branches and the last commits, read only. Press a file to see its diff. |

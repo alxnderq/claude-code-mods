@@ -38,6 +38,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - S29. A Todo tab takes the place of Summary: the plan of the conversation's work, which Claude writes and ticks through a `todo` tool, with pending, in progress, blocked (and what it waits for) and done steps. Another conversation starts empty, a resumed or compacted one keeps its list, and a subagent cannot change it. A finished list goes with the next prompt, and Claude is reminded, once, of an open list it left alone for ten tool calls.
 - S30. A finished folded line starts in the column of the replies. A result with ten lines of code or more shows them as before and ends in a click that hides them, leaving a row for each file; another brings them back. `foldResults`, off, starts them hidden. Errors and ctrl+o always show everything.
 - S31. The Panel tab has a TASKS card while there is a plan: how many are done, the step at work and those that wait, with their notes (the next step when none is at work), and how many are left. A press on a step opens the Todo tab.
+- S32. The STATS card also says how many tool calls failed (a refused one is not a failure), how many agents ran with their tokens and estimated cost, and, with two models or more, the tokens of each. Counts kept by an earlier version go on. The engine gives a mod no cost by model.
 
 ## Tasks
 
@@ -79,6 +80,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - [x] T29 (S28, S29, inline): the project, the branch, the agents, the meters and the board stay after `/clear` and `/branch`, RED on the previous code then GREEN, seen in real sessions. An independent check found no blocker; a board read under way at the very moment of a `/clear` could still show the old board.
 - [x] T30 (S30, inline): the column and the click, RED then GREEN, seen in a real session with real clicks. ctrl+o is covered by a test only.
 - [x] T31 (S31, inline): RED then GREEN, seen in a real session with a real click.
+- [x] T32 (S32, inline): RED then GREEN, seen in a real session with a foreground agent: two failures counted, the agent's cost as /cost has it. Not seen live: background agents, `/branch`.
 
 ## Log
 

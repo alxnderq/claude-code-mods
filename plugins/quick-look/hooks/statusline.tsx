@@ -5,7 +5,7 @@ import { type BarData, barData, barSpans, noteEffort, pollBar, splitSpans } from
 import { iconOn, ICONS } from './icons'
 import { integrationsSection } from './integrations'
 import { contextSection, measureContext, readThresholds, startContextMeter, stopContextMeter } from './meters/context'
-import { countTool, countTurn, startStats, statsSection } from './meters/stats'
+import { countFailure, countTool, countTurn, startStats, statsSection } from './meters/stats'
 import { measureUsage, startUsageMeter, stopUsageMeter, syncFromStore, usageSection } from './meters/usage'
 import {
   callDocsTool,
@@ -547,6 +547,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
         : e.tool === TODO_TOOL
           ? { result: await callTodoTool($, input) }
           : await next(e)
+    if ((result as { isError?: boolean }).isError) void countFailure($).catch(() => undefined)
     void noteFiles($, e.tool_use_id, (result as { result?: unknown }).result).catch(() => undefined)
     if (MAY_CHANGE_GIT.has(e.tool)) void pollProject()
     const tab = await shownPaneTab($)
