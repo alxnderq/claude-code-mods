@@ -35,7 +35,7 @@ claude plugin install guardrails@claude-code-mods
 The commands above follow `main`, and you get an update when a mod's version number goes up. To stay on one [release](https://github.com/alxnderq/claude-code-mods/releases) instead, add the marketplace with its tag:
 
 ```bash
-claude plugin marketplace add alxnderq/claude-code-mods#v0.5.0
+claude plugin marketplace add alxnderq/claude-code-mods#v0.6.0
 claude plugin install quick-look@claude-code-mods
 ```
 
