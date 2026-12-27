@@ -45,6 +45,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - S36. An engram memory call and its result are a short line each (`🧠 search “…”`, `↳ ✓ 4 results`); ctrl+o and a failed call keep the engine's drawing.
 - S37. A delegated agent's call is a card: `→ Delegating`, its type, its model and effort when the call names them, and its description.
 - S38. The line waiting on background agents is in the footer style, `▣ waiting for 1 agent · <task>`; one that waits on a workflow keeps the engine's text.
+- S39. The welcome header takes the skin's style: the engine's logo in an accent-barred block, part of the OpenCode look.
 
 ## Tasks
 
@@ -93,6 +94,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - [x] T36 (S36, inline): RED then GREEN, seen in a real session (the call row; the result row not confirmed).
 - [x] T37 (S37, inline): RED then GREEN, seen in a real session.
 - [x] T38 (S38, inline): RED then GREEN, seen in a real session, confirmed by the user.
+- [x] T39 (S39, inline): RED then GREEN, 315 tests pass, seen in a real session over herdr mobile, confirmed by the user.
 
 ## Log
 
@@ -149,3 +151,4 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - 2026-12-27, user, with a screenshot of the line under each answer: "estos textos no se pueden modificar? la sangria?", then "si" to moving it into the turn footer (the engine draws a mod's turn note).
 - 2026-12-27, user, with a screenshot of the engine's "Waiting for 1 background agent to finish": "este mensaje", after asking if it could be customized.
 - 2026-12-27, user: "y no se puede integrar al skin?", then "si". Not done: `$.config.set` refuses a custom theme ("takes one of: auto, dark, light, ..."), seen in an isolated config.
+- (2026-12-27) user: "si" to giving the welcome header the skin's style.

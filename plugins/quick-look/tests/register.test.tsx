@@ -502,3 +502,40 @@ test('the line that waits on background agents says which, in the footer style; 
   expect(await said({ agents: [one], workflows: 1 })).toContain('engine')
 })
 
+
+// --- the welcome header -----------------------------------------------------
+
+const welcome = {
+  plugin: 'quick-look',
+  component: 'Welcome' as const,
+  requestId: 'site:welcome',
+  props: { version: '2.1.358', model: 'Opus 5.6', plan: 'Claude Max', cwd: '~/code', agent: null, isLive: true },
+}
+
+test("the welcome header is the engine's logo inside an accent-barred block", async ($, on) => {
+  on('ui.render', ($, e) => {
+    const { Text } = $.ui.resolve(e)
+
+    return <Text>logo</Text>
+  })
+
+  const ui = await $.ui.mount({ ...welcome, surface: 'terminal' })
+  const { bar, content } = await block(ui)
+
+  expect(await ui.find({ type: 'Text', text: 'logo' })).toBeDefined()
+  expect(bar?.props.backgroundColor).toBe(DEFAULTS.accent)
+  expect(content?.props.backgroundColor).toBe(DEFAULTS.surface)
+})
+
+test('without the OpenCode look the welcome header is left as it is', { options: { opencodeStyle: false } }, async ($, on) => {
+  on('ui.render', ($, e) => {
+    const { Text } = $.ui.resolve(e)
+
+    return <Text>logo</Text>
+  })
+
+  const ui = await $.ui.mount({ ...welcome, surface: 'terminal' })
+
+  expect(await ui.find({ type: 'Text', text: 'logo' })).toBeDefined()
+  expect(await ui.findAll({ type: 'Box' })).toHaveLength(0)
+})

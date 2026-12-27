@@ -251,6 +251,13 @@ export const registerOpencode = (on: On, theme: Theme, isLeftAlone: (surface: st
     return drawTool(ui, theme, standing, { ...ROOMY, top: 0 }, drawGroup(ui, theme, e.props, cwd, line), isAtWork ? ENGINE_GUTTER : 0)
   })
 
+  // The header at the top of a session: the engine's own logo, which only it can draw, in a block.
+  on('ui.render', { component: 'Welcome' }, async ($, e, next) => {
+    if (isLeftAlone(e.surface)) return next(e)
+
+    return drawBlock($.ui.resolve(e), theme.surface, theme.accent, { above: 0, top: 1, bottom: 1 }, await next(e))
+  })
+
   // What a slash command printed, right under its echo, which the engine alone draws. One that
   // threw is an error block.
   on('ui.render', { component: 'CommandOutput' }, async ($, e, next) => {

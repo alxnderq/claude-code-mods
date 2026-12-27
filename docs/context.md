@@ -76,4 +76,4 @@ A second mod, `plugins/guardrails`, asks before Claude runs a destructive shell 
 
 ## Next step
 
-None agreed: every task in `odd/tasks/quick-look.md` is closed. Not redrawn yet: `Welcome`. Code blocks need no `CodeBlock` hook: a reply is already split at its fences (`hooks/commands.tsx`).
+None agreed: every task in `odd/tasks/quick-look.md` is closed. `Welcome` wraps the engine's logo in a block; the logo itself keeps its own drawing. Code blocks need no `CodeBlock` hook: a reply is already split at its fences (`hooks/commands.tsx`).

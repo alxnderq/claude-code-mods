@@ -20,6 +20,7 @@ Do not enable it together with openskin: both draw the same components, and Clau
 
 ## The transcript
 
+- The welcome header sits in a block with an accent bar; the logo itself is Claude Code's.
 - Prompts, tool calls and errors come in barred blocks, and replies on a background band.
 - Shell commands get a frame with a `[copy]` button. Other code gets a quieter one named after its language, and tables fit the transcript.
 - A folded run of tool calls says which command or file it was, such as `Ran git log`. For several, it is the engine's count with the last call, or the one that failed. A click still opens it.
