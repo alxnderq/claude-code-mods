@@ -1,5 +1,6 @@
 import type { Register } from 'claude-code'
 import { registerTurnStats } from './activity'
+import { ASK_CHOICES_RULE } from './ask'
 import { drawFramedCommands, SHELL_FENCE_RULE, type CopyContext, type CopyState, splitCommands, type Segment } from './commands'
 import { drawReply, drawSummary, registerOpencode } from './opencode'
 import { registerPrompt } from './prompt'
@@ -19,13 +20,19 @@ export const register: Register = (on, options) => {
   const { opencodeStyle, commandFrames } = readSwitches(options)
   const isLeftAlone = readLeftAlone(options)
 
-  if (commandFrames) {
+  const askChoices = options.askChoices !== false
+
+  if (commandFrames || askChoices) {
     on('prompt.compose', async ($, e, next) => {
       const { sections } = await next(e)
-      // Nothing frames the commands where every surface drawing the session is left alone.
+      // Nothing is asked for where every surface drawing the session is left alone.
       if (e.surfaces.length > 0 && e.surfaces.every(isLeftAlone)) return { sections }
+      const rules = [
+        ...(commandFrames ? [SHELL_FENCE_RULE] : []),
+        ...(askChoices && e.tools.includes('AskUserQuestion') ? [ASK_CHOICES_RULE] : []),
+      ]
 
-      return { sections: [...sections, SHELL_FENCE_RULE] }
+      return { sections: [...sections, ...rules] }
     })
   }
 

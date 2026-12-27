@@ -106,6 +106,7 @@ Change them in `/config`. A color is a hex, a color name or a Claude Code theme 
 | `opencodeStyle` | on | The barred blocks and reply band. Off keeps Claude Code's own transcript. |
 | `turnStats` | on | The speed and tokens in each turn's footer. |
 | `commandFrames` | on | Frames around commands and code. On, it also asks Claude to tag each command block with its shell. |
+| `askChoices` | on | Claude asks a yes or no question, or one with a few answers, as a pick instead of in prose. |
 | `foldResults` | off | Start with the code of long results hidden, until you click. |
 | `statusPanel` | on | The status panel. |
 | `statusBar` | on | The bar under the prompt. Off leaves the status line to Claude Code and moves context and usage to the panel. |

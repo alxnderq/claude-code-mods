@@ -31,6 +31,12 @@
       "description": "Frame the shell commands and code blocks in Claude's replies and ask Claude to tag every command fence with its shell. Off leaves both as plain code blocks.",
       "default": true
     },
+    "askChoices": {
+      "type": "boolean",
+      "title": "Questions as picks",
+      "description": "Ask Claude to put a question with a closed set of answers, such as yes or no, as a pick you choose instead of typing.",
+      "default": true
+    },
     "foldResults": {
       "type": "boolean",
       "title": "Hide long code",
