@@ -1,6 +1,6 @@
 import type { Register } from 'claude-code'
 import { registerTurnStats } from './activity'
-import { ASK_CHOICES_RULE } from './ask'
+import { ASK_CHOICES_RULE, registerAskReminder } from './ask'
 import { drawFramedCommands, SHELL_FENCE_RULE, type CopyContext, type CopyState, splitCommands, type Segment } from './commands'
 import { drawReply, drawSummary, registerOpencode } from './opencode'
 import { registerPrompt } from './prompt'
@@ -35,6 +35,8 @@ export const register: Register = (on, options) => {
       return { sections: [...sections, ...rules] }
     })
   }
+
+  if (askChoices) registerAskReminder(on, isLeftAlone)
 
   const copyState: CopyState = { copied: new Set() }
 
