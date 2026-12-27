@@ -1,4 +1,5 @@
 import type { Register } from 'claude-code'
+import { registerTurnStats } from './activity'
 import { drawFramedCommands, SHELL_FENCE_RULE, type CopyContext, type CopyState, splitCommands, type Segment } from './commands'
 import { drawReply, drawSummary, registerOpencode } from './opencode'
 import { registerPrompt } from './prompt'
@@ -36,6 +37,8 @@ export const register: Register = (on, options) => {
   if (options.statusPanel !== false) registerStatusPanel(on, theme, options)
 
   registerPrompt(on, options)
+
+  if (options.turnStats !== false) registerTurnStats(on)
 
   // /skin switches every color at once, whichever parts are on; the same module follows
   // outside edits of the settings file, so an open session takes them without /reload-plugins.

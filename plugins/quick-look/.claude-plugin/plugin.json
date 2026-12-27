@@ -19,6 +19,12 @@
       "description": "Draw prompts, tool calls and errors as barred blocks, Claude's replies on a background band, and the '▣ duration' footer. Off keeps Claude Code's own transcript.",
       "default": true
     },
+    "turnStats": {
+      "type": "boolean",
+      "title": "Turn speed line",
+      "description": "After the time in each turn's footer, its tokens per second and its output, input and cached tokens. Needs the OpenCode look.",
+      "default": true
+    },
     "commandFrames": {
       "type": "boolean",
       "title": "Command and code frames",

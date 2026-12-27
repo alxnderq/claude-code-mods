@@ -1,4 +1,5 @@
 import type { Elements, RenderChildren, ToolGroupCall } from 'claude-code'
+import { memoryAction, memoryTarget } from './activity'
 import { ENGINE_GUTTER } from './commands'
 import type { Theme } from './theme'
 
@@ -34,8 +35,10 @@ export const sayCall = ({ tool, input }: ToolGroupCall, cwd: string): Said | nul
     }
     case 'Glob':
       return say('Listed', pattern)
-    default:
-      return null
+    default: {
+      const action = memoryAction(tool)
+      return action ? say(`🧠 ${action}`, memoryTarget(input)) : null
+    }
   }
 }
 

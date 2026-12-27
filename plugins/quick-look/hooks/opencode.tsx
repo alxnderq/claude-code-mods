@@ -1,4 +1,5 @@
 import type { Elements, EngineInterface, On, RenderChildren } from 'claude-code'
+import { drawDelegation, drawMemoryCall, drawMemoryResult, footerSpeed, isDelegation, memoryAction, waitingText } from './activity'
 import { drawFence, ENGINE_GUTTER, type CopyContext, type Segment } from './commands'
 import { drawGroup } from './groups'
 import { drawResult, isFolded, longResult } from './results'
@@ -196,7 +197,17 @@ export const registerOpencode = (on: On, theme: Theme, isLeftAlone: (surface: st
     if (e.surface !== 'terminal') return next(e)
 
     const standing = e.props.isRunning ? 'running' : didFail(e.props) ? 'failed' : 'done'
-    return drawTool($.ui.resolve(e), theme, standing, { above: 1, top: 0, bottom: e.props.isRunning ? 1 : 0 }, await next(e))
+    const air = { above: 1, top: 0, bottom: e.props.isRunning ? 1 : 0 }
+    // The ctrl+o view shows every call as the engine draws it, and so does a failed memory call.
+    const action = e.props.isExpanded || standing === 'failed' ? null : memoryAction(e.props.tool)
+    if (action) return drawMemoryCall($.ui.resolve(e), theme, action, e.props.input, TEXT_INDENT)
+
+    const ui = $.ui.resolve(e)
+    if (!e.props.isExpanded && isDelegation(e.props.tool)) {
+      return drawTool(ui, theme, standing, air, drawDelegation(ui, theme, e.props))
+    }
+
+    return drawTool(ui, theme, standing, air, await next(e))
   })
 
   on('ui.render', { component: 'ToolResult' }, async ($, e, next) => {
@@ -204,6 +215,9 @@ export const registerOpencode = (on: On, theme: Theme, isLeftAlone: (surface: st
 
     const ui = $.ui.resolve(e)
     const { tool_use_id: id, output, isErrored, isExpanded } = e.props
+    const action = isErrored || isExpanded ? null : memoryAction(e.props.tool)
+    if (action) return drawMemoryResult(ui, theme, action, output, TEXT_INDENT)
+
     const draw = (content: RenderChildren) => drawTool(ui, theme, isErrored ? 'failed' : 'done', { above: 0, top: 0, bottom: 1 }, content)
     // An error is always whole, and so is the ctrl+o view.
     const long = isErrored || isExpanded ? null : longResult(id, output)
@@ -252,17 +266,33 @@ export const registerOpencode = (on: On, theme: Theme, isLeftAlone: (surface: st
     return drawBlock(ui, theme.surface, theme.error, ROOMY, <Text color={theme.muted}>{e.props.text}</Text>)
   })
 
-  // The line closing a turn becomes `▣ <duration>`; while it
-  // waits on background agents it keeps the engine's waiting text.
+  // The line closing a turn becomes `▣ <duration>`, and `▣ waiting for …` while it waits on
+  // background agents. One that waits on a workflow keeps the engine's text.
   on('ui.render', { component: 'TurnDuration' }, async ($, e, next) => {
-    if (e.props.waitingFor) return next(e)
+    const { waitingFor } = e.props
+    if (waitingFor) {
+      if (waitingFor.workflows > 0 || waitingFor.agents.length === 0) return next(e)
+
+      const { Box, Text } = $.ui.resolve(e)
+      const said = await waitingText($, waitingFor.agents)
+
+      return (
+        <Box paddingLeft={TEXT_INDENT} marginTop={1}>
+          <Text wrap="truncate-end">
+            <Text color={theme.accent}>▣</Text> <Text color={theme.muted}>{said}</Text>
+          </Text>
+        </Box>
+      )
+    }
 
     const { Box, Text } = $.ui.resolve(e)
+    const speed = await footerSpeed($, e.requestId)
 
     return (
       <Box paddingLeft={TEXT_INDENT} marginTop={1}>
         <Text>
-          <Text color={theme.accent}>▣</Text> <Text color={theme.muted}>{formatDuration(e.props.durationMs)}</Text>
+          <Text color={theme.accent}>▣</Text>{' '}
+          <Text color={theme.muted}>{[formatDuration(e.props.durationMs), speed].filter(Boolean).join(' · ')}</Text>
         </Text>
       </Box>
     )

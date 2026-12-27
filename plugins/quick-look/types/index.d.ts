@@ -134,9 +134,13 @@ export type DocsView = {
   file: { path: string; rows: string[] | null } | null
 }
 
+/** A turn's speed and tokens, as its footer says them. */
+export type TurnSpeed = { turnId: string; text: string }
+
 declare module 'claude-code' {
   interface PluginState {
     'quick-look': {
+      speeds: TurnSpeed[]
       statusLines: StatusLines
       stats: Stats
       engine: Engine

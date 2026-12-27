@@ -481,18 +481,24 @@ test('model ids read as names', async () => {
   for (const [id, expected] of cases) expect(formatModel(id)).toBe(expected)
 })
 
-test('while the turn line waits on background agents it keeps the engine drawing', async ($, on) => {
-  on('session.model', () => ({ value: 'claude-opus-5-5' }))
-  on('ui.render', ($, e) => {
+test('the line that waits on background agents says which, in the footer style; a workflow keeps the engine line', async ($, on) => {
+  on('agent.list', () => ({ value: [{ id: 'a1', type: 'Explore', description: 'Count the hooks', status: 'running' }] as never }))
+  on('ui.render', { component: 'TurnDuration' }, ($, e) => {
     const { Text } = $.ui.resolve(e)
-
     return <Text>engine</Text>
   })
+  const said = async (waitingFor: { agents: { id: string; agentType: string }[]; workflows: number }) => {
+    const ui = await $.ui.mount({ ...turnDuration(6700, { waitingFor }), surface: 'terminal' })
+    const texts = (await ui.findAll({ type: 'Text' })).map(text => text.text ?? '').join('\n')
+    await ui.unmount()
+    return texts
+  }
 
-  const waitingFor = { agents: [{ id: 'a1', agentType: 'general-purpose' }], workflows: 0 }
-  const ui = await $.ui.mount({ ...turnDuration(6700, { waitingFor }), surface: 'terminal' })
-
-  expect(await ui.find({ type: 'Text', text: 'engine' })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: '▣' })).toBeUndefined()
-  await ui.unmount()
+  const one = { id: 'a1', agentType: 'Explore' }
+  expect(await said({ agents: [one], workflows: 0 })).toContain('waiting for 1 agent · Count the hooks')
+  expect(await said({ agents: [one, { id: 'gone', agentType: 'general-purpose' }], workflows: 0 })).toContain(
+    'waiting for 2 agents · Count the hooks, general-purpose',
+  )
+  expect(await said({ agents: [one], workflows: 1 })).toContain('engine')
 })
+

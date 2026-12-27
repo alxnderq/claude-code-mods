@@ -25,6 +25,10 @@ Do not enable it together with openskin: both draw the same components, and Clau
 - A folded run of tool calls says which command or file it was, such as `Ran git log`. For several, it is the engine's count with the last call, or the one that failed. A click still opens it.
 - A result with ten lines of code or more, such as a diff, ends in `▾ hide 45 lines`. A click leaves a row for each file with its lines added and removed, and another brings the code back. `ctrl+o` shows everything, and errors always show whole. Turn `foldResults` on to start with them hidden.
 - The bar beside a tool call is yellow while it runs and red when it failed, with a slightly red background. A folded line turns red when any of its calls failed.
+- The footer that closes a turn says its time, speed and tokens. Turn `turnStats` off to keep the time alone.
+- Engram memory calls are a short line each, with a second one for the result. `ctrl+o` and failed calls show them whole.
+- While a turn waits on background agents, its footer says which.
+- A delegated agent is a card with its type, its task, and the model and effort when the call names them.
 - A background task's notification is a block, its bar red when the task failed, and the spinner says what the turn is doing.
 
 ## The panel
@@ -97,6 +101,7 @@ Change them in `/config`. A color is a hex, a color name or a Claude Code theme 
 | --- | --- | --- |
 | `terminalOnly` | on | Change the terminal only. Off, the desktop app gets the look and the panel too. |
 | `opencodeStyle` | on | The barred blocks and reply band. Off keeps Claude Code's own transcript. |
+| `turnStats` | on | The speed and tokens in each turn's footer. |
 | `commandFrames` | on | Frames around commands and code. On, it also asks Claude to tag each command block with its shell. |
 | `foldResults` | off | Start with the code of long results hidden, until you click. |
 | `statusPanel` | on | The status panel. |

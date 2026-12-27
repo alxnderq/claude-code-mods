@@ -41,6 +41,10 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - S32. The STATS card also says how many tool calls failed (a refused one is not a failure), how many agents ran with their tokens and estimated cost, and, with two models or more, the tokens of each. Counts kept by an earlier version go on. The engine gives a mod no cost by model.
 - S33. A changes viewer over the whole window, opened with `/changes` or from the CHANGES card: files by group at the left, the picked one's diff at the right, `j`/`k`/click to pick, `r` to read again, esc to close. It only reads.
 - S34. A tool row's bar says how it stands: yellow at work, red over a slightly red surface once failed, the usual one when it went well. A folded line is red when any of its calls failed. A call the person stopped did not fail.
+- S35. The turn footer says, after the time, the turn's tok/s, output, input, cache read/write and total tokens, aligned with the text; option `turnStats`, on.
+- S36. An engram memory call and its result are a short line each (`🧠 search “…”`, `↳ ✓ 4 results`); ctrl+o and a failed call keep the engine's drawing.
+- S37. A delegated agent's call is a card: `→ Delegating`, its type, its model and effort when the call names them, and its description.
+- S38. The line waiting on background agents is in the footer style, `▣ waiting for 1 agent · <task>`; one that waits on a workflow keeps the engine's text.
 
 ## Tasks
 
@@ -85,6 +89,10 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - [x] T32 (S32, inline): RED then GREEN, seen in a real session with a foreground agent: two failures counted, the agent's cost as /cost has it. Not seen live: background agents, `/branch`.
 - [x] T33 (S33, inline): tests with the viewer; in a real session, both ways of opening, keys, clicks, scrolling and esc. The clicks on the list failed there first (the diff lay over it) and were fixed. Not seen live: outside fullscreen.
 - [x] T34 (S34, inline): RED then GREEN, the three seen in a real session. Not seen live: a refused call (the engine marks it as failed) and light presets.
+- [x] T35 (S35, inline): RED then GREEN, seen in a real session.
+- [x] T36 (S36, inline): RED then GREEN, seen in a real session (the call row; the result row not confirmed).
+- [x] T37 (S37, inline): RED then GREEN, seen in a real session.
+- [x] T38 (S38, inline): RED then GREEN, seen in a real session, confirmed by the user.
 
 ## Log
 
@@ -137,3 +145,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - 2026-12-26, user: "he notado que en algunos casos las sangrias de los textos y respuestas no son consistentes. puedes validarlo? lo otro, es posible agregar un modo compacto en las secciones que se muestra mucho codigo", then, on having it on by default: "o que por defecto que aparezca como esta, pero tendria la opcion de ocultar lineas o el ctrl+o".
 - 2026-12-26, user, on ideas taken from Gentle Shell's look: "ok, agregalo. mientras tanto para la 2 a la 4 se puede investigar usando algun otro agente en paralelo?" (2: fuller STATS, 3: session topic, 4: wide changes viewer). The topic is already in the PROJECT card.
 - 2026-12-26, user, on how Gentle Shell colors its bars by outcome: "si, agregalo".
+- 2026-12-27, user, with a Gentle Shell screenshot marking the TPS line, the cards and the memory rows, after "¿Implemento esas tres?": "si, agregalos al TODO y el card de tasks". 311 tests pass, validate passes.
+- 2026-12-27, user, with a screenshot of the line under each answer: "estos textos no se pueden modificar? la sangria?", then "si" to moving it into the turn footer (the engine draws a mod's turn note).
+- 2026-12-27, user, with a screenshot of the engine's "Waiting for 1 background agent to finish": "este mensaje", after asking if it could be customized.
+- 2026-12-27, user: "y no se puede integrar al skin?", then "si". Not done: `$.config.set` refuses a custom theme ("takes one of: auto, dark, light, ..."), seen in an isolated config.
