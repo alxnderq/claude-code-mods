@@ -36,7 +36,7 @@ Do not enable it together with openskin: both draw the same components, and Clau
 
 `/panel` opens it, and `/panel git` opens it on one tab. Click a tab to show it, or press its letter while the panel has the keys. Press a card's title to fold it.
 
-In a fullscreen terminal too narrow for the dock (under 110 columns, such as a phone), a `[ Panel ]` button over the prompt opens the panel whole; `esc` or a press on `×` returns.
+In a fullscreen terminal too narrow for the dock (under 110 columns, such as a phone), a `[ Panel ]` button over the prompt opens the panel whole; `esc` or a press on `×` returns. A panel left boxed over the prompt, as after picking up a wide session on a phone, closes and comes back with the width.
 
 | Tab | Key | What it shows |
 | --- | --- | --- |

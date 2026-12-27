@@ -47,7 +47,8 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - S38. The line waiting on background agents is in the footer style, `▣ waiting for 1 agent · <task>`; one that waits on a workflow keeps the engine's text.
 - S39. The welcome header takes the skin's style: the engine's logo in an accent-barred block, part of the OpenCode look.
 - S40. In a fullscreen terminal too narrow for the dock, a `[ Panel ]` button sits over the prompt at the right; a press opens the panel whole, and `esc` or a press on the pane's `×` returns.
-- S41. A question with a closed set of answers is asked as a pick (`AskUserQuestion`), so the person does not type; the `askChoices` option turns it off.
+- S41. A question with a closed set of answers is asked as a pick (`AskUserQuestion`), so the person does not type; the `askChoices` option turns it off. A session already open gets the rule beside its next prompt.
+- S42. In a narrow fullscreen terminal the panel is never boxed over the prompt: it closes, comes back once it can dock, and `/panel` opens it whole.
 
 ## Tasks
 
@@ -98,7 +99,8 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - [x] T38 (S38, inline): RED then GREEN, seen in a real session, confirmed by the user.
 - [x] T39 (S39, inline): RED then GREEN, 315 tests pass, seen in a real session over herdr mobile, confirmed by the user.
 - [x] T40 (S40, inline): RED then GREEN, 317 tests pass; button and panel seen on the phone.
-- [x] T41 (S41, inline): RED then GREEN, 321 tests pass, the pick seen and answered in a real session.
+- [x] T41 (S41, inline): RED then GREEN, 325 tests pass; seen in an already-open portal-cursos session, the rule in its transcript and the pick answered.
+- [x] T42 (S42, inline): RED then GREEN, 328 tests pass; the box seen closing on the phone, confirmed by the user; reopening when widened not yet seen.
 
 ## Log
 
@@ -159,3 +161,4 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - (2026-12-27) user, with screenshots of a tappable panel button: "es posible hacer algo asi", then "si".
 - (2026-12-27) user: "ahora en la parte superior derecha, aparece doble texto de esc". The engine draws its own close mark; `esc back` removed.
 - (2026-12-27) user: "si el agnete realiza una pregunta que solo tiene dos unicas opciones para responder (ejm, si o no), se pueda lanzar como pregunta y yo elijo la opcion", then "si" to the rule option.
+- (2026-12-27) user, with a screenshot of the panel boxed over the prompt: "en modo angosto o desde mobile se ve asi el panel"; it was open by default on desktop.

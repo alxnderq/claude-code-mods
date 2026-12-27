@@ -567,9 +567,13 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
 
   registerChanges(on, theme, () => gitDir)
 
+  // Narrow, there is no dock: the panel takes the whole window, asked inside the person's own act.
+  const whole = () => ({ ...seat, placement: 'full' as const, focus: true, closeOnEscape: true })
+  const isNarrow = () => lastColumns > 0 && lastColumns < DOCK_COLUMNS
+
   on('command.run', { command: 'panel' }, async ($, e) => {
     if (!e.args.trim()) {
-      await $.ui.open(seat)
+      await $.ui.open(isNarrow() ? whole() : seat)
 
       return { text: 'Status panel opened.' }
     }
@@ -581,6 +585,11 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
 
     await showTab($, tab)
     void onShow(tab)
+    if (isNarrow()) {
+      await $.ui.open(whole())
+
+      return { text: `Status panel opened on ${TABS.find(each => each.id === tab)!.label}.` }
+    }
     // The surface grants the keys only while the composer is idle, which it is not while this
     // command runs: open once it has returned.
     $.clock.after(OPEN_DELAY_MS, () => {
@@ -600,6 +609,8 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   let isHidden = false
   let isBusy = false
   let lastColumns = 0
+  // Closed for being boxed over the prompt: opened again once there is room to dock.
+  let isClosedBoxed = false
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     // Left alone, a surface gets no panel unasked: /panel still opens it.
     if (isLeftAlone(e.surface)) return next(e)
@@ -631,6 +642,10 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       })().finally(() => {
         isBusy = false
       })
+    } else if (isClosedBoxed && columns >= DOCK_COLUMNS) {
+      isClosedBoxed = false
+      isHidden = false
+      void $.ui.open(seat)
     } else if (isHidden && !isBusy && columns >= DOCK_COLUMNS) {
       // An unasked pane waits for 144 columns (110 once the person opened it): marked once drawn.
       const panes = await $.ui.panes().catch(() => [])
@@ -655,7 +670,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       <Box flexDirection="column">
         {await next(e)}
         <Box flexDirection="row" justifyContent="flex-end" paddingRight={1}>
-          <Button key="panel:open" plain onPress={() => void $.ui.open({ ...seat, placement: 'full', focus: true, closeOnEscape: true })}>
+          <Button key="panel:open" plain onPress={() => void $.ui.open(whole())}>
             <Text color={theme.accent}>[ Panel ]</Text>
           </Button>
         </Box>
@@ -694,6 +709,14 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     // One column less than the panel: the prompt's lines then end under the divider, closing the corner.
     drawnWidth = e.props.placement === 'dock' ? e.props.bodyColumns - 1 : 0
+    // Fullscreen boxes a pane over the prompt only for want of room, as when a terminal docked wide
+    // is picked up on a phone: it closes, and the Panel button opens it whole.
+    if (e.props.placement === 'inline' && e.viewport?.isFullscreen === true && !isClosedBoxed) {
+      isClosedBoxed = true
+      isHidden = true
+      $.clock.after(0, () => void closeBoxed($, dockedMark))
+      isMarked = false
+    }
     const { Box, Button, Text } = $.ui.resolve(e)
     // The body less each card's bar, padding and indent, and the gutter.
     const columns = Math.max(1, e.props.bodyColumns - CARD_CHROME - INDENT - GUTTER)
@@ -858,6 +881,12 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       </Box>
     )
   })
+}
+
+/** (A function declaration: the engine follows `$` only into one.) Closes the panel, and the mark that empties the status line. */
+async function closeBoxed($: EngineInterface, mark: string): Promise<void> {
+  await $.ui.close({ id: PANE }).catch(() => undefined)
+  if (mark) await $.process.run(['rm', '-f', mark], { timeoutMs: 5000 }).catch(() => null)
 }
 
 /**
