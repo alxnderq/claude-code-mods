@@ -36,6 +36,8 @@ Do not enable it together with openskin: both draw the same components, and Clau
 
 `/panel` opens it, and `/panel git` opens it on one tab. Click a tab to show it, or press its letter while the panel has the keys. Press a card's title to fold it.
 
+In a fullscreen terminal too narrow for the dock (under 110 columns, such as a phone), a `[ Panel ]` button over the prompt opens the panel whole; `esc` or a press on `×` returns.
+
 | Tab | Key | What it shows |
 | --- | --- | --- |
 | Panel | `p` | The project, the step of the plan at work, the agents running, uncommitted changes, the session's turns, tokens, failed tool calls, what its agents used and the estimated cost, and the MCP servers. |

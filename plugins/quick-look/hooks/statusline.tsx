@@ -646,7 +646,21 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       })
     }
 
-    return next(e)
+    // Too narrow for the dock: a button over the prompt opens the panel whole. Only fullscreen
+    // hears a click.
+    if (columns === 0 || columns >= DOCK_COLUMNS) return next(e)
+    const { Box, Button, Text } = $.ui.resolve(e)
+
+    return (
+      <Box flexDirection="column">
+        {await next(e)}
+        <Box flexDirection="row" justifyContent="flex-end" paddingRight={1}>
+          <Button key="panel:open" plain onPress={() => void $.ui.open({ ...seat, placement: 'full', focus: true, closeOnEscape: true })}>
+            <Text color={theme.accent}>[ Panel ]</Text>
+          </Button>
+        </Box>
+      </Box>
+    )
   })
 
   // The tab bar, then the tab shown. Panel: the project, then a card per section that has something
