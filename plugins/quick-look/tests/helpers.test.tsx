@@ -92,3 +92,33 @@ test('outside hc nothing is run, and an hc that does not answer leaves the card 
   expect(hcRuns.length).toBeGreaterThan(0)
   expect(await texts($)).toContain('none running')
 })
+
+test('an agent closed for half an hour is removed from hc; a failed or an open one stays', async ($, on) => {
+  const { clock, state, hcRuns } = world(on)
+  // Closed so long before the clock's start that its half hour ends at 150 s.
+  const closed = { argv: ['agy'], created_ms: -30 * 60_000, finished_ms: 150_000 - 30 * 60_000 }
+  // Just as old: one that left with an error, one a signal took down and one on another machine.
+  const listed = hc('ls --all --json') as { terminals: object[] }
+  const terminals = [
+    ...listed.terminals,
+    { address: 't6', parent: 't1', state: 'finished', reason: 'signaled', signal: 9 },
+    { address: 'vps/t7', parent: 't1', state: 'finished', reason: 'killed' },
+  ]
+  const answer = (args: string): unknown => {
+    if (args.startsWith('rm ')) return ''
+    if (args === 'ls --all --json') return { terminals }
+    return args.startsWith('get ') && args !== 'get t3 --json' ? closed : hc(args)
+  }
+  Object.assign(state, { hcId: 't1', hc: answer })
+  await startSession($, clock)
+  await clock.advance(NOW)
+  const removed = () => hcRuns.filter(args => args.startsWith('rm '))
+  expect(removed()).toEqual([])
+  await press($, 'helper:t2')
+  await clock.advance(NOW)
+  expect(removed()).toEqual([])
+  await press($, 'helper:t2')
+  await clock.advance(10_000)
+  expect(removed()[0]).toBe('rm t2')
+  expect(removed().every(args => args === 'rm t2')).toBe(true)
+})

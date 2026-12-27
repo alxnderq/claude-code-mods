@@ -84,7 +84,7 @@ Claude keeps this list through another tool of the mod: it adds the architecture
 
 ### Agents from herdr-core
 
-If your terminal belongs to herdr-core, the agents it started with `hc run` are listed too. Press one to see its task and the end of its screen. Elsewhere this does nothing.
+If your terminal belongs to herdr-core, the agents it started with `hc run` are listed too. Press one to see its task and the end of its screen. Thirty minutes after one closed, it is removed with `hc rm`, and its screen and history cannot be recovered; one that failed or crashed, one on another machine and the one open in the card stay. Elsewhere this does nothing.
 
 ## The bar
 

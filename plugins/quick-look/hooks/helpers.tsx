@@ -19,6 +19,8 @@ const TAIL = 8
 /** Rows of history read above the screen, for a tail once its blank rows are left out. */
 const HISTORY = 40
 const KEPT = 200
+/** How long a closed agent can still be read before `hc` is told to remove it. */
+const EXPIRES_MS = 30 * 60_000
 
 /** Agents a wrapper (`env`, a script) may start: named by the command line rather than the wrapper. */
 const KNOWN = new Set(['agy', 'aider', 'claude', 'codex', 'copilot', 'crush', 'cursor-agent', 'gemini', 'gentle-shell', 'goose', 'opencode', 'pi', 'qwen'])
@@ -97,6 +99,34 @@ async function detailsOf($: EngineInterface, terminal: Terminal): Promise<Detail
   return said ?? known?.said ?? {}
 }
 
+/** Ended on purpose or cleanly. A crash or a lost host shows as closed in the card, but is kept. */
+const endedWell = ({ state, reason, exit_code }: Terminal) =>
+  state === 'finished' && (reason === 'killed' || (reason === 'exited' && exit_code === 0))
+
+const isExpired = ({ finished_ms }: Details, now: number) => typeof finished_ms === 'number' && now - finished_ms >= EXPIRES_MS
+
+/**
+ * Removes from `hc` the agents that ended well `EXPIRES_MS` ago, their screen and history with
+ * them, and gives those left. Those of another machine and the one open in the card stay.
+ */
+async function removeExpired($: EngineInterface, terminals: Terminal[], now: number): Promise<Terminal[]> {
+  const kept = await Promise.all(
+    terminals.map(async terminal => {
+      const { address } = terminal
+      if (!endedWell(terminal) || address.includes('/') || !isExpired(await detailsOf($, terminal), now)) return terminal
+      // Asked again: what was kept may be from before the terminal was recovered.
+      const said = await askHc<Details>($, ['get', address])
+      if (!said || !isExpired(said, now) || (await read($, opened))?.id === address) return terminal
+      if ((await runHc($, ['rm', address])) === null) return terminal
+      details.delete(address)
+
+      return null
+    }),
+  )
+
+  return kept.filter(terminal => terminal !== null)
+}
+
 async function readHelpers($: EngineInterface) {
   const own = await $.env.get('HC_TERMINAL_ID')
   if (!own || !/^t\w+$/.test(own)) return
@@ -104,7 +134,8 @@ async function readHelpers($: EngineInterface) {
   if (!Array.isArray(list?.terminals)) return
 
   // `hc` lists the oldest first.
-  const all = list.terminals.filter(({ parent }) => parent === own).reverse()
+  const children = list.terminals.filter(({ parent }) => parent === own).reverse()
+  const all = await removeExpired($, children, now)
   const ordered = [...all.filter(({ state }) => state !== 'finished'), ...all.filter(({ state }) => state === 'finished')]
   const rows = await Promise.all(
     ordered.slice(0, SHOWN).map(async (terminal): Promise<HelperRow> => {
@@ -144,9 +175,11 @@ export async function pollHelpers($: EngineInterface) {
 
 async function toggle($: EngineInterface, id: string) {
   if ((await read($, opened))?.id === id) return update($, opened, () => null)
+  // Open before its screen is read, so it is not removed as expired meanwhile.
+  await update($, opened, () => ({ id, lines: [] }))
   const lines = await readTail($, id)
 
-  return update($, opened, () => ({ id, lines: lines ?? ['hc has no screen of it any more'] }))
+  return update($, opened, was => (was?.id === id ? { id, lines: lines ?? ['hc has no screen of it any more'] } : was))
 }
 
 const MARKS: Record<HelperRow['mark'], string> = { working: '◐', blocked: '!', waiting: '●', failed: '✗', closed: '■' }
