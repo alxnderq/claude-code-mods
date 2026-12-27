@@ -1,4 +1,5 @@
 import { expect, test } from 'claude-code/testing'
+import type { On } from 'claude-code'
 import { PRESETS } from '../hooks/skin'
 import { THEME_DEFAULTS, UNSKINNED } from '../hooks/theme'
 
@@ -25,6 +26,8 @@ test('every preset sets every color option but the panel background, and a dark 
     'everforest',
     'one-dark',
     'plum',
+    'obsidian',
+    'obsidian-light',
   ])
   for (const preset of Object.values(PRESETS)) {
     const { theme, ...colors } = preset
@@ -92,7 +95,7 @@ test('/skin <name> sets the theme and every color option of that preset', async 
 
 test('plum gives the prompts a background of their own; the other presets draw them as the tool blocks', async () => {
   for (const [name, preset] of Object.entries(PRESETS)) {
-    expect(preset.promptSurface === preset.surface).toBe(name !== 'plum')
+    expect(preset.promptSurface === preset.surface).toBe(!['plum', 'obsidian', 'obsidian-light'].includes(name))
   }
 })
 
@@ -150,4 +153,82 @@ test('a refused option is reported, the rest still applied', async ($, on) => {
   expect(sets).toHaveLength(8)
   expect(text).toContain('theme')
   expect(text).toContain('set by managed settings')
+})
+
+/** Stand-ins for what the picker calls; every option written and pane opened or closed is kept. */
+const picker = (on: On, isPlaced = true) => {
+  const sets: Record<string, unknown> = {}
+  const opened: unknown[] = []
+  const closed: string[] = []
+  const toasts: string[] = []
+  on('config.set', ($, e) => {
+    sets[e.key] = e.value
+    return { value: e.value }
+  })
+  on('ui.open', ($, e) => {
+    opened.push(e)
+    return { value: isPlaced ? { isPlaced } : { isPlaced, reason: 'no surface' } } as never
+  })
+  on('ui.close', ($, e) => {
+    closed.push(e.id)
+    return { value: undefined } as never
+  })
+  on('ui.toast', ($, e) => {
+    toasts.push(e.text)
+    return { value: undefined } as never
+  })
+  on('ui.focus', { plugin: '*' }, () => ({}))
+  return { sets, opened, closed, toasts }
+}
+
+const skinPane = {
+  plugin: 'quick-look',
+  component: 'Pane',
+  requestId: 'quick-look-skin',
+  surface: 'terminal',
+  props: { title: 'Skin', isFocused: true, bodyColumns: 60, placement: 'full', scroll: { offset: 0, bodyRows: 30 }, view: {} },
+} as const
+
+test('/skin alone opens a picker that takes the keys', async ($, on) => {
+  const { opened, sets } = picker(on)
+
+  const { text } = await $.command.run(typed(''))
+
+  expect(opened).toEqual([expect.objectContaining({ id: 'quick-look-skin', focus: true, closeOnEscape: true, placement: 'full' })])
+  expect(text).toContain('/skin <name>')
+  expect(text).not.toContain('gruvbox-dark')
+  expect(sets).toEqual({})
+})
+
+test('the picker starts on the preset in use, and a press applies the one chosen and closes it', async ($, on) => {
+  const { sets, closed, toasts } = picker(on)
+  const ui = await $.ui.mount(skinPane)
+
+  expect((await ui.find({ key: 'skin:default' }))?.props.autoFocus).toBe(true)
+  await ui.press({ key: 'skin:nord' })
+
+  expect(sets['quick-look.accent']).toBe('#88c0d0')
+  expect(closed).toEqual(['quick-look-skin'])
+  expect(toasts[0]).toContain('nord')
+  await ui.unmount()
+})
+
+test('the sample shows the preset the keys are on, and nothing is applied', async ($, on) => {
+  const { sets } = picker(on)
+  const ui = await $.ui.mount(skinPane)
+  expect(await ui.find({ type: 'Text', text: /Preview: default/ })).toBeDefined()
+
+  // The test's call reaches the hook as given: this is the event the engine raises for a moved ring.
+  await $.ui.focus({ component: 'Pane', requestId: 'quick-look-skin', plugin: 'quick-look', element: 'skin:nord' } as never)
+
+  expect(await ui.find({ type: 'Text', text: /Preview: nord/ })).toBeDefined()
+  expect(sets).toEqual({})
+  await ui.unmount()
+})
+
+test('obsidian is black and white, with a red that tells a failure apart', async () => {
+  expect(PRESETS.obsidian).toEqual({
+    theme: 'dark', accent: '#ffffff', surface: '#1a1a1a', promptSurface: '#2a2a2a', toolBar: '#3a3a3a',
+    error: '#e5675f', muted: '#a0a0a0', command: '#c0c0c0', background: '#000000',
+  })
 })

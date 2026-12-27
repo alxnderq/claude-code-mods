@@ -85,7 +85,9 @@ Under the prompt, in the status line's place: branch, model and effort, context 
 
 ## Colors
 
-`/skin` lists the presets and `/skin plum` applies one: `default`, `tokyonight`, `catppuccin-mocha`, `catppuccin-latte`, `gruvbox-dark`, `nord`, `rose-pine`, `rose-pine-dawn`, `kanagawa-wave`, `everforest`, `one-dark` and `plum`. A preset also sets Claude Code's own light or dark theme.
+`/skin` opens a picker with a sample of the preset the keys are on (arrows to move, Enter to apply, Esc to leave) and `/skin plum` applies one directly: `default`, `tokyonight`, `catppuccin-mocha`, `catppuccin-latte`, `gruvbox-dark`, `nord`, `rose-pine`, `rose-pine-dawn`, `kanagawa-wave`, `everforest`, `one-dark`, `plum`, `obsidian` and `obsidian-light`. A preset also sets Claude Code's own light or dark theme.
+
+Where Serpantinum's palette file exists (`~/.local/state/serpantinum/qs_matugen_colors.json`) there is also `matugen`: the colors Matugen takes from the wallpaper, applied again when they change, until another preset is chosen.
 
 ## Options
 

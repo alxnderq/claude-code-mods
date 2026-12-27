@@ -155,6 +155,7 @@ declare module 'claude-code' {
       board: BoardLines
       plan: TodoTask[]
       toggledResults: string[]
+      skinPreview: string
       project: ProjectStatus | null
       tab: PanelTab
       gitView: GitView | null
