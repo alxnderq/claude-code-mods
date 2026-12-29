@@ -1,18 +1,24 @@
 ---
 id: TASK-18
 title: 'quick-look: partir panel/statusline.tsx'
-status: Pendiente
+status: En curso
 assignee: []
 created_date: '2026-12-29T09:59:41Z'
+updated_date: '2026-12-29T10:09:17Z'
+field_updated_at:
+  status: '2026-12-29T10:09:17.796Z'
 labels:
   - quick-look
 dependencies: []
 priority: medium
 type: chore
-ordinal: 18000
+ordinal: 4000
 workflow_history:
   - at: '2026-12-29T09:59:41Z'
     status: Pendiente
+  - at: '2026-12-29T10:09:17Z'
+    from: Pendiente
+    status: En curso
 ---
 
 ## Description

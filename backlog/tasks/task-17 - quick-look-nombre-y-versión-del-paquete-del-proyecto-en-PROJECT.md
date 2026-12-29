@@ -1,18 +1,24 @@
 ---
 id: TASK-17
 title: 'quick-look: nombre y versión del paquete del proyecto en PROJECT'
-status: Pendiente
+status: En curso
 assignee: []
 created_date: '2026-12-29T09:49:12Z'
+updated_date: '2026-12-29T10:09:17Z'
+field_updated_at:
+  status: '2026-12-29T10:09:17.005Z'
 labels:
   - quick-look
 dependencies: []
 priority: medium
 type: feature
-ordinal: 17000
+ordinal: 3000
 workflow_history:
   - at: '2026-12-29T09:49:12Z'
     status: Pendiente
+  - at: '2026-12-29T10:09:17Z'
+    from: Pendiente
+    status: En curso
 ---
 
 ## Description

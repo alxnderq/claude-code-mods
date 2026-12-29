@@ -3,21 +3,27 @@ id: TASK-14
 title: >-
   quick-look: avisos de la revisión sobre el aviso de tareas movidas y
   scripts/shot
-status: Pendiente
-assignee: []
+status: En curso
+assignee:
+  - '@claude'
 created_date: '2026-12-29T09:33:25Z'
-updated_date: '2026-12-29T09:57:14Z'
+updated_date: '2026-12-29T10:09:37Z'
 field_updated_at:
+  status: '2026-12-29T10:09:12.251Z'
   content: '2026-12-29T09:57:14.795Z'
+  assignee: '2026-12-29T10:09:37.308Z'
 labels:
   - quick-look
 dependencies: []
 priority: medium
 type: chore
-ordinal: 14000
+ordinal: 2000
 workflow_history:
   - at: '2026-12-29T09:33:25Z'
     status: Pendiente
+  - at: '2026-12-29T10:09:12Z'
+    from: Pendiente
+    status: En curso
 ---
 
 ## Description

@@ -1,18 +1,18 @@
 ---
 id: TASK-8
 title: 'marketplace: endurecer scripts/dev y scripts/publish'
-status: Pendiente
+status: En curso
 assignee: []
 created_date: '2026-12-29T06:45:45Z'
-updated_date: '2026-12-29T09:09:17Z'
+updated_date: '2026-12-29T10:09:11Z'
 field_updated_at:
-  status: '2026-12-29T09:09:17.034Z'
+  status: '2026-12-29T10:09:11.284Z'
 labels:
   - marketplace
 dependencies: []
 priority: medium
 type: enhancement
-ordinal: 2000
+ordinal: 1000
 workflow_history:
   - at: '2026-12-29T06:45:45Z'
     status: Pendiente
@@ -22,6 +22,9 @@ workflow_history:
   - at: '2026-12-29T09:09:17Z'
     from: En curso
     status: Pendiente
+  - at: '2026-12-29T10:09:11Z'
+    from: Pendiente
+    status: En curso
 ---
 
 ## Description
