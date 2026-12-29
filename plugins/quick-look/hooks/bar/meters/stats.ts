@@ -80,8 +80,9 @@ export async function countTurn($: EngineInterface, { agentId, durationMs, usage
       output: held.output + (usage?.output_tokens ?? 0),
       cacheRead: held.cacheRead + (usage?.cache_read_input_tokens ?? 0),
       cacheWrite: held.cacheWrite + (usage?.cache_creation_input_tokens ?? 0),
-      ...(isTurn && usage
-        ? { last: { input: usage.input_tokens ?? 0, output: usage.output_tokens ?? 0, cached: (usage.cache_read_input_tokens ?? 0) + (usage.cache_creation_input_tokens ?? 0) } }
+      // A turn that reports no usage takes the line off: an earlier turn's figures would read as its own.
+      ...(isTurn
+        ? { last: usage && { input: usage.input_tokens ?? 0, output: usage.output_tokens ?? 0, cached: (usage.cache_read_input_tokens ?? 0) + (usage.cache_creation_input_tokens ?? 0) } }
         : {}),
       // A turn that changed model counts whole for the last one, the only one it names.
       models: usage?.model ? { ...held.models, [usage.model]: (held.models[usage.model] ?? 0) + allTokens(usage) } : held.models,

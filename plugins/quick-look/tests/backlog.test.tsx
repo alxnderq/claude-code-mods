@@ -125,6 +125,28 @@ test("the agent's own backlog commands are not said, the person's moves around t
   expect(said).not.toContain('TASK-2')
 })
 
+test("a pending move is dropped once the agent's own command moves that task again", async ($, on) => {
+  const w = boardWorld(on)
+  await startSession($, w.clock)
+
+  w.write(`${ROOT}/tasks/task-2.md`, task(2, 'Bloqueado', 'Check the phone'))
+  await $.tool.call({ tool: 'Bash', command: 'git status' } as never)
+  await $.tool.call({ tool: 'Bash', command: 'backlog task edit 2 -s Hecho' } as never)
+
+  expect(await told($)).toBe('')
+})
+
+test('a task that could not be read at one look is still compared at the next', async ($, on) => {
+  const w = boardWorld(on)
+  await startSession($, w.clock)
+
+  // Caught partly written: nothing to parse.
+  w.write(`${ROOT}/tasks/task-2.md`, '')
+  expect(await told($)).toBe('')
+  w.write(`${ROOT}/tasks/task-2.md`, task(2, 'Hecho', 'Check the phone'))
+  expect(await told($)).toContain('(Por probar → Hecho)')
+})
+
 test('a project without a backlog adds nothing to a prompt', async ($, on) => {
   const w = world(on)
   on('prompt.submit', (_$, e) => ({ text: e.text, context: e.context }) as never)

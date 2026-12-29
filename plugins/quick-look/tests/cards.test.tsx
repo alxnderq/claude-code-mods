@@ -40,7 +40,7 @@ function world(on: On) {
   return { live, clock }
 }
 const start = ($: Engine) => $.session.start({ cwd: '/project', surface: 'terminal', isInteractive: true })
-const turnEnd = ($: Engine, extra: { agentId?: string } = {}) =>
+const turnEnd = ($: Engine, extra: { agentId?: string; usage?: typeof USAGE | undefined } = {}) =>
   $.turn.complete({ answer: '', durationMs: 61_000, isAborted: false, turnId: 't1', reason: 'answer', usage: USAGE, ...extra })
 const texts = async ($: Engine) => {
   const ui = await $.ui.mount(PANE)
@@ -81,9 +81,13 @@ test("STATS names the last turn's tokens, its cache reads and writes as one", as
   await turnEnd($)
   await turnEnd($)
   // An agent's run is no turn of the conversation: the line stays the last turn's.
-  await turnEnd($, { agentId: 'a1' })
+  await turnEnd($, { agentId: 'a1', usage: { ...USAGE, input_tokens: 7000 } })
 
   expect(await texts($)).toContain('turn   ↑ 1.0k · ↓ 500 · cache 9.0k')
+
+  // A turn that reports no usage leaves no line that would read as its own.
+  await turnEnd($, { usage: undefined })
+  expect((await texts($)).some(text => text.startsWith('turn '))).toBe(false)
 })
 
 test('STATS sums the turns of the session, with its cost', async ($, on) => {

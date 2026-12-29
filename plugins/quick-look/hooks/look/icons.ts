@@ -35,7 +35,6 @@ export const CARD_ICONS: Record<string, string> = {
   USAGE: '\uf0e4',
   /** nf-fa-plug */
   INTEGRATIONS: '\uf1e6',
-  /** nf-fa-thumb_tack */
   /** nf-fa-comment */
   PROMPTS: '\uf075',
   /** nf-fa-file_o */

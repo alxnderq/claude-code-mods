@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Screenshot a real scripts/dev session, as test evidence. Needs kitty, grim 1.5+ (-T) and Hyprland.
+# Screenshot a real scripts/dev session, as test evidence. Needs kitty, grim 1.5+ (-T), Hyprland and ImageMagick.
 # Usage: scripts/shot <project-dir> <out.png> [text-to-wait-for]
 # grim captures the window itself, never an area of the screen, so what covers it cannot get in.
 # The window must stay on a shown workspace: hidden, it stops drawing and the capture is stale or blank.
@@ -9,6 +9,7 @@ project=${1:?usage: scripts/shot <project-dir> <out.png> [text]}
 out=${2:?usage: scripts/shot <project-dir> <out.png> [text]}
 wanted=${3:-PROJECT}
 [ -d "$project" ] || { echo "no directory $project" >&2; exit 1; }
+command -v magick >/dev/null || { echo "no magick command: install ImageMagick" >&2; exit 1; }
 root=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
 sock=unix:$work/kitty

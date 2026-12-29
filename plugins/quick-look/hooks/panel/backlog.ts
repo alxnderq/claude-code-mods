@@ -96,18 +96,25 @@ export async function trackBacklog($: EngineInterface, root: string, isOwn = fal
   const read = await readTasks($, root)
   if (!read) return
 
-  if (seen?.root !== root) moved.clear()
-  else if (!isOwn) {
+  // Kept past a look that could not read a task's file, so that task is still compared at the next.
+  const held = seen?.root === root ? seen.statuses : null
+  if (!held) moved.clear()
+  else {
     for (const { id, title, status } of read.tasks) {
-      const before = seen.statuses.get(id)
+      const before = held.get(id)
       if (before === undefined || before === status) continue
+      // Claude moved it again: what was waiting to be said is no longer where the task is.
+      if (isOwn) {
+        moved.delete(id)
+        continue
+      }
 
       const from = moved.get(id)?.from ?? before
       if (from === status) moved.delete(id)
       else moved.set(id, { title, from, to: status })
     }
   }
-  seen = { root, statuses: new Map(read.tasks.map(task => [task.id, task.status])) }
+  seen = { root, statuses: new Map([...(held ?? []), ...read.tasks.map(task => [task.id, task.status] as const)]) }
 }
 
 /** What to say beside a prompt of the tasks moved, once; nothing when none were. */

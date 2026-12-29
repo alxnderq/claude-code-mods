@@ -118,7 +118,7 @@ export const parseRepo = (stdout: string, dir: string): { name: string; worktree
  */
 export const parseRemote = (stdout: string): string | null => {
   const found = /^(?:[a-z+]+:\/\/[^/]+\/|(?:[^/@\s]+@)?[^/:\s]{2,}:(?!\/\/))(.+?)(?:\.git)?\/?$/.exec(stdout.trim())
-  const names = found?.[1]?.split('/') ?? []
+  const names = found?.[1]?.split('/').filter(Boolean) ?? []
   return names.length < 2 ? null : names.slice(-2).join('/')
 }
 
