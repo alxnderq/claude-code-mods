@@ -11,6 +11,7 @@ The user wants the Claude Code CLI to look similar to `docs/reference/gentle-she
 - `main` holds the work, published at https://github.com/alxnderq/claude-code-mods. Commits use GitHub's private address, set in this clone. `plugins/quick-look/` holds the fork, installed at user scope as `quick-look@claude-code-mods`.
 - Stable and dev are two folders. The marketplace points at `../claude-code-mods-worktrees/stable`, detached at a release tag, so every session runs a release. `scripts/dev [mod]` opens a session that runs a mod from this checkout instead, reloading on save.
 - A new feature goes on a branch, a small fix on `main`. Once the user accepts it: merge to `main`, raise the version, tag, `scripts/publish <tag>`. Pushing to GitHub is a separate step the user asks for.
+- `scripts/shot` screenshots a real `scripts/dev` session (kitty and grim, under Hyprland) as test evidence; the window shows for a few seconds and must stay visible.
 - openskin was uninstalled on 2026-12-26. Its marketplace, `refined-claude-code`, is still configured.
 - The status line command is `ai-usage claude-statusline`, the user's own Go binary. It prints `Claude 5h 15% · 7d 7%` and records the quota in its SQLite ledger, so it must keep running.
 - An earlier `system-monitor` mod (CPU, RAM) was deleted at the user's request.
