@@ -57,10 +57,14 @@ async function readTasks($: EngineInterface, root: string) {
   if (statuses.length < 3) return null
 
   const entries = await $.fs.list(`${dir}/tasks`).catch(() => [])
-  const texts = await Promise.all(
-    entries.filter(entry => entry.name.endsWith('.md')).map(entry => $.fs.read(`${dir}/tasks/${entry.name}`).then(String, () => '')),
+  const files = entries.map(entry => entry.name).filter(name => name.endsWith('.md'))
+  const parsed = await Promise.all(
+    files.map(async file => {
+      const task = parseTask(await $.fs.read(`${dir}/tasks/${file}`).then(String, () => ''))
+      return task && { ...task, file }
+    }),
   )
-  return { statuses, tasks: texts.map(parseTask).filter(task => task !== null).sort((a, b) => number(a.id) - number(b.id)) }
+  return { statuses, files: new Set(files), tasks: parsed.filter(task => task !== null).sort((a, b) => number(a.id) - number(b.id)) }
 }
 
 /** The board of the project at `root`; null where it has no backlog. */
@@ -88,7 +92,7 @@ export async function pollBacklog($: EngineInterface, root: string) {
 }
 
 /** The statuses as last looked at, and the moves since that no backlog command of Claude's made. */
-let seen: { root: string; statuses: Map<string, string> } | null = null
+let seen: { root: string; tasks: Map<string, { status: string; file: string }> } | null = null
 const moved = new Map<string, { title: string; from: string; to: string }>()
 
 /** Looks at the board again; `isOwn` takes what changed as Claude's own doing. */
@@ -96,12 +100,11 @@ export async function trackBacklog($: EngineInterface, root: string, isOwn = fal
   const read = await readTasks($, root)
   if (!read) return
 
-  // Kept past a look that could not read a task's file, so that task is still compared at the next.
-  const held = seen?.root === root ? seen.statuses : null
+  const held = seen?.root === root ? seen.tasks : null
   if (!held) moved.clear()
   else {
     for (const { id, title, status } of read.tasks) {
-      const before = held.get(id)
+      const before = held.get(id)?.status
       if (before === undefined || before === status) continue
       // Claude moved it again: what was waiting to be said is no longer where the task is.
       if (isOwn) {
@@ -114,7 +117,10 @@ export async function trackBacklog($: EngineInterface, root: string, isOwn = fal
       else moved.set(id, { title, from, to: status })
     }
   }
-  seen = { root, statuses: new Map([...(held ?? []), ...read.tasks.map(task => [task.id, task.status] as const)]) }
+  // A task whose file is still there but could not be read is kept, to be compared at the next look;
+  // one that left the board is forgotten, so its number reused is no move.
+  const unread = [...(held ?? [])].filter(([, task]) => read.files.has(task.file))
+  seen = { root, tasks: new Map([...unread, ...read.tasks.map(({ id, status, file }) => [id, { status, file }] as const)]) }
 }
 
 /** What to say beside a prompt of the tasks moved, once; nothing when none were. */

@@ -147,6 +147,16 @@ test('a task that could not be read at one look is still compared at the next', 
   expect(await told($)).toContain('(Por probar → Hecho)')
 })
 
+test('a task that left the board is forgotten: its number reused is no move', async ($, on) => {
+  const w = boardWorld(on)
+  await startSession($, w.clock)
+
+  w.remove(`${ROOT}/tasks/task-2.md`)
+  expect(await told($)).toBe('')
+  w.write(`${ROOT}/tasks/task-2.md`, task(2, 'Hecho', 'Another task'))
+  expect(await told($)).toBe('')
+})
+
 test('a project without a backlog adds nothing to a prompt', async ($, on) => {
   const w = world(on)
   on('prompt.submit', (_$, e) => ({ text: e.text, context: e.context }) as never)
