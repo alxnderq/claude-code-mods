@@ -6,7 +6,6 @@ import type { On } from 'claude-code'
 
 export const HOME = '/home/test'
 export const CWD = '/home/test/projects/app'
-export const BOARD = `${HOME}/.cache/refined-claude-code/projects/-home-test-projects-app/session-1/board.md`
 
 /** The panel as a docked, unfocused pane `rows` tall. */
 export const pane = (rows = 30, isFocused = false) =>

@@ -22,7 +22,6 @@ import {
 } from './docs'
 import { openChanges, refreshChanges, registerChanges } from './changes'
 import { cutStart, drawGitTab, gitTabState, startGitView } from './git'
-import { boardSection, startNotes } from './notes'
 import { changesSection, GIT_EVERY, inputDir, noteTitle, pollTitle, projectStatus, sessionTitle, shortHome, startProject } from './project'
 import { readSymbol } from './prompt'
 import { drawTabBar, drawTabKeys, showTab, shownTab, tabNamed, TABS } from './tabs'
@@ -54,7 +53,6 @@ import type { PanelTab, StatusLines } from '../types'
  * Under the project's name the panel draws its cards: the agents (`./agents`), the changes
  * (`./project`), the meters of `./meters/` (stats, context fill, subscription usage) and the MCP
  * servers (`./integrations`). Their hooks are registered here: a module takes one hook per event.
- * Last comes the board of `./notes`, polled on the same timer.
  * Over the cards runs a tab bar (`./tabs`): Panel holds the cards, Git the repository (`./git`),
  * Todo Claude's plan, which it keeps through a tool (`./todo`), Docs the project's docs index (`./docs`), which Claude keeps through
  * the `docs` tool.
@@ -95,9 +93,9 @@ type Style = Omit<Span, 'text'>
 
 /**
  * A card of the panel: a heading, with a `note` at the right edge, over rows of styled spans, each row
- * cut at the panel's edge, or wrapped onto the next lines with `wrap`.
+ * cut at the panel's edge.
  */
-export type Section = { heading: string; note?: string; rows: Span[][]; wrap?: 'wrap' }
+export type Section = { heading: string; note?: string; rows: Span[][] }
 
 /** The eight standard colors by name, so they follow the terminal's own palette. */
 const STANDARD = ['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white']
@@ -367,7 +365,6 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     let seenMtime = -1
     let seenJson = ''
     let isBusy = false
-    let pollNotes = startNotes($, home, projectDir, id)
     pollProject = startProject($, e.cwd)
     gitDir = e.cwd
     gitView = startGitView($, e.cwd)
@@ -419,7 +416,6 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       isMarked = false
       seenMtime = -1
       seenJson = ''
-      pollNotes = startNotes($, home, projectDir, id)
       void pollProject()
       await Promise.allSettled([startStats($), syncFromStore($)])
     }
@@ -435,11 +431,9 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     $.clock.every(BACKLOG_MS, () => {
       void shownPaneTab($).then(tab => (tab === 'panel' ? readBacklog() : undefined)).catch(() => undefined)
     })
-    await pollNotes()
     $.clock.every(REFRESH_MS, async () => {
       await followSession()
       void refresh()
-      void pollNotes()
       // Edits made outside the session change no input: git is read anyway every GIT_EVERY ticks.
       if (++ticks % GIT_EVERY === 0) void pollProject()
     })
@@ -737,7 +731,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     const { Box, Button, Text } = $.ui.resolve(e)
     // The body less each card's bar, padding and indent, and the gutter.
     const columns = Math.max(1, e.props.bodyColumns - CARD_CHROME - INDENT - GUTTER)
-    const [lines, project, title, closed, tab, plan, git, docs, agents, stats, context, usage, integrations, board, backlogCard, sent, started, atWork] = await Promise.all([
+    const [lines, project, title, closed, tab, plan, git, docs, agents, stats, context, usage, integrations, backlogCard, sent, started, atWork] = await Promise.all([
       read($, statusLines),
       projectStatus($),
       sessionTitle($),
@@ -751,7 +745,6 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       contextSection($, thresholds, theme),
       usageSection($, columns, theme),
       integrationsSection($, theme),
-      boardSection($, theme),
       backlogSection($, theme),
       promptRows({ Button, Text }, $, theme, columns),
       helperRows({ Button, Text }, $, theme, columns),
@@ -759,12 +752,12 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     ])
     const rows = panelRows(lines)
     const changed = changesSection(project, theme, e.surface)
-    const sections = [agents, changed, stats, ...(hasBar ? [] : [context, usage]), integrations, board].filter(
+    const sections = [agents, changed, stats, ...(hasBar ? [] : [context, usage]), integrations].filter(
       (section): section is Section => section !== null,
     )
 
-    const drawRow = (spans: Span[], wrap: 'wrap' | 'truncate-end' = 'truncate-end') => (
-      <Text wrap={wrap}>
+    const drawRow = (spans: Span[]) => (
+      <Text wrap="truncate-end">
         {spans.map(({ text, ...style }) => (
           <Text {...style}>{text}</Text>
         ))}
@@ -819,7 +812,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
         </Box>
       )
     }
-    const drawSection = ({ heading, note, rows: body, wrap }: Section, more: JSX.Element[] = []) => card(heading, [...body.map(row => drawRow(row, wrap)), ...more], note)
+    const drawSection = ({ heading, note, rows: body }: Section, more: JSX.Element[] = []) => card(heading, [...body.map(row => drawRow(row)), ...more], note)
     const viewChanges = (
       <Button key="changes:open" plain onPress={() => openChanges($, gitDir)}>
         <Text color={theme.muted}>▸ view changes</Text>

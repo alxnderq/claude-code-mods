@@ -9,9 +9,6 @@
 /** The status line script's latest output, one entry per line, ANSI codes kept. */
 export type StatusLines = string[]
 
-/** The board mod's file for this project, one `✓ `, `○ ` or `◇ ` line per item. */
-export type BoardLines = string[]
-
 /**
  * The session's project as the Status card shows it: its directory, the work tree's top one, the repository's name (the
  * directory's outside one), the linked worktree's or null, and inside a git work tree the branch and the uncommitted changes (files changed or untracked; lines added and deleted in
@@ -162,7 +159,6 @@ declare module 'claude-code' {
       contextFill: Fill
       usageLimits: Limit[]
       usageTick: number
-      board: BoardLines
       plan: TodoTask[]
       backlog: BacklogView | null
       toggledResults: string[]

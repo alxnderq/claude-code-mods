@@ -64,7 +64,7 @@ test('after /clear the bar keeps its context, cost and usage, and both go on', a
   for (const text of ['3%', '$1.00', 'main', 'usage']) expect(after).toContain(text)
 })
 
-test('after /clear the board and the status input are the new session’s', async ($, on) => {
+test('after /clear the status input is the new session’s', async ($, on) => {
   const { clock, clear, reads } = world(on, repo)
   on('classic.SessionStart', () => ({}) as never)
   await startSession($, clock)

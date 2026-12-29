@@ -2,7 +2,7 @@ import { expect, test } from 'claude-code/testing'
 import { readPanelWidth } from '../hooks/statusline'
 import { tabLine } from '../hooks/tabs'
 import { THEME_DEFAULTS } from '../hooks/theme'
-import { BOARD, pane, press, startSession, texts, typed, world } from './world'
+import { HOME, pane, press, startSession, texts, typed, world } from './world'
 
 
 test('the panel opens on a bar of six tabs, Panel shown, a line under them heavier under the shown one', async ($, on) => {
@@ -71,15 +71,14 @@ test('a narrow panel sets the tabs closer', async () => {
   expect(tabLine('docs', 47)).toEqual(['─'.repeat(41), '━━━━', '─'.repeat(2)])
 })
 
-test('the Panel tab keeps the Status card and the board', async ($, on) => {
+test('the Panel tab keeps its cards, and draws none from a board.md file', async ($, on) => {
   const { clock, write } = world(on)
-  write(BOARD, '○ Add tests\n')
+  write(`${HOME}/.cache/refined-claude-code/projects/-home-test-projects-app/session-1/board.md`, '○ Add tests\n')
   await startSession($, clock)
 
   const all = await texts($)
   expect(all).toContain('AGENTS')
-  expect(all).toContain('0 of 1')
-  expect(all).toContain('Add tests')
+  expect(all).not.toContain('Add tests')
 })
 
 test('pressing a tab shows it, and Panel brings the cards back', async ($, on) => {

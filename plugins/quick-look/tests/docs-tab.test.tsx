@@ -2,7 +2,7 @@ import { expect, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import type { On } from 'claude-code'
 import { THEME_DEFAULTS } from '../hooks/theme'
-import { BOARD, CWD, HOME, pane, press, startSession, texts, typed, world } from './world'
+import { CWD, HOME, pane, press, startSession, texts, typed, world } from './world'
 
 /** The project's docs index. */
 const INDEX = `${HOME}/.cache/refined-claude-code/projects/-home-test-projects-app/docs.json`
@@ -70,19 +70,16 @@ test('/panel docs opens the panel on the Docs tab with the keys, and names every
   expect(await texts($)).toContain('No documents yet: Claude adds them with the docs tool.')
 })
 
-test('started again from a subdirectory, as a plugin reload can, the index and the notes stay the project\'s', async ($, on) => {
+test('started again from a subdirectory, as a plugin reload can, the index stays the project\'s', async ($, on) => {
   const { clock, write, state } = docsWorld(on)
   state.projectDir = CWD
   write(INDEX, JSON.stringify({ groups: ['Notes'], docs: [{ path: 'NOTES.md', group: 'Notes' }] }))
-  write(BOARD, '○ Where we are\n')
   await $.session.start({ cwd: `${CWD}/plugins/one`, surface: 'terminal', isInteractive: true })
   await clock.advance(1500)
 
   await openDocs($)
   await clock.advance(0)
   expect((await texts($)).some(text => text.startsWith('NOTES.md'))).toBe(true)
-  await press($, 'tab:panel')
-  expect(await texts($)).toContain('Where we are')
 })
 
 test('the unknown-tab message and the help text name docs', async ($, on) => {

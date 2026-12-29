@@ -4,14 +4,23 @@ title: 'marketplace: endurecer scripts/dev y scripts/publish'
 status: Pendiente
 assignee: []
 created_date: '2026-12-29T06:45:45Z'
+updated_date: '2026-12-29T09:09:17Z'
+field_updated_at:
+  status: '2026-12-29T09:09:17.034Z'
 labels:
   - marketplace
 dependencies: []
 priority: medium
 type: enhancement
-ordinal: 8000
+ordinal: 2000
 workflow_history:
   - at: '2026-12-29T06:45:45Z'
+    status: Pendiente
+  - at: '2026-12-29T09:09:03Z'
+    from: Pendiente
+    status: En curso
+  - at: '2026-12-29T09:09:17Z'
+    from: En curso
     status: Pendiente
 ---
 
