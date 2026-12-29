@@ -11,9 +11,10 @@ import sys
 root = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 args = sys.argv[1:]
 mods = sorted(os.listdir(os.path.join(root, 'plugins')))
-mod = args.pop(0) if args and args[0] in mods else 'quick-look'
+named = bool(args) and args[0] in mods
+mod = args.pop(0) if named else 'quick-look'
 # One bare word is a mod's name, mistyped; a prompt has spaces and an option starts with a dash.
-if mod == 'quick-look' and args and re.fullmatch(r'[A-Za-z][\w-]*', args[0]):
+if not named and args and re.fullmatch(r'[A-Za-z][\w-]*', args[0]):
     sys.exit(f'no mod {args[0]}; the mods are: {", ".join(mods)}')
 installed = f'{mod}@claude-code-mods'
 
