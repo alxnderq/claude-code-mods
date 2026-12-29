@@ -5,11 +5,16 @@ Usage: scripts/dev [mod] [claude arguments...]   (mod defaults to quick-look)
 """
 import json
 import os
+import re
 import sys
 
 root = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 args = sys.argv[1:]
-mod = args.pop(0) if args and os.path.isdir(os.path.join(root, 'plugins', args[0])) else 'quick-look'
+mods = sorted(os.listdir(os.path.join(root, 'plugins')))
+mod = args.pop(0) if args and args[0] in mods else 'quick-look'
+# One bare word is a mod's name, mistyped; a prompt has spaces and an option starts with a dash.
+if mod == 'quick-look' and args and re.fullmatch(r'[A-Za-z][\w-]*', args[0]):
+    sys.exit(f'no mod {args[0]}; the mods are: {", ".join(mods)}')
 installed = f'{mod}@claude-code-mods'
 
 # The stable copy is turned off for this session, and its options go to the one under test.
@@ -19,7 +24,12 @@ try:
         options = json.load(file).get('pluginConfigs', {}).get(installed)
     if options:
         settings['pluginConfigs'] = {f'{mod}@inline': options}
-except (OSError, ValueError):
+except FileNotFoundError:
     pass
+except (OSError, ValueError) as error:
+    print(f'warning: cannot read settings.json, starting {mod} without its options: {error}', file=sys.stderr)
+    # The session's screen would cover the warning at once.
+    if sys.stdin.isatty():
+        input('press Enter to go on')
 
 os.execvp('claude', ['claude', '--settings', json.dumps(settings), '--plugin-dir', os.path.join(root, 'plugins', mod), *args])

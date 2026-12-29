@@ -10,6 +10,7 @@ The user wants the Claude Code CLI to look similar to `docs/reference/gentle-she
 
 - `main` holds the work, published at https://github.com/alxnderq/claude-code-mods. Commits use GitHub's private address, set in this clone. `plugins/quick-look/` holds the fork, installed at user scope as `quick-look@claude-code-mods`.
 - Stable and dev are two folders. The marketplace points at `../claude-code-mods-worktrees/stable`, detached at a release tag, so every session runs a release. `scripts/dev [mod]` opens a session that runs a mod from this checkout instead, reloading on save.
+- On a new machine, from the main checkout: `git worktree add --detach ../claude-code-mods-worktrees/stable <latest tag>`, then `claude plugin marketplace add ../claude-code-mods-worktrees/stable` and `claude plugin install quick-look@claude-code-mods`. `scripts/publish` refuses a stable folder with local changes.
 - A new feature goes on a branch, a small fix on `main`. Once the user accepts it: merge to `main`, raise the version, tag, `scripts/publish <tag>`. Pushing to GitHub is a separate step the user asks for.
 - `scripts/shot` screenshots a real `scripts/dev` session (kitty and grim, under Hyprland) as test evidence; the window shows for a few seconds. It captures that window only, and fails if its workspace is not shown or the image is blank.
 - openskin was uninstalled on 2026-12-26. Its marketplace, `refined-claude-code`, is still configured.
