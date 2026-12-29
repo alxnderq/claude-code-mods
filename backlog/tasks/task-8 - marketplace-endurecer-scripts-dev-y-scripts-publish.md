@@ -5,11 +5,11 @@ status: Hecho
 assignee:
   - '@alexander'
 created_date: '2026-12-29T06:45:45Z'
-updated_date: '2026-12-29T10:15:20Z'
+updated_date: '2026-12-29T10:17:04Z'
 field_updated_at:
   status: '2026-12-29T10:15:20.205Z'
   assignee: '2026-12-29T10:14:55.220Z'
-  content: '2026-12-29T10:15:20.205Z'
+  content: '2026-12-29T10:17:04.558Z'
 labels:
   - marketplace
 dependencies: []
@@ -75,6 +75,14 @@ created: 2026-12-29T10:15:20Z
 ---
 
 Aceptada por el usuario.
+
+---
+
+created: 2026-12-29T10:17:04Z
+
+---
+
+La revisión review-6e1b82c4d3b27a6a halló que scripts/dev quick-look <palabra> abortaba; corregido en 388b792 y aprobado.
 
 ---
 <!-- COMMENTS:END -->
