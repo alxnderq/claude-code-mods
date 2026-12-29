@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Move the stable copy to a release tag, which every session reads from then on.
+# Usage: scripts/publish v0.7.4     (an older tag rolls back)
+set -euo pipefail
+tag=${1:?usage: scripts/publish <tag>}
+root=$(cd "$(dirname "$0")/.." && pwd)
+stable="$root-worktrees/stable"
+git -C "$root" rev-parse -q --verify "refs/tags/$tag" >/dev/null || { echo "no tag $tag" >&2; exit 1; }
+git -C "$stable" checkout -q --detach "$tag"
+echo "stable is at $tag: run /reload-plugins in the open sessions"

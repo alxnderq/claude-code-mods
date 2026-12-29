@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""Open Claude Code with a mod read from this checkout instead of the stable copy.
+
+Usage: scripts/dev [mod] [claude arguments...]   (mod defaults to quick-look)
+"""
+import json
+import os
+import sys
+
+root = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+args = sys.argv[1:]
+mod = args.pop(0) if args and os.path.isdir(os.path.join(root, 'plugins', args[0])) else 'quick-look'
+installed = f'{mod}@claude-code-mods'
+
+# The stable copy is turned off for this session, and its options go to the one under test.
+settings = {'enabledPlugins': {installed: False}}
+try:
+    with open(os.path.expanduser('~/.claude/settings.json')) as file:
+        options = json.load(file).get('pluginConfigs', {}).get(installed)
+    if options:
+        settings['pluginConfigs'] = {f'{mod}@inline': options}
+except (OSError, ValueError):
+    pass
+
+os.execvp('claude', ['claude', '--settings', json.dumps(settings), '--plugin-dir', os.path.join(root, 'plugins', mod), *args])
