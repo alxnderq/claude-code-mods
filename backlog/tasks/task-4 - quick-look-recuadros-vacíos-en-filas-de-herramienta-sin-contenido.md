@@ -1,15 +1,15 @@
 ---
 id: TASK-4
 title: 'quick-look: recuadros vacíos en filas de herramienta sin contenido'
-status: Por probar
+status: Hecho
 assignee:
   - '@alexander'
 created_date: '2026-12-29T05:45:13Z'
-updated_date: '2026-12-29T05:49:34Z'
+updated_date: '2026-12-29T05:56:50Z'
 field_updated_at:
-  status: '2026-12-29T05:48:30.520Z'
-  assignee: '2026-12-29T05:48:30.520Z'
-  content: '2026-12-29T05:49:34.330Z'
+  status: '2026-12-29T05:56:50.234Z'
+  assignee: '2026-12-29T05:55:47.286Z'
+  content: '2026-12-29T05:56:50.234Z'
 labels:
   - quick-look
 dependencies: []
@@ -22,6 +22,22 @@ workflow_history:
   - at: '2026-12-29T05:48:30Z'
     from: En curso
     status: Por probar
+  - at: '2026-12-29T05:51:45Z'
+    from: Por probar
+    status: En curso
+  - at: '2026-12-29T05:54:52Z'
+    from: En curso
+    status: Por probar
+  - at: '2026-12-29T05:55:23Z'
+    from: Por probar
+    status: En curso
+  - at: '2026-12-29T05:55:47Z'
+    from: En curso
+    status: Por probar
+  - at: '2026-12-29T05:56:50Z'
+    from: Por probar
+    status: Hecho
+    checked: {ac: [1, 2, 3]}
 ---
 
 ## Description
@@ -32,9 +48,9 @@ Al envolver cada fila ToolUse en un bloque, las que Claude Code no dibuja quedan
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 En una sesión con el arreglo, llamar a ListAgents, ToolSearch y SendMessage no deja recuadros vacíos
-- [ ] #2 El resultado de SendMessage se ve en su bloque, separado de lo anterior
-- [ ] #3 (Automated test) Las demás filas de herramientas conservan su bloque y ctrl+o las muestra todas
+- [x] #1 En una sesión con el arreglo, llamar a ListAgents, ToolSearch y SendMessage no deja recuadros vacíos
+- [x] #2 El resultado de SendMessage se ve en su bloque, separado de lo anterior
+- [x] #3 (Automated test) Las demás filas de herramientas conservan su bloque y ctrl+o las muestra todas
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -59,6 +75,46 @@ created: 2026-12-29T05:49:34Z
 ---
 
 Commit del arreglo: ec6eae7. Versión 0.7.1.
+
+---
+
+created: 2026-12-29T05:51:45Z
+
+---
+
+Prueba del usuario: con 0.7.1 cargada por /reload-plugins los recuadros vacíos siguen.
+
+---
+
+created: 2026-12-29T05:54:52Z
+
+---
+
+Segundo arreglo (fila ToolGroup vacía, sin commit): 331 tests pasan. Captura del usuario tras /reload-plugins, sin recuadros vacíos: ![arreglado](/assets/task-4-fixed.png)
+
+---
+
+created: 2026-12-29T05:55:23Z
+
+---
+
+Prueba del usuario: al bloque del resultado de SendMessage le falta el padding superior: ![sin padding](/assets/task-4-padding.png)
+
+---
+
+created: 2026-12-29T05:55:47Z
+
+---
+
+Padding superior agregado al resultado de SendMessage; 331 tests pasan. Sin commit.
+
+---
+
+created: 2026-12-29T05:56:50Z
+
+---
+
+Aceptada por el usuario el 2026-12-29. Commit 5a48821. ![aceptado](/assets/task-4-accepted.png)
 
 ---
 <!-- COMMENTS:END -->
