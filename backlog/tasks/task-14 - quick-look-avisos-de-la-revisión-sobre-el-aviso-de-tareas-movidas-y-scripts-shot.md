@@ -1,0 +1,29 @@
+---
+id: TASK-14
+title: >-
+  quick-look: avisos de la revisión sobre el aviso de tareas movidas y
+  scripts/shot
+status: Pendiente
+assignee: []
+created_date: '2026-12-29T09:33:25Z'
+labels:
+  - quick-look
+dependencies: []
+priority: medium
+type: chore
+ordinal: 14000
+workflow_history:
+  - at: '2026-12-29T09:33:25Z'
+    status: Pendiente
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Advertencias no bloqueantes de la revisión review-f0ced09d77ddb825.
+- Un aviso pendiente no se reconcilia si luego Claude mueve la misma tarea: dice un estado que ya no es (R3-002).
+- Una tarea cuyo archivo falla al leerse pierde su estado anterior y ese movimiento no se avisa (R4-002).
+- Un movimiento del usuario mientras corre un comando git o backlog de Claude se toma como propio (R4-001).
+- scripts/shot no declara ImageMagick; sin magick culpa a una captura en blanco (R2-002, R3-003). Los fallos no tienen test automatizado (R3-004).
+- icons.ts:36 quedó el comentario del ícono de BOARD (R2-003).
+<!-- SECTION:DESCRIPTION:END -->
