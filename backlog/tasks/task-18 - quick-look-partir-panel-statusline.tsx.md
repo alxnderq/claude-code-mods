@@ -2,11 +2,13 @@
 id: TASK-18
 title: 'quick-look: partir panel/statusline.tsx'
 status: En curso
-assignee: []
+assignee:
+  - '@claude'
 created_date: '2026-12-29T09:59:41Z'
-updated_date: '2026-12-29T10:09:17Z'
+updated_date: '2026-12-29T10:18:34Z'
 field_updated_at:
   status: '2026-12-29T10:09:17.796Z'
+  assignee: '2026-12-29T10:18:34.785Z'
 labels:
   - quick-look
 dependencies: []
