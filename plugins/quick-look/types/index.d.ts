@@ -83,6 +83,12 @@ export type Fill = { value: number; isEstimate: boolean; tokens?: number; window
 export type Limit = { kind: string; percentUsed: number; resetsAt?: string }
 
 /** The status panel's tab shown: the cards, the prompts sent, the Git view, Claude's plan or the project's docs. */
+/** The Backlog.md board of the project: the columns in progress with their tasks, the first and last counted. */
+export type BacklogView = {
+  columns: { status: string; tasks: { id: string; title: string }[] }[]
+  counts: { status: string; count: number }[]
+}
+
 export type PanelTab = 'panel' | 'prompts' | 'files' | 'git' | 'todo' | 'docs'
 
 /** Where a file of the Git tab stands: staged in the index, changed in the work tree, or untracked. */
@@ -158,6 +164,7 @@ declare module 'claude-code' {
       usageTick: number
       board: BoardLines
       plan: TodoTask[]
+      backlog: BacklogView | null
       toggledResults: string[]
       skinPreview: string
       project: ProjectStatus | null

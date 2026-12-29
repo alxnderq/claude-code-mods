@@ -14,18 +14,19 @@ const WORDS = { failed: 'failed', 'needs-auth': 'needs sign-in', pending: 'conne
 export const integrationRows = (servers: readonly Server[], theme: Theme): { note: string; rows: Span[][] } => {
   const colors = { failed: theme.error, 'needs-auth': 'warning', pending: theme.muted, connected: 'success' }
   const listed = STATES.flatMap(state => servers.filter(server => server.state === state).map(({ name }) => ({ name, state })))
-  const connected = listed.filter(({ state }) => state === 'connected').length
+  // A server that is well says nothing: the count covers it, and the card stays a line.
+  const troubled = listed.filter(({ state }) => state !== 'connected')
+  const connected = listed.length - troubled.length
 
   return {
     note: `${connected} of ${listed.length}`,
     rows: [
-      ...listed.slice(0, SHOWN).map(({ name, state }) => [
+      ...troubled.slice(0, SHOWN).map(({ name, state }) => [
         { text: '● ', color: colors[state] },
         { text: name },
-        // The dot and the count say a server is connected: only the others need words.
-        ...(state === 'connected' ? [] : [{ text: ` · ${WORDS[state]}`, color: theme.muted }]),
+        { text: ` · ${WORDS[state as keyof typeof WORDS]}`, color: theme.muted },
       ]),
-      ...(listed.length > SHOWN ? [[{ text: `… ${listed.length - SHOWN} more`, color: theme.muted }]] : []),
+      ...(troubled.length > SHOWN ? [[{ text: `… ${troubled.length - SHOWN} more`, color: theme.muted }]] : []),
     ],
   }
 }

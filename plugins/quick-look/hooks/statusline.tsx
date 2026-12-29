@@ -2,7 +2,8 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, On, PluginOptions } from 'claude-code'
 import { agentsSection, countAgents, pollAgents } from './agents'
 import { type BarData, barData, barSpans, noteEffort, pollBar, splitSpans } from './bar'
-import { iconOn, ICONS } from './icons'
+import { iconOn, ICONS, CARD_ICONS } from './icons'
+import { BACKLOG_MS, backlogSection, pollBacklog } from './backlog'
 import { integrationsSection } from './integrations'
 import { contextSection, measureContext, readThresholds, startContextMeter, stopContextMeter } from './meters/context'
 import { countFailure, countTool, countTurn, startStats, statsSection } from './meters/stats'
@@ -424,7 +425,16 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     }
 
     void refresh()
-    void pollProject()
+    // The backlog is the project's: it is read once the project's root is known.
+    const readBacklog = async () => {
+      const root = (await projectStatus($))?.root
+      if (root) await pollBacklog($, root)
+    }
+    void pollProject().then(readBacklog).catch(() => undefined)
+    // Cards moved elsewhere (the browser, another session) show up while the Panel tab is shown.
+    $.clock.every(BACKLOG_MS, () => {
+      void shownPaneTab($).then(tab => (tab === 'panel' ? readBacklog() : undefined)).catch(() => undefined)
+    })
     await pollNotes()
     $.clock.every(REFRESH_MS, async () => {
       await followSession()
@@ -720,7 +730,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     const { Box, Button, Text } = $.ui.resolve(e)
     // The body less each card's bar, padding and indent, and the gutter.
     const columns = Math.max(1, e.props.bodyColumns - CARD_CHROME - INDENT - GUTTER)
-    const [lines, project, title, closed, tab, plan, git, docs, agents, stats, context, usage, integrations, board, sent, started, atWork] = await Promise.all([
+    const [lines, project, title, closed, tab, plan, git, docs, agents, stats, context, usage, integrations, board, backlogCard, sent, started, atWork] = await Promise.all([
       read($, statusLines),
       projectStatus($),
       sessionTitle($),
@@ -735,6 +745,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       usageSection($, columns, theme),
       integrationsSection($, theme),
       boardSection($, theme),
+      backlogSection($, theme),
       promptRows({ Button, Text }, $, theme, columns),
       helperRows({ Button, Text }, $, theme, columns),
       countAgents($),
@@ -761,6 +772,10 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
           ? undefined
           : update($, folded, now => (now.includes(heading) ? now.filter(name => name !== heading) : [...now, heading]))
 
+      const icon = heading === null ? '' : iconOn(e.surface, CARD_ICONS[heading] ?? '')
+      // Columns the title leaves to the mark, the icon and the note.
+      const taken = (note ? [...note].length + 1 : 0) + (icon ? 2 : 0)
+
       return (
         <Box flexDirection="row" alignItems="stretch" marginBottom={1}>
           {e.surface === 'terminal' ? (
@@ -780,7 +795,9 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
               <Box flexDirection="row" justifyContent="space-between">
                 <Button key={`fold:${heading}`} plain onPress={onPress}>
                   <Text wrap="truncate-end">
-                    <Text color={theme.muted}>{isClosed ? '▸' : '▾'}</Text> <Text bold>{cutStart(heading, columns - (note ? [...note].length + 1 : 0))}</Text>
+                    <Text color={theme.muted}>{isClosed ? '▸' : '▾'}</Text> {icon ? <Text color={theme.accent}>{icon}</Text> : null}
+                    {icon ? ' ' : null}
+                    <Text bold>{cutStart(heading, columns - taken)}</Text>
                   </Text>
                 </Button>
                 {note ? <Text color={theme.muted}>{note}</Text> : null}
@@ -854,7 +871,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     } else {
       // The plan's step at work, whole in the Todo tab.
       const tasks = await taskRows({ Box, Button, Text }, $, theme, () => showTab($, 'todo'))
-      body = [...(header.length > 0 ? [card('PROJECT', header)] : []), ...(tasks ? [card('TASKS', tasks.rows, tasks.note)] : []), ...sections.map(section => (section === agents ? drawAgents(section) : drawSection(section, section === changed && project?.files ? [viewChanges] : [])))]
+      body = [...(header.length > 0 ? [card('PROJECT', header)] : []), ...(backlogCard ? [drawSection(backlogCard)] : []), ...(tasks ? [card('TASKS', tasks.rows, tasks.note)] : []), ...sections.map(section => (section === agents ? drawAgents(section) : drawSection(section, section === changed && project?.files ? [viewChanges] : [])))]
     }
 
     return (
@@ -917,7 +934,7 @@ async function openFocused($: EngineInterface, seat: Parameters<EngineInterface[
  */
 async function shownPaneTab($: EngineInterface): Promise<PanelTab | null> {
   const tab = await shownTab($)
-  if (tab !== 'git' && tab !== 'docs') return null
+  if (tab !== 'panel' && tab !== 'git' && tab !== 'docs') return null
   const panes = await $.ui.panes().catch(() => [])
 
   return panes.some(pane => pane.id === PANE && pane.isShown) ? tab : null

@@ -81,7 +81,7 @@ test('the Panel tab draws the board, one row per line', async ($, on) => {
 
   const ui = await $.ui.mount(PANE)
   const all = (await ui.findAll({ type: 'Text' })).map(text => text.text)
-  expect(all.filter(text => ['▾ BOARD', '1 of 3'].includes(text ?? ''))).toEqual(['▾ BOARD', '1 of 3'])
+  expect(all.filter(text => ['▾ \uf08d BOARD', '1 of 3'].includes(text ?? ''))).toEqual(['▾ \uf08d BOARD', '1 of 3'])
   expect((await ui.findAll({ type: 'Text', text: /^(Parser written|Add tests|Pick a name)$/ })).map(text => text.text)).toEqual([
     'Parser written',
     'Add tests',
@@ -99,7 +99,7 @@ test("another session's files and the old per-project and per-session files are 
   await startSession($)
 
   const all = await texts($)
-  expect(all.some(text => text?.startsWith('▾ BOARD'))).toBe(false)
+  expect(all.some(text => text?.startsWith('▾ \uf08d BOARD'))).toBe(false)
 })
 
 test('an absent or empty file draws no section', async ($, on) => {
@@ -108,7 +108,7 @@ test('an absent or empty file draws no section', async ($, on) => {
   await startSession($)
 
   const all = await texts($)
-  expect(all.some(text => text?.startsWith('▾ BOARD'))).toBe(false)
+  expect(all.some(text => text?.startsWith('▾ \uf08d BOARD'))).toBe(false)
 })
 
 test('a file that changes is drawn again, and one removed takes its section away', async ($, on) => {
@@ -126,5 +126,5 @@ test('a file that changes is drawn again, and one removed takes its section away
   remove(BOARD)
   await clock.advance(1500)
   const gone = await texts($)
-  expect(gone.some(text => text?.startsWith('▾ BOARD'))).toBe(false)
+  expect(gone.some(text => text?.startsWith('▾ \uf08d BOARD'))).toBe(false)
 })

@@ -1,0 +1,93 @@
+import { atom, read, update } from 'claude-code'
+import type { EngineInterface } from 'claude-code'
+import type { BacklogView } from '../types'
+import { isSame } from './same'
+import type { Section, Span } from './statusline'
+import type { Theme } from './theme'
+
+/**
+ * The BACKLOG card: a project's Backlog.md tasks, read from its files and never written. The
+ * columns between the first and the last are listed, those two only counted, under the names the
+ * project gave them.
+ */
+export const BACKLOG_MS = 5000
+/** Tasks listed of one column. */
+const SHOWN = 4
+
+const backlog = atom({ plugin: 'quick-look', key: 'backlog' } as const, null as BacklogView | null)
+
+const unquote = (value: string) => {
+  const text = value.trim()
+  if (text.startsWith("'") && text.endsWith("'")) return text.slice(1, -1).replace(/''/g, "'")
+  if (text.startsWith('"') && text.endsWith('"')) return text.slice(1, -1).replace(/\\"/g, '"')
+  return text
+}
+
+/** A frontmatter value of one line, or a block (`>-`) folded into one. */
+const field = (lines: string[], key: string): string => {
+  const at = lines.findIndex(line => line.startsWith(`${key}:`))
+  if (at < 0) return ''
+  const value = lines[at]!.slice(key.length + 1).trim()
+  if (!/^[>|]/.test(value)) return unquote(value)
+
+  const rest = lines.slice(at + 1)
+  const end = rest.findIndex(line => !line.startsWith(' '))
+  return rest.slice(0, end < 0 ? rest.length : end).map(line => line.trim()).join(' ')
+}
+
+/** The id, title and status in a task file's frontmatter; null for any other file. */
+export const parseTask = (text: string): { id: string; title: string; status: string } | null => {
+  const front = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1]?.split(/\r?\n/)
+  if (!front) return null
+  const [id, title, status] = [field(front, 'id'), field(front, 'title'), field(front, 'status')]
+
+  return id && status ? { id: id.toUpperCase(), title, status } : null
+}
+
+/** The column names of `backlog/config.yml`, in board order. */
+export const parseStatuses = (config: string): string[] =>
+  (/^statuses:\s*\[(.*)\]/m.exec(config)?.[1] ?? '').split(',').map(unquote).filter(Boolean)
+
+const number = (id: string) => Number(/\d+(\.\d+)?$/.exec(id)?.[0] ?? 0)
+
+/** The board of the project at `root`; null where it has no backlog. */
+async function readBoard($: EngineInterface, root: string): Promise<BacklogView | null> {
+  const dir = `${root}/backlog`
+  const statuses = parseStatuses(await $.fs.read(`${dir}/config.yml`).then(String, () => ''))
+  if (statuses.length < 3) return null
+
+  const entries = await $.fs.list(`${dir}/tasks`).catch(() => [])
+  const texts = await Promise.all(
+    entries.filter(entry => entry.name.endsWith('.md')).map(entry => $.fs.read(`${dir}/tasks/${entry.name}`).then(String, () => '')),
+  )
+  const tasks = texts.map(parseTask).filter(task => task !== null).sort((a, b) => number(a.id) - number(b.id))
+  const inColumn = (status: string) => tasks.filter(task => task.status === status)
+
+  return {
+    columns: statuses.slice(1, -1).map(status => ({ status, tasks: inColumn(status).map(({ id, title }) => ({ id, title })) })),
+    counts: [statuses[0]!, statuses.at(-1)!].map(status => ({ status, count: inColumn(status).length })),
+  }
+}
+
+/** (A function declaration: the engine follows `$` past an import only into one.) */
+export async function pollBacklog($: EngineInterface, root: string) {
+  const next = await readBoard($, root)
+  if (!isSame(await read($, backlog), next)) await update($, backlog, () => next)
+}
+
+/** The card's rows, each column's name over its tasks; null where there is no backlog. */
+export async function backlogSection($: EngineInterface, theme: Theme): Promise<Section | null> {
+  const board = await read($, backlog)
+  if (!board) return null
+
+  const rows: Span[][] = board.columns
+    .filter(column => column.tasks.length > 0)
+    .flatMap(({ status, tasks }) => [
+      [{ text: `${status} ${tasks.length}`, color: theme.accent }],
+      ...tasks.slice(0, SHOWN).map(task => [{ text: `  ${task.id} ${task.title}` }]),
+      ...(tasks.length > SHOWN ? [[{ text: `  … ${tasks.length - SHOWN} more`, color: theme.muted }]] : []),
+    ])
+  rows.push([{ text: board.counts.map(({ status, count }) => `${count} ${status}`).join(' · '), color: theme.muted }])
+
+  return { heading: 'BACKLOG', note: '', rows }
+}

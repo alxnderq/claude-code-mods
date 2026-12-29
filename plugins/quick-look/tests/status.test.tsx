@@ -212,7 +212,7 @@ test('the project is a card like the others: every card has a title and sets its
   const boxes = await ui.findAll({ type: 'Box' })
   const cards = boxes.filter(box => box.props.paddingY === 1).map(box => box.text ?? '')
   expect(cards[0]).toContain(ICONS.folder)
-  expect(cards[0]?.startsWith('▾ PROJECT')).toBe(true)
+  expect(cards[0]?.startsWith('▾ \uf05a PROJECT')).toBe(true)
   expect(cards.length).toBeGreaterThan(2)
   expect(cards.every(text => text.startsWith('▾ '))).toBe(true)
   // The bodies set in, and the tabs, which start over the cards' text.

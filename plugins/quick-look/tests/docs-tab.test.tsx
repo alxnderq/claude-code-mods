@@ -128,7 +128,7 @@ test('the index is drawn as a list grouped like the Git status, a missing file d
 
   const ui = await $.ui.mount(pane())
   const all = (await ui.findAll({ type: 'Text' })).map(text => text.text ?? '')
-  expect(inOrder(all, ['▾ DOCS', 'ODD', 'odd/tasks/docs-tab.md', 'Architecture', 'docs/architecture.md', 'docs/gone.md missing'])).toBe(true)
+  expect(inOrder(all, ['▾ \uf02d DOCS', 'ODD', 'odd/tasks/docs-tab.md', 'Architecture', 'docs/architecture.md', 'docs/gone.md missing'])).toBe(true)
   expect((await ui.findAll({ type: 'Text', text: /^ODD$/ }))[0]?.props.color).toBe(THEME_DEFAULTS.muted)
   const missing = (await ui.findAll({ type: 'Text', text: /^docs\/gone\.md missing$/ }))[0]
   expect(missing?.props.dimColor).toBe(true)
@@ -151,7 +151,7 @@ test('a document pressed shows its contents under the list, cut to the pane; pre
   await clock.advance(0)
   await tall.unmount()
   const all = await texts($, 40)
-  expect(inOrder(all, ['▾ DOCS', '▾ docs/architecture.md', '# Architecture', 'One', 'Eight'])).toBe(true)
+  expect(inOrder(all, ['▾ \uf02d DOCS', '▾ docs/architecture.md', '# Architecture', 'One', 'Eight'])).toBe(true)
   const ui = await $.ui.mount(pane(40))
   expect((await ui.findAll({ type: 'Text', text: /^docs\/architecture\.md$/ })).some(text => text.props.color === THEME_DEFAULTS.accent)).toBe(true)
   await ui.unmount()

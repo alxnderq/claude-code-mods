@@ -112,7 +112,7 @@ test('the figures read as a person writes them', async () => {
   expect(statsRows({ ...ZERO, tools: 1 }, T).at(-1)?.map(span => span.text).join('')).toBe('tools  1 call')
 })
 
-test('INTEGRATIONS lists the MCP servers, the ones in trouble first, without the disabled', async () => {
+test('INTEGRATIONS lists only the MCP servers in trouble and counts the connected, without the disabled', async () => {
   const servers = [
     { name: 'engram', scope: 'user', state: 'connected' as const },
     { name: 'context7', scope: 'user', state: 'failed' as const },
@@ -121,10 +121,13 @@ test('INTEGRATIONS lists the MCP servers, the ones in trouble first, without the
   ]
   const { note, rows } = integrationRows(servers, T)
   expect(note).toBe('1 of 3')
-  expect(rows.map(row => row.map(span => span.text).join(''))).toEqual(['● context7 · failed', '● gmail · needs sign-in', '● engram'])
+  expect(rows.map(row => row.map(span => span.text).join(''))).toEqual(['● context7 · failed', '● gmail · needs sign-in'])
   expect(rows[0]?.[0]?.color).toBe(T.error)
 
-  const many = integrationRows(Array.from({ length: 9 }, (_, i) => ({ name: `s${i}`, scope: 'user', state: 'connected' as const })), T)
+  const well = integrationRows([{ name: 'engram', scope: 'user', state: 'connected' as const }], T)
+  expect(well).toEqual({ note: '1 of 1', rows: [] })
+
+  const many = integrationRows(Array.from({ length: 9 }, (_, i) => ({ name: `s${i}`, scope: 'user', state: 'failed' as const })), T)
   expect(many.rows).toHaveLength(7)
   expect(many.rows.at(-1)?.[0]?.text).toBe('… 3 more')
 })
@@ -150,15 +153,15 @@ test("a press on a card's title folds it to that row, and another opens it again
     await ui.unmount()
   }
 
-  expect(await drawnTexts()).toContain('▾ AGENTS')
+  expect(await drawnTexts()).toContain('▾ \uf0c0 AGENTS')
   expect(await drawnTexts()).toContain('none running')
 
   await press()
   const folded = await drawnTexts()
-  expect(folded).toContain('▸ AGENTS')
+  expect(folded).toContain('▸ \uf0c0 AGENTS')
   expect(folded).toContain('idle')
   expect(folded).not.toContain('none running')
-  expect(folded).toContain('▾ STATS')
+  expect(folded).toContain('▾ \uf080 STATS')
 
   await press()
   expect(await drawnTexts()).toContain('none running')

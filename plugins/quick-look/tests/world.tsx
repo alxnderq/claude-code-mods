@@ -53,6 +53,12 @@ export function world(on: On, git: GitAnswer[] = []) {
     const file = files.get(e.path)
     return file ? { value: { mtimeMs: file.mtimeMs } as never } : { deny: `ENOENT: ${e.path}` }
   })
+  on('fs.list', ($, e) => {
+    const names = [...files.keys()].filter(path => path.startsWith(`${e.path}/`)).map(path => path.slice(`${e.path}/`.length))
+    return names.length > 0
+      ? { value: names.filter(name => !name.includes('/')).map(name => ({ name, kind: 'file' })) as never }
+      : { deny: `ENOENT: ${e.path}` }
+  })
   on('fs.read', ($, e) => {
     reads.push(e.path)
     const file = files.get(e.path)
