@@ -622,6 +622,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       project?.worktree ? fact(ICONS.worktree, theme.accent, <Text>{project.worktree}</Text>) : null,
       project ? fact(ICONS.folder, theme.muted, <Text color={theme.muted}>{shortHome(project.root, homeDir)}</Text>, 'truncate-start') : null,
       project?.remote ? fact(ICONS.remote, theme.muted, <Text color={theme.muted}>{project.remote}</Text>) : null,
+      project?.pkg ? fact(ICONS.package, theme.muted, <Text color={theme.muted}>{project.pkg.version ? `${project.pkg.name} v${project.pkg.version}` : project.pkg.name}</Text>) : null,
       title ? fact(ICONS.title, theme.accent, <Text>{title}</Text>, 'wrap') : null,
       ...rows.map(row => drawRow(parseAnsi(row))),
     ].filter((row): row is JSX.Element => row !== null)

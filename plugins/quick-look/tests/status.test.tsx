@@ -31,7 +31,7 @@ type Git = { status: string; numstat: string; exitCode?: number }
  */
 function world(on: On, git: Git = { status: STATUS_DIRTY, numstat: NUMSTAT_DIRTY }) {
   const clock = mock.clock(on, { now: 0 })
-  const state = { git, input: { text: '{"workspace":{"current_dir":"/home/test/projects/app"}}', mtimeMs: 1 }, repo: '', remote: '' }
+  const state = { git, input: { text: '{"workspace":{"current_dir":"/home/test/projects/app"}}', mtimeMs: 1 }, repo: '', remote: '', manifest: '' }
   const gitRuns: string[][] = []
   // The conversation's file, none until a test gives its path.
   const transcript = { path: '', size: 0, text: '', reads: 0 }
@@ -42,7 +42,10 @@ function world(on: On, git: Git = { status: STATUS_DIRTY, numstat: NUMSTAT_DIRTY
     if (e.path === transcript.path) return { value: { kind: 'file', size: transcript.size, mtimeMs: 1, isLink: false } }
     return e.path.endsWith('/sessions/session-1.json') ? { value: { mtimeMs: state.input.mtimeMs } as never } : { deny: 'ENOENT' }
   })
-  on('fs.read', ($, e) => (e.path.endsWith('/sessions/session-1.json') ? { value: state.input.text } : { deny: 'ENOENT' }))
+  on('fs.read', ($, e) => {
+    if (e.path.endsWith('/sessions/session-1.json')) return { value: state.input.text }
+    return state.manifest && e.path === '/home/test/projects/app/package.json' ? { value: state.manifest } : { deny: 'ENOENT' }
+  })
   on('process.run', ($, e) => {
     const argv = [...e.argv]
     if (argv[0] === 'tail') {
@@ -255,6 +258,17 @@ test('with no origin the panel has no repository row', async ($, on) => {
   const { clock } = world(on)
   await startSession($, clock)
   expect((await texts($)).some(text => text.startsWith(`${ICONS.remote} `))).toBe(false)
+})
+
+test("the panel names the root's package and its version, and nothing without a manifest", async ($, on) => {
+  const { clock, state } = world(on)
+  await startSession($, clock)
+  expect((await texts($)).some(text => text.startsWith(`${ICONS.package} `))).toBe(false)
+
+  state.manifest = '{"name":"app","version":"1.2.0"}'
+  state.input = { text: state.input.text, mtimeMs: 2 }
+  await clock.advance(30_000)
+  expect(await texts($)).toContain(`${ICONS.package} app v1.2.0`)
 })
 
 test('in a worktree the panel names the repository, then the worktree', async ($, on) => {

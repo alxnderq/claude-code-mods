@@ -3,6 +3,7 @@ import type { EngineInterface } from 'claude-code'
 import type { ProjectStatus } from '../../types'
 import { iconOn, ICONS } from '../look/icons'
 import { isSame } from '../same'
+import { readManifest } from './manifest'
 import type { Section } from './rows'
 import type { Theme } from '../look/theme'
 
@@ -139,7 +140,9 @@ async function readGit($: EngineInterface, dir: string): Promise<ProjectStatus> 
   const { added, deleted } = branch !== null && numstat?.exitCode === 0 ? parseNumstat(numstat.stdout) : { added: 0, deleted: 0 }
 
   const remote = origin?.exitCode === 0 ? parseRemote(origin.stdout) : null
-  return { dir, ...parseRepo(repo?.exitCode === 0 ? repo.stdout : '', dir), remote, branch, files: branch === null ? 0 : files, added, deleted }
+  const names = parseRepo(repo?.exitCode === 0 ? repo.stdout : '', dir)
+  const pkg = await readManifest($, names.root)
+  return { dir, ...names, remote, pkg, branch, files: branch === null ? 0 : files, added, deleted }
 }
 
 /**
