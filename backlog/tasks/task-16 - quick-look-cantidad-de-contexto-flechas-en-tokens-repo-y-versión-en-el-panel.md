@@ -3,15 +3,15 @@ id: TASK-16
 title: >-
   quick-look: cantidad de contexto, flechas en tokens, repo y versión en el
   panel
-status: Por probar
+status: En curso
 assignee:
-  - '@alexander'
+  - '@claude'
 created_date: '2026-12-29T09:41:34Z'
-updated_date: '2026-12-29T09:45:11Z'
+updated_date: '2026-12-29T09:46:08Z'
 field_updated_at:
-  status: '2026-12-29T09:43:20.991Z'
-  assignee: '2026-12-29T09:43:20.991Z'
-  content: '2026-12-29T09:45:11.792Z'
+  status: '2026-12-29T09:46:08.745Z'
+  assignee: '2026-12-29T09:46:08.745Z'
+  content: '2026-12-29T09:46:08.745Z'
 labels:
   - quick-look
 dependencies: []
@@ -24,6 +24,9 @@ workflow_history:
   - at: '2026-12-29T09:43:20Z'
     from: En curso
     status: Por probar
+  - at: '2026-12-29T09:46:08Z'
+    from: Por probar
+    status: En curso
 ---
 
 ## Description
@@ -39,6 +42,7 @@ Ideas tomadas de openskin. Barra: usado/ventana junto al porcentaje. STATS: flec
 - [ ] #3 PROJECT muestra owner/repo del origin; sin origin no muestra nada
 - [ ] #4 PROJECT muestra la versión de Claude Code
 - [ ] #5 (Automated test) Las pruebas cubren los cuatro cambios
+- [ ] #6 STATS muestra los tokens del último turno: ↑, ↓ y cache
 <!-- AC:END -->
 
 ## Comments
@@ -67,6 +71,14 @@ created: 2026-12-29T09:45:11Z
 ---
 
 Revisión review-0c1338db5923bb28 aprobada. Su única advertencia (un origin host:owner/repo sin usuario no mostraba el repo) quedó corregida con una prueba que falló primero; 345 pasan.
+
+---
+
+created: 2026-12-29T09:46:08Z
+
+---
+
+El usuario pidió sumar los tokens del último turno (como openskin) antes de aprobar.
 
 ---
 <!-- COMMENTS:END -->
