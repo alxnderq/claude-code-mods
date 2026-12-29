@@ -2,11 +2,13 @@
 id: TASK-17
 title: 'quick-look: nombre y versión del paquete del proyecto en PROJECT'
 status: En curso
-assignee: []
+assignee:
+  - '@claude'
 created_date: '2026-12-29T09:49:12Z'
-updated_date: '2026-12-29T10:09:17Z'
+updated_date: '2026-12-29T10:20:52Z'
 field_updated_at:
   status: '2026-12-29T10:09:17.005Z'
+  assignee: '2026-12-29T10:20:52.265Z'
 labels:
   - quick-look
 dependencies: []
