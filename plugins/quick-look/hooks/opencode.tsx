@@ -152,6 +152,13 @@ const drawTool = (ui: Pick<Ui, 'Box'>, theme: Theme, standing: Standing, air: Ai
     indent,
   )
 
+/**
+ * Calls whose rows the engine leaves blank outside the ctrl+o view: a block around one would
+ * be an empty box. SendMessage draws its result, which then opens the block.
+ */
+const SILENT_CALLS = new Set(['ListAgents', 'ToolSearch', 'SendMessage'])
+const SILENT_RESULTS = new Set(['ListAgents', 'ToolSearch'])
+
 /** What each step of a turn is called, in place of the engine's random word. */
 const STEP_WORDS = {
   requesting: 'Thinking',
@@ -195,6 +202,7 @@ export const registerOpencode = (on: On, theme: Theme, isLeftAlone: (surface: st
   // starts with a blank row. An app fits its tool rows in cards of its own, so it keeps them.
   on('ui.render', { component: 'ToolUse' }, async ($, e, next) => {
     if (e.surface !== 'terminal') return next(e)
+    if (!e.props.isExpanded && SILENT_CALLS.has(e.props.tool)) return next(e)
 
     const standing = e.props.isRunning ? 'running' : didFail(e.props) ? 'failed' : 'done'
     const air = { above: 1, top: 0, bottom: e.props.isRunning ? 1 : 0 }
@@ -218,7 +226,12 @@ export const registerOpencode = (on: On, theme: Theme, isLeftAlone: (surface: st
     const action = isErrored || isExpanded ? null : memoryAction(e.props.tool)
     if (action) return drawMemoryResult(ui, theme, action, output, TEXT_INDENT)
 
-    const draw = (content: RenderChildren) => drawTool(ui, theme, isErrored ? 'failed' : 'done', { above: 0, top: 0, bottom: 1 }, content)
+    const isBare = !isErrored && !isExpanded
+    if (isBare && SILENT_RESULTS.has(e.props.tool)) return next(e)
+
+    // With no block over it, the result keeps its own row clear.
+    const above = isBare && SILENT_CALLS.has(e.props.tool) ? 1 : 0
+    const draw = (content: RenderChildren) => drawTool(ui, theme, isErrored ? 'failed' : 'done', { above, top: 0, bottom: 1 }, content)
     // An error is always whole, and so is the ctrl+o view.
     const long = isErrored || isExpanded ? null : longResult(id, output)
     // Outside fullscreen no click is heard.

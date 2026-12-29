@@ -52,3 +52,18 @@ test('the tint is a part of the color over the surface, and the surface alone wh
   expect(tint('#000', '#fff')).toBe('#1f1f1f')
   for (const [surface, color] of [['none', '#fff'], ['userMessageBackground', '#fff'], ['#000000', 'red']] as const) expect(tint(surface, color)).toBe(surface)
 })
+
+test('a call the engine draws no row for gets no block, and a result of its own opens one', async ($, on) => {
+  engine(on)
+  const none = [undefined, undefined]
+  for (const tool of ['ListAgents', 'ToolSearch', 'SendMessage']) expect(await colors($, 'ToolUse', use({ tool }))).toEqual(none)
+  for (const tool of ['ListAgents', 'ToolSearch']) expect(await colors($, 'ToolResult', { ...result(false), tool })).toEqual(none)
+  // The ctrl+o view draws them all, and an error is always drawn.
+  expect(await colors($, 'ToolUse', use({ tool: 'ToolSearch', isExpanded: true }))).toEqual(DONE)
+  expect(await colors($, 'ToolResult', { ...result(true), tool: 'ToolSearch' })).toEqual(FAILED)
+
+  const ui = await $.ui.mount({ plugin: 'quick-look', component: 'ToolResult', requestId: 'r1', surface: 'terminal', props: { ...result(false), tool: 'SendMessage' } } as unknown as Parameters<Engine['ui']['mount']>[0])
+  const boxes = await ui.findAll({ type: 'Box' })
+  expect(boxes.find(box => box.props.alignItems === 'stretch')?.props.marginTop).toBe(1)
+  await ui.unmount()
+})
