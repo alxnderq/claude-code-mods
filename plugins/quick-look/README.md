@@ -31,6 +31,7 @@ Do not enable it together with openskin: both draw the same components, and Clau
 - While a turn waits on background agents, its footer says which.
 - A delegated agent is a card with its type, its task, and the model and effort when the call names them.
 - A background task's notification is a block, its bar red when the task failed, and the spinner says what the turn is doing.
+- Another session's message is a block, and the cross-session notices (held, released, declined) are said in one line.
 
 ## The panel
 

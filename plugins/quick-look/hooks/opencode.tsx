@@ -5,9 +5,13 @@ import { drawGroup } from './groups'
 import { drawResult, isFolded, longResult } from './results'
 import { drawTable, splitTables } from './tables'
 import { paint, type Theme, tint } from './theme'
+import { registerNotices } from './notices'
 
 /** The origins of a user row that are the person's own prompt: typed, sent from a phone, or a host app's. */
 const OWN_PROMPT_ORIGINS = new Set(['composer', 'bridge', 'sdk'])
+
+/** The origins of a user row another Claude session sent. */
+const PEER_ORIGINS = new Set(['peer', 'peer-send-message'])
 
 /**
  * A model id as a person reads it: `claude-opus-5-5` is `Opus 5.5`, a dated or
@@ -174,6 +178,8 @@ const STEP_WORDS = {
  * `startsFolded`: long results hide their code until a click.
  */
 export const registerOpencode = (on: On, theme: Theme, isLeftAlone: (surface: string) => boolean, startsFolded: boolean) => {
+  registerNotices(on)
+
   // The person's prompt is drawn whole in every view, so an expanded row loses nothing.
   // A background task's notification is a tool-style block, red when the task failed; ctrl+o
   // shows it whole, as the engine draws it. Other parties' messages keep the engine's drawing.
@@ -187,6 +193,11 @@ export const registerOpencode = (on: On, theme: Theme, isLeftAlone: (surface: st
       const text = durationMs === undefined ? e.props.text : `${e.props.text} · ${formatDuration(durationMs)}`
 
       return drawBlock(ui, theme.surface, status === 'failed' ? theme.error : theme.toolBar, ROOMY, <Text color={theme.muted}>{text}</Text>)
+    }
+
+    // Another session's message keeps the engine's line, inside a block of its own.
+    if (PEER_ORIGINS.has(e.props.origin.kind) && !e.props.isExpanded) {
+      return drawBlock($.ui.resolve(e), theme.surface, theme.toolBar, { above: 1, top: 0, bottom: 1 }, await next(e))
     }
 
     if (!OWN_PROMPT_ORIGINS.has(e.props.origin.kind) || !e.props.text.trim()) return next(e)
