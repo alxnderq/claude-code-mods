@@ -7,11 +7,11 @@ status: Por probar
 assignee:
   - '@alexander'
 created_date: '2026-12-29T09:41:34Z'
-updated_date: '2026-12-29T09:51:29Z'
+updated_date: '2026-12-29T09:52:29Z'
 field_updated_at:
   status: '2026-12-29T09:47:03.158Z'
   assignee: '2026-12-29T09:47:03.158Z'
-  content: '2026-12-29T09:51:29.155Z'
+  content: '2026-12-29T09:52:29.253Z'
 labels:
   - quick-look
 dependencies: []
@@ -30,6 +30,14 @@ workflow_history:
   - at: '2026-12-29T09:47:03Z'
     from: En curso
     status: Por probar
+  - at: '2026-12-29T09:51:58Z'
+    checked: {ac: [1]}
+  - at: '2026-12-29T09:51:59Z'
+    checked: {ac: [2]}
+  - at: '2026-12-29T09:52:01Z'
+    checked: {ac: [3]}
+  - at: '2026-12-29T09:52:29Z'
+    checked: {ac: [6]}
 ---
 
 ## Description
@@ -40,12 +48,12 @@ Ideas tomadas de openskin. Barra: usado/ventana junto al porcentaje. STATS: flec
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 La barra muestra usado y total del contexto junto al porcentaje, por ejemplo 36% · 360k/1M
-- [ ] #2 STATS muestra ↑ entrada y ↓ salida con color
-- [ ] #3 PROJECT muestra owner/repo del origin; sin origin no muestra nada
+- [x] #1 La barra muestra usado y total del contexto junto al porcentaje, por ejemplo 36% · 360k/1M
+- [x] #2 STATS muestra ↑ entrada y ↓ salida con color
+- [x] #3 PROJECT muestra owner/repo del origin; sin origin no muestra nada
 - [ ] #4 PROJECT muestra la versión de Claude Code
 - [ ] #5 (Automated test) Las pruebas cubren los cuatro cambios
-- [ ] #6 STATS muestra los tokens del último turno: ↑, ↓ y cache
+- [x] #6 STATS muestra los tokens del último turno: ↑, ↓ y cache
 <!-- AC:END -->
 
 ## Comments
