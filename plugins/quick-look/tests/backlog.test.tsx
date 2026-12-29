@@ -43,7 +43,24 @@ test('BACKLOG lists the middle columns and counts the first and last', async ($,
   expect(has(later, '1 Pendiente · 2 Hecho')).toBe(true)
 })
 
-test('a project without a backlog has no BACKLOG card', async ($, on) => {
+test('BACKLOG lists the first column while the middle ones are empty', async ($, on) => {
+  const w = world(on)
+  w.write(`${ROOT}/config.yml`, CONFIG)
+  for (const id of [1, 2, 3, 4, 5]) w.write(`${ROOT}/tasks/task-${id}.md`, task(id, 'Pendiente', `Waiting ${id}`))
+  w.write(`${ROOT}/tasks/task-6.md`, task(6, 'Hecho', 'Finished one'))
+  await startSession($, w.clock)
+
+  const all = await texts($, 60)
+  expect(has(all, 'Pendiente 5')).toBe(true)
+  expect(has(all, 'TASK-4 Waiting 4')).toBe(true)
+  expect(has(all, 'TASK-5 Waiting 5')).toBe(false)
+  expect(has(all, '… 1 more')).toBe(true)
+  expect(has(all, '1 Hecho')).toBe(true)
+  expect(has(all, '5 Pendiente')).toBe(false)
+  expect(has(all, 'Finished one')).toBe(false)
+})
+
+test('a project without a backlog has no BACKLOG card',async ($, on) => {
   const w = world(on)
   await startSession($, w.clock)
   expect(await texts($, 60)).not.toContain('BACKLOG')

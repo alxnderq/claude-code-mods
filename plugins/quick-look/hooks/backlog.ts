@@ -8,7 +8,7 @@ import type { Theme } from './theme'
 /**
  * The BACKLOG card: a project's Backlog.md tasks, read from its files and never written. The
  * columns between the first and the last are listed, those two only counted, under the names the
- * project gave them.
+ * project gave them; while the middle ones are empty, the first is listed in their place.
  */
 export const BACKLOG_MS = 5000
 /** Tasks listed of one column. */
@@ -63,9 +63,13 @@ async function readBoard($: EngineInterface, root: string): Promise<BacklogView 
   const tasks = texts.map(parseTask).filter(task => task !== null).sort((a, b) => number(a.id) - number(b.id))
   const inColumn = (status: string) => tasks.filter(task => task.status === status)
 
+  const [first, last] = [statuses[0]!, statuses.at(-1)!]
+  const column = (status: string) => ({ status, tasks: inColumn(status).map(({ id, title }) => ({ id, title })) })
+  const isIdle = statuses.slice(1, -1).every(status => inColumn(status).length === 0)
+
   return {
-    columns: statuses.slice(1, -1).map(status => ({ status, tasks: inColumn(status).map(({ id, title }) => ({ id, title })) })),
-    counts: [statuses[0]!, statuses.at(-1)!].map(status => ({ status, count: inColumn(status).length })),
+    columns: (isIdle ? [first] : statuses.slice(1, -1)).map(column),
+    counts: (isIdle ? [last] : [first, last]).map(status => ({ status, count: inColumn(status).length })),
   }
 }
 
