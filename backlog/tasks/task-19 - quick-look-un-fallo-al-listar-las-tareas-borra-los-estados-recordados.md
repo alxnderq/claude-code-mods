@@ -1,9 +1,14 @@
 ---
 id: TASK-19
 title: 'quick-look: un fallo al listar las tareas borra los estados recordados'
-status: Pendiente
-assignee: []
+status: En curso
+assignee:
+  - '@claude'
 created_date: '2026-12-29T10:17:04Z'
+updated_date: '2026-12-29T10:17:45Z'
+field_updated_at:
+  status: '2026-12-29T10:17:45.556Z'
+  assignee: '2026-12-29T10:17:45.556Z'
 labels:
   - quick-look
 dependencies: []
@@ -13,6 +18,9 @@ ordinal: 17000
 workflow_history:
   - at: '2026-12-29T10:17:04Z'
     status: Pendiente
+  - at: '2026-12-29T10:17:45Z'
+    from: Pendiente
+    status: En curso
 ---
 
 ## Description
