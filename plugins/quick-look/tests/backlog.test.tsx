@@ -154,3 +154,26 @@ test('a backlog with fewer than three columns has no BACKLOG card', async ($, on
 
   expect(await texts($, 60)).not.toContain('BACKLOG')
 })
+
+for (const call of [
+  { tool: 'Edit', file_path: `${ROOT}/tasks/task-2.md` },
+  { tool: 'Write', file_path: `${ROOT}/tasks/task-2.md` },
+  { tool: 'mcp__backlog__task_edit' },
+  { tool: 'Bash', command: 'git checkout other-branch' },
+]) {
+  test(`a task Claude moves with ${call.tool} is not said as moved`, async ($, on) => {
+    const w = world(on)
+    on('prompt.submit', (_$, e) => ({ text: e.text, context: e.context }) as never)
+    on('session.surfaces', () => ({ value: ['terminal'] }) as never)
+    on('tool.call', () => {
+      w.write(`${ROOT}/tasks/task-2.md`, task(2, 'Hecho', 'Check the phone'))
+      return { result: {} } as never
+    })
+    w.write(`${ROOT}/config.yml`, CONFIG)
+    w.write(`${ROOT}/tasks/task-2.md`, task(2, 'Por probar', 'Check the phone'))
+    await startSession($, w.clock)
+
+    await $.tool.call(call as never)
+    expect(await told($)).toBe('')
+  })
+}

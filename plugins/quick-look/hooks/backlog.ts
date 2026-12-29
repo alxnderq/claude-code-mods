@@ -117,7 +117,7 @@ export function takeBacklogMoves(): string | null {
   const list = [...moved].map(([id, { title, from, to }]) => `${id} "${title}" (${from} → ${to})`).join(', ')
   moved.clear()
 
-  return `Backlog tasks moved since your last look, not by your own backlog commands: ${list}. Tell the user you saw it; do not check criteria or change statuses on this alone.`
+  return `Backlog tasks moved since your last look, not by you: ${list}. Tell the user you saw it; do not check criteria or change statuses on this alone.`
 }
 
 /** The card's rows, each column's name over its tasks; null where there is no backlog. */

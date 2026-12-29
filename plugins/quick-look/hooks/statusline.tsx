@@ -554,8 +554,8 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   on('tool.call', async ($, e, next) => {
     void countTool($).catch(() => undefined)
     const input = e as Record<string, unknown>
-    // What a backlog command moves is Claude's own doing: the board is looked at on both sides of it.
-    const isBacklog = e.tool === 'Bash' && /\bbacklog\b/.test(String(input.command))
+    // What Claude moves is its own doing: the board is looked at on both sides of a call that can move a task.
+    const isBacklog = mayMoveTasks(e.tool, input)
     if (isBacklog) await lookAtBacklog($).catch(() => undefined)
     const result =
       e.tool === DOCS_TOOL
@@ -898,6 +898,14 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       </Box>
     )
   })
+}
+
+/** A backlog or git command, an edit of a backlog file, or a Backlog MCP tool. */
+function mayMoveTasks(tool: string, input: Record<string, unknown>) {
+  if (tool === 'Bash') return /\b(backlog|git)\b/.test(String(input.command))
+  if (tool === 'Edit' || tool === 'Write') return String(input.file_path).includes('/backlog/')
+
+  return tool.startsWith('mcp__backlog__')
 }
 
 /** Looks for tasks moved on the project's board; `isOwn` takes them as Claude's own. */
