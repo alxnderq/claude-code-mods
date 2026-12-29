@@ -231,7 +231,7 @@ export const registerOpencode = (on: On, theme: Theme, isLeftAlone: (surface: st
 
     // With no block over it, the result keeps its own row clear.
     const above = isBare && SILENT_CALLS.has(e.props.tool) ? 1 : 0
-    const draw = (content: RenderChildren) => drawTool(ui, theme, isErrored ? 'failed' : 'done', { above, top: 0, bottom: 1 }, content)
+    const draw = (content: RenderChildren) => drawTool(ui, theme, isErrored ? 'failed' : 'done', { above, top: above, bottom: 1 }, content)
     // An error is always whole, and so is the ctrl+o view.
     const long = isErrored || isExpanded ? null : longResult(id, output)
     // Outside fullscreen no click is heard.
@@ -256,6 +256,7 @@ export const registerOpencode = (on: On, theme: Theme, isLeftAlone: (surface: st
   // two columns of the mark it has while at work: once done, those are the block's padding.
   on('ui.render', { component: 'ToolGroup' }, async ($, e, next) => {
     if (e.surface !== 'terminal' || e.props.isExpanded) return next(e)
+    if (e.props.calls.every(call => SILENT_CALLS.has(call.tool) && !didFail(call))) return next(e)
 
     const ui = $.ui.resolve(e)
     const [line, cwd] = await Promise.all([next(e), $.session.cwd().catch(() => '')])

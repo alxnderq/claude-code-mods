@@ -65,5 +65,17 @@ test('a call the engine draws no row for gets no block, and a result of its own 
   const ui = await $.ui.mount({ plugin: 'quick-look', component: 'ToolResult', requestId: 'r1', surface: 'terminal', props: { ...result(false), tool: 'SendMessage' } } as unknown as Parameters<Engine['ui']['mount']>[0])
   const boxes = await ui.findAll({ type: 'Box' })
   expect(boxes.find(box => box.props.alignItems === 'stretch')?.props.marginTop).toBe(1)
+  // And the air inside that the call's row would have given.
+  expect(boxes.find(box => box.props.paddingRight === 2)?.props.paddingTop).toBe(1)
   await ui.unmount()
+})
+
+test('a folded group of calls the engine draws no row for gets no block', async ($, on) => {
+  engine(on)
+  const silent = [{ tool: 'ToolSearch' }, { tool: 'ListAgents' }]
+  expect(await colors($, 'ToolGroup', group(silent))).toEqual([undefined, undefined])
+  expect(await colors($, 'ToolGroup', group(silent, { isActive: true }))).toEqual([undefined, undefined])
+  // Another call in it gives the line something to say.
+  expect(await colors($, 'ToolGroup', group([...silent, { tool: 'Bash' }]))).toEqual(DONE)
+  expect(await colors($, 'ToolGroup', group([{ tool: 'ToolSearch', isErrored: true }]))).toEqual(FAILED)
 })
