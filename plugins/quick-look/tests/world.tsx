@@ -40,7 +40,7 @@ export function world(on: On, git: GitAnswer[] = []) {
   const opened: { id: string; focus?: true }[] = []
   const closed: string[] = []
   const open = new Set<string>()
-  const state = { session: 'session-1', usage: { startedAt: 0, context: { window: 200_000 }, rateLimits: [] } as object, git, projectDir: undefined as string | undefined, hcId: undefined as string | undefined, hc: (_args: string): unknown => undefined }
+  const state = { session: 'session-1', usage: { startedAt: 0, context: { window: 200_000 }, rateLimits: [] } as object, git, projectDir: undefined as string | undefined, hcId: undefined as string | undefined, listFails: false, hc: (_args: string): unknown => undefined }
   const stored = new Map<string, unknown>()
   const hcRuns: string[] = []
   let writes = 0
@@ -54,7 +54,7 @@ export function world(on: On, git: GitAnswer[] = []) {
   })
   on('fs.list', ($, e) => {
     const names = [...files.keys()].filter(path => path.startsWith(`${e.path}/`)).map(path => path.slice(`${e.path}/`.length))
-    return names.length > 0
+    return names.length > 0 && !state.listFails
       ? { value: names.filter(name => !name.includes('/')).map(name => ({ name, kind: 'file' })) as never }
       : { deny: `ENOENT: ${e.path}` }
   })

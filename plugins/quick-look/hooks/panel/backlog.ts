@@ -56,15 +56,15 @@ async function readTasks($: EngineInterface, root: string) {
   const statuses = parseStatuses(await $.fs.read(`${dir}/config.yml`).then(String, () => ''))
   if (statuses.length < 3) return null
 
-  const entries = await $.fs.list(`${dir}/tasks`).catch(() => [])
-  const files = entries.map(entry => entry.name).filter(name => name.endsWith('.md'))
+  const entries = await $.fs.list(`${dir}/tasks`).catch(() => null)
+  const files = (entries ?? []).map(entry => entry.name).filter(name => name.endsWith('.md'))
   const parsed = await Promise.all(
     files.map(async file => {
       const task = parseTask(await $.fs.read(`${dir}/tasks/${file}`).then(String, () => ''))
       return task && { ...task, file }
     }),
   )
-  return { statuses, files: new Set(files), tasks: parsed.filter(task => task !== null).sort((a, b) => number(a.id) - number(b.id)) }
+  return { statuses, isListed: entries !== null, files: new Set(files), tasks: parsed.filter(task => task !== null).sort((a, b) => number(a.id) - number(b.id)) }
 }
 
 /** The board of the project at `root`; null where it has no backlog. */
@@ -98,7 +98,8 @@ const moved = new Map<string, { title: string; from: string; to: string }>()
 /** Looks at the board again; `isOwn` takes what changed as Claude's own doing. */
 export async function trackBacklog($: EngineInterface, root: string, isOwn = false) {
   const read = await readTasks($, root)
-  if (!read) return
+  // A listing that failed says nothing of the tasks: it counts as no look, and what is held stays.
+  if (!read?.isListed) return
 
   const held = seen?.root === root ? seen.tasks : null
   if (!held) moved.clear()

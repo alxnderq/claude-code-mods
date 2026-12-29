@@ -149,12 +149,24 @@ test('a task that could not be read at one look is still compared at the next', 
 
 test('a task that left the board is forgotten: its number reused is no move', async ($, on) => {
   const w = boardWorld(on)
+  w.write(`${ROOT}/tasks/task-3.md`, task(3, 'Pendiente', 'Stays'))
   await startSession($, w.clock)
 
   w.remove(`${ROOT}/tasks/task-2.md`)
   expect(await told($)).toBe('')
   w.write(`${ROOT}/tasks/task-2.md`, task(2, 'Hecho', 'Another task'))
   expect(await told($)).toBe('')
+})
+
+test('a look that could not list the tasks forgets nothing', async ($, on) => {
+  const w = boardWorld(on)
+  await startSession($, w.clock)
+
+  w.write(`${ROOT}/tasks/task-2.md`, task(2, 'Hecho', 'Check the phone'))
+  w.state.listFails = true
+  expect(await told($)).toBe('')
+  w.state.listFails = false
+  expect(await told($)).toContain('(Por probar → Hecho)')
 })
 
 test('a project without a backlog adds nothing to a prompt', async ($, on) => {
