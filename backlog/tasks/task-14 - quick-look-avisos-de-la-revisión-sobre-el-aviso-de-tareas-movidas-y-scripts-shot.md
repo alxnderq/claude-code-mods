@@ -6,6 +6,9 @@ title: >-
 status: Pendiente
 assignee: []
 created_date: '2026-12-29T09:33:25Z'
+updated_date: '2026-12-29T09:57:14Z'
+field_updated_at:
+  content: '2026-12-29T09:57:14.795Z'
 labels:
   - quick-look
 dependencies: []
@@ -27,3 +30,15 @@ Advertencias no bloqueantes de la revisión review-f0ced09d77ddb825.
 - scripts/shot no declara ImageMagick; sin magick culpa a una captura en blanco (R2-002, R3-003). Los fallos no tienen test automatizado (R3-004).
 - icons.ts:36 quedó el comentario del ícono de BOARD (R2-003).
 <!-- SECTION:DESCRIPTION:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-29T09:57:14Z
+
+---
+
+Avisos de la revisión review-7dccedc996804d32 (aprobada): la prueba no demuestra que un agente no toque la línea 'turn' (R3-001, cards.test.tsx:81); un turno sin usage deja la línea anterior (R3-002); un origin 'host:/repo' mostraría '/repo' (R3-003).
+
+---
+<!-- COMMENTS:END -->
