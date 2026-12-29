@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
-# Screenshot a real scripts/dev session, as test evidence. Needs kitty, grim and Hyprland.
+# Screenshot a real scripts/dev session, as test evidence. Needs kitty, grim 1.5+ (-T) and Hyprland.
 # Usage: scripts/shot <project-dir> <out.png> [text-to-wait-for]
-# The window shows for a few seconds and must stay visible: grim captures that screen area.
+# grim captures the window itself, never an area of the screen, so what covers it cannot get in.
+# The window must stay on a shown workspace: hidden, it stops drawing and the capture is stale or blank.
+# Without a text it waits for PROJECT, the title of the panel's first card.
 set -euo pipefail
 project=${1:?usage: scripts/shot <project-dir> <out.png> [text]}
 out=${2:?usage: scripts/shot <project-dir> <out.png> [text]}
 wanted=${3:-PROJECT}
+[ -d "$project" ] || { echo "no directory $project" >&2; exit 1; }
 root=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
 sock=unix:$work/kitty
@@ -14,24 +17,57 @@ class=quick-look-shot-$$
 # The variables of a calling session would make this one behave as its child.
 env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT -u CLAUDE_CODE_SESSION_ID \
   kitty --class "$class" -o font_size=7 -o allow_remote_control=yes --listen-on "$sock" \
-  --directory "$project" "$root/scripts/dev" >/dev/null 2>&1 &
+  --directory "$project" "$root/scripts/dev" >"$work/kitty.log" 2>&1 &
 pid=$!
 trap 'kill $pid 2>/dev/null || true; rm -rf "$work"' EXIT
 
+fail() {
+  echo "$1" >&2
+  cat "$work/kitty.log" >&2
+  exit 1
+}
+alive() { kill -0 $pid 2>/dev/null || fail "kitty exited before the capture"; }
+# "<handle> <shown|hidden>" of our window, empty while there is none.
+window() {
+  python3 -c '
+import json, subprocess, sys
+def ask(what):
+    return json.loads(subprocess.check_output(["hyprctl", what, "-j"]))
+screens = {m["id"]: m for m in ask("monitors")}
+for c in ask("clients"):
+    if c["class"] != sys.argv[1]:
+        continue
+    screen = screens[c["monitor"]]
+    on = screen["activeWorkspace"]["name"] == c["workspace"]["name"] and not screen["specialWorkspace"]["name"]
+    print(c["stableId"], "shown" if on else "hidden")
+' "$class"
+}
+
 found=
+for _ in $(seq 50); do
+  sleep 0.2
+  alive
+  found=$(window)
+  [ -n "$found" ] && break
+done
+[ -n "$found" ] || fail "no window to capture"
+
+seen=
 for _ in $(seq 40); do
   sleep 1
-  if kitty @ --to "$sock" get-text 2>/dev/null | grep -qF -- "$wanted"; then found=1; break; fi
+  alive
+  if kitty @ --to "$sock" get-text 2>/dev/null | grep -qF -- "$wanted"; then seen=1; break; fi
 done
-[ -n "$found" ] || { echo "'$wanted' never showed up" >&2; kitty @ --to "$sock" get-text >&2 || true; exit 1; }
+if [ -z "$seen" ]; then
+  kitty @ --to "$sock" get-text >&2 || true
+  fail "'$wanted' never showed up"
+fi
 sleep 3 # let the panel finish drawing
+alive
+read -r handle state <<<"$(window)"
+[ "$state" = shown ] || fail "the window is not on a shown workspace: nothing was captured"
 
-area=$(hyprctl clients -j | python3 -c '
-import json, sys
-for c in json.load(sys.stdin):
-    if c["class"] == sys.argv[1]:
-        print("%d,%d %dx%d" % (*c["at"], *c["size"]))
-' "$class")
-[ -n "$area" ] || { echo "no window to capture" >&2; exit 1; }
-grim -g "$area" "$out"
+timeout 10 grim -T "$handle" "$work/shot.png" || fail "grim could not capture the window"
+[ "$(magick "$work/shot.png" -format %k info:)" -gt 2 ] || fail "the capture came out blank"
+mv "$work/shot.png" "$out"
 echo "$out"

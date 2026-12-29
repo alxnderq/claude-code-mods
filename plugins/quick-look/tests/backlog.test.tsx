@@ -132,3 +132,25 @@ test('a project without a backlog adds nothing to a prompt', async ($, on) => {
   await startSession($, w.clock)
   expect(await told($)).toBe('')
 })
+
+test('with every task done BACKLOG only counts them', async ($, on) => {
+  const w = world(on)
+  w.write(`${ROOT}/config.yml`, CONFIG)
+  w.write(`${ROOT}/tasks/task-1.md`, task(1, 'Hecho', 'Finished one'))
+  await startSession($, w.clock)
+
+  const all = await texts($, 60)
+  expect(all).toContain('BACKLOG')
+  expect(has(all, '1 Hecho')).toBe(true)
+  expect(has(all, 'Finished one')).toBe(false)
+  expect(has(all, 'Pendiente')).toBe(false)
+})
+
+test('a backlog with fewer than three columns has no BACKLOG card', async ($, on) => {
+  const w = world(on)
+  w.write(`${ROOT}/config.yml`, 'statuses: ["Pendiente", "Hecho"]\n')
+  w.write(`${ROOT}/tasks/task-1.md`, task(1, 'Pendiente', 'Waiting one'))
+  await startSession($, w.clock)
+
+  expect(await texts($, 60)).not.toContain('BACKLOG')
+})
