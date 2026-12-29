@@ -5,11 +5,11 @@ status: Hecho
 assignee:
   - '@alexander'
 created_date: '2026-12-29T07:40:27Z'
-updated_date: '2026-12-29T07:41:37Z'
+updated_date: '2026-12-29T10:01:09Z'
 field_updated_at:
-  content: '2026-12-29T07:41:37.191Z'
   status: '2026-12-29T07:41:37.191Z'
   assignee: '2026-12-29T07:41:37.191Z'
+  content: '2026-12-29T10:01:09.685Z'
 labels:
   - marketplace
 dependencies: []
@@ -54,6 +54,14 @@ created: 2026-12-29T07:41:37Z
 ---
 
 Aceptado por el usuario («Pasa, y que sea regla»). Commit 1764e20. Probado: scripts/shot sobre el proyecto de prueba capturó con «Pendiente 5».
+
+---
+
+created: 2026-12-29T10:01:09Z
+
+---
+
+Historial reescrito antes del primer push: el commit 1764e20 ahora es 5344c89.
 
 ---
 <!-- COMMENTS:END -->

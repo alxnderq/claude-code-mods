@@ -7,11 +7,11 @@ status: Hecho
 assignee:
   - '@alexander'
 created_date: '2026-12-29T09:41:34Z'
-updated_date: '2026-12-29T09:53:09Z'
+updated_date: '2026-12-29T10:01:09Z'
 field_updated_at:
   status: '2026-12-29T09:53:09.331Z'
   assignee: '2026-12-29T09:47:03.158Z'
-  content: '2026-12-29T09:53:09.331Z'
+  content: '2026-12-29T10:01:09.753Z'
 labels:
   - quick-look
 dependencies: []
@@ -125,6 +125,14 @@ created: 2026-12-29T09:53:09Z
 ---
 
 Aceptada por el usuario; versión 0.7.9. Pruebas: 346 pasan, 0 fallan.
+
+---
+
+created: 2026-12-29T10:01:09Z
+
+---
+
+Historial reescrito antes del primer push: el commit 9f05575 ahora es 012a5e1.
 
 ---
 <!-- COMMENTS:END -->

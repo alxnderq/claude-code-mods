@@ -5,11 +5,11 @@ status: Hecho
 assignee:
   - '@alexander'
 created_date: '2026-12-29T09:34:17Z'
-updated_date: '2026-12-29T09:36:26Z'
+updated_date: '2026-12-29T10:01:09Z'
 field_updated_at:
   status: '2026-12-29T09:36:26.668Z'
   assignee: '2026-12-29T09:34:52.706Z'
-  content: '2026-12-29T09:36:26.668Z'
+  content: '2026-12-29T10:01:09.817Z'
 labels:
   - quick-look
 dependencies: []
@@ -65,6 +65,14 @@ created: 2026-12-29T09:36:26Z
 ---
 
 Aceptada por el usuario (TASK-15 cumple). Commit c27a761, versión 0.7.8.
+
+---
+
+created: 2026-12-29T10:01:09Z
+
+---
+
+Historial reescrito antes del primer push: el commit c27a761 ahora es 10e0e3f.
 
 ---
 <!-- COMMENTS:END -->
