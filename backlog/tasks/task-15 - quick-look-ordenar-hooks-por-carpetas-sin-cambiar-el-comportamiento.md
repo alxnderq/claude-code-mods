@@ -1,15 +1,15 @@
 ---
 id: TASK-15
 title: 'quick-look: ordenar hooks/ por carpetas sin cambiar el comportamiento'
-status: Por probar
+status: Hecho
 assignee:
   - '@alexander'
 created_date: '2026-12-29T09:34:17Z'
-updated_date: '2026-12-29T09:34:52Z'
+updated_date: '2026-12-29T09:36:26Z'
 field_updated_at:
-  status: '2026-12-29T09:34:52.706Z'
+  status: '2026-12-29T09:36:26.668Z'
   assignee: '2026-12-29T09:34:52.706Z'
-  content: '2026-12-29T09:34:52.762Z'
+  content: '2026-12-29T09:36:26.668Z'
 labels:
   - quick-look
 dependencies: []
@@ -24,6 +24,10 @@ workflow_history:
   - at: '2026-12-29T09:34:52Z'
     from: En curso
     status: Por probar
+  - at: '2026-12-29T09:36:26Z'
+    from: Por probar
+    status: Hecho
+    checked: {ac: [1, 2]}
 ---
 
 ## Description
@@ -34,8 +38,8 @@ Solo mover archivos e imports: transcript, panel, tabs, bar, look. register, ask
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El panel, las pestañas, el transcript y la barra se ven y se usan como antes
-- [ ] #2 (Automated test) Las pruebas pasan igual que antes del movimiento
+- [x] #1 El panel, las pestañas, el transcript y la barra se ven y se usan como antes
+- [x] #2 (Automated test) Las pruebas pasan igual que antes del movimiento
 <!-- AC:END -->
 
 ## Comments
@@ -53,6 +57,14 @@ Rama refactor/quick-look-folders: 30 archivos movidos a transcript, panel, tabs,
 | 2 | claude plugin test | 342 pasan, 0 fallan, las mismas que antes | Sí |
 
 ![sesión con las carpetas nuevas](/assets/task-15-ac1.png)
+
+---
+
+created: 2026-12-29T09:36:26Z
+
+---
+
+Aceptada por el usuario (TASK-15 cumple). Commit c27a761, versión 0.7.8.
 
 ---
 <!-- COMMENTS:END -->
