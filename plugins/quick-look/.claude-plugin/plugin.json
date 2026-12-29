@@ -1,6 +1,6 @@
 {
   "name": "quick-look",
-  "version": "0.7.8",
+  "version": "0.7.9",
   "description": "A new look for the Claude Code CLI: barred transcript blocks, framed shell commands and a tabbed status panel. A fork of openskin.",
   "author": { "name": "alxnderq" },
   "homepage": "https://github.com/alxnderq/claude-code-mods/tree/main/plugins/quick-look",
