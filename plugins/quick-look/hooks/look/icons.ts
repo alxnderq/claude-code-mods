@@ -8,8 +8,6 @@ export const ICONS = {
   folder: '\u{f024b}',
   /** nf-fa-github */
   remote: '\uf09b',
-  /** nf-fa-tag */
-  version: '\uf02b',
   /** nf-md-message_text */
   title: '\u{f0369}',
   /** nf-md-git */

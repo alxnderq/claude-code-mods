@@ -59,7 +59,6 @@ function world(on: On, git: Git = { status: STATUS_DIRTY, numstat: NUMSTAT_DIRTY
   })
   on('command.register', () => ({ value: { command: 'panel' } }))
   on('store.get', () => ({ value: undefined }))
-  on('session.version', () => ({ value: { version: '2.1.358', base: '2.1.358' } }) as never)
   on('session.start', ($, e) => ({ cwd: e.cwd }))
   on('session.usage', () => ({ value: { startedAt: 0, context: { window: 200_000 }, rateLimits: [] } }))
 
@@ -242,13 +241,13 @@ test('the origin remote reads as owner/repo, whatever its address form, without 
   expect(parseRemote('')).toBe(null)
 })
 
-test('the panel names the origin repository and the Claude Code version', async ($, on) => {
+test('the panel names the origin repository, and no Claude Code version', async ($, on) => {
   const { clock, state } = world(on)
   state.remote = 'git@github.com:owner/app.git\n'
   await startSession($, clock)
   const all = await texts($)
   expect(all).toContain(`${ICONS.remote} owner/app`)
-  expect(all).toContain(`${ICONS.version} Claude Code v2.1.358`)
+  expect(all.some(text => text.includes('Claude Code v'))).toBe(false)
 })
 
 test('with no origin the panel has no repository row', async ($, on) => {
