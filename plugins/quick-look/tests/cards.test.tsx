@@ -74,6 +74,18 @@ test('an agent goes by its name, its label cut to one line, and only four are dr
   expect(rows.at(-1)?.[0]?.text).toBe('… 2 more')
 })
 
+test("STATS names the last turn's tokens, its cache reads and writes as one", async ($, on) => {
+  world(on)
+  await start($)
+  expect((await texts($)).some(text => text.startsWith('last '))).toBe(false)
+  await turnEnd($)
+  await turnEnd($)
+  // An agent's run is no turn of the conversation: the line stays the last turn's.
+  await turnEnd($, { agentId: 'a1' })
+
+  expect(await texts($)).toContain('last   ↑ 1.0k · ↓ 500 · cache 9.0k')
+})
+
 test('STATS sums the turns of the session, with its cost', async ($, on) => {
   const { live } = world(on)
   await start($)

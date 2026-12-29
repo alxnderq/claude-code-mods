@@ -80,6 +80,9 @@ export async function countTurn($: EngineInterface, { agentId, durationMs, usage
       output: held.output + (usage?.output_tokens ?? 0),
       cacheRead: held.cacheRead + (usage?.cache_read_input_tokens ?? 0),
       cacheWrite: held.cacheWrite + (usage?.cache_creation_input_tokens ?? 0),
+      ...(isTurn && usage
+        ? { last: { input: usage.input_tokens ?? 0, output: usage.output_tokens ?? 0, cached: (usage.cache_read_input_tokens ?? 0) + (usage.cache_creation_input_tokens ?? 0) } }
+        : {}),
       // A turn that changed model counts whole for the last one, the only one it names.
       models: usage?.model ? { ...held.models, [usage.model]: (held.models[usage.model] ?? 0) + allTokens(usage) } : held.models,
       agents: withAgents(held.agents, listed),
@@ -112,15 +115,18 @@ export const statsRows = (kept: Stats, theme: Theme): Span[][] => {
   const names = models.map(([id]) => formatModel(id))
   const width = Math.max(...names.map(name => name.length)) + 2
 
+  const tokens = (label: string, input: number, output: number): Span[] => [
+    { text: label.padEnd(7), color: theme.muted },
+    { text: '↑ ', color: 'suggestion' },
+    { text: `${short(input)} · ` },
+    { text: '↓ ', color: 'success' },
+    { text: short(output) },
+  ]
+
   return [
     row('turns', `${held.turns} · ${formatDuration(held.durationMs)}`),
-    [
-      { text: 'tokens '.padEnd(7), color: theme.muted },
-      { text: '↑ ', color: 'suggestion' },
-      { text: `${short(held.input)} · ` },
-      { text: '↓ ', color: 'success' },
-      { text: short(held.output) },
-    ],
+    ...(held.last ? [[...tokens('last', held.last.input, held.last.output), { text: ' · cache ', color: 'claude' }, { text: short(held.last.cached) }]] : []),
+    tokens('tokens', held.input, held.output),
     row('cache', `${hitRate(held)}% hit · ${short(held.cacheRead)} read`),
     [...row('tools', `${held.tools} ${held.tools === 1 ? 'call' : 'calls'}`), ...(held.failed > 0 ? [{ text: ` · ${held.failed} failed`, color: 'warning' }] : [])],
     ...(agents.length > 0 ? [row('agents', `${agents.length} ${agents.length === 1 ? 'run' : 'runs'} · ${short(used)} · ≈ ${money(usd)}`)] : []),

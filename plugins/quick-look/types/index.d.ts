@@ -29,6 +29,8 @@ export type Stats = {
   output: number
   cacheRead: number
   cacheWrite: number
+  /** The conversation's last turn; absent before the first, and in counts an earlier version kept. */
+  last?: { input: number; output: number; cached: number }
   tools: number
   /** Tool calls that ended in an error. */
   failed: number
