@@ -50,8 +50,8 @@ export const parseStatuses = (config: string): string[] =>
 
 const number = (id: string) => Number(/\d+(\.\d+)?$/.exec(id)?.[0] ?? 0)
 
-/** The board of the project at `root`; null where it has no backlog. */
-async function readBoard($: EngineInterface, root: string): Promise<BacklogView | null> {
+/** The column names and the tasks by number of the backlog at `root`; null where there is none. */
+async function readTasks($: EngineInterface, root: string) {
   const dir = `${root}/backlog`
   const statuses = parseStatuses(await $.fs.read(`${dir}/config.yml`).then(String, () => ''))
   if (statuses.length < 3) return null
@@ -60,7 +60,15 @@ async function readBoard($: EngineInterface, root: string): Promise<BacklogView 
   const texts = await Promise.all(
     entries.filter(entry => entry.name.endsWith('.md')).map(entry => $.fs.read(`${dir}/tasks/${entry.name}`).then(String, () => '')),
   )
-  const tasks = texts.map(parseTask).filter(task => task !== null).sort((a, b) => number(a.id) - number(b.id))
+  return { statuses, tasks: texts.map(parseTask).filter(task => task !== null).sort((a, b) => number(a.id) - number(b.id)) }
+}
+
+/** The board of the project at `root`; null where it has no backlog. */
+async function readBoard($: EngineInterface, root: string): Promise<BacklogView | null> {
+  const read = await readTasks($, root)
+  if (!read) return null
+
+  const { statuses, tasks } = read
   const inColumn = (status: string) => tasks.filter(task => task.status === status)
 
   const [first, last] = [statuses[0]!, statuses.at(-1)!]
@@ -77,6 +85,39 @@ async function readBoard($: EngineInterface, root: string): Promise<BacklogView 
 export async function pollBacklog($: EngineInterface, root: string) {
   const next = await readBoard($, root)
   if (!isSame(await read($, backlog), next)) await update($, backlog, () => next)
+}
+
+/** The statuses as last looked at, and the moves since that no backlog command of Claude's made. */
+let seen: { root: string; statuses: Map<string, string> } | null = null
+const moved = new Map<string, { title: string; from: string; to: string }>()
+
+/** Looks at the board again; `isOwn` takes what changed as Claude's own doing. */
+export async function trackBacklog($: EngineInterface, root: string, isOwn = false) {
+  const read = await readTasks($, root)
+  if (!read) return
+
+  if (seen?.root !== root) moved.clear()
+  else if (!isOwn) {
+    for (const { id, title, status } of read.tasks) {
+      const before = seen.statuses.get(id)
+      if (before === undefined || before === status) continue
+
+      const from = moved.get(id)?.from ?? before
+      if (from === status) moved.delete(id)
+      else moved.set(id, { title, from, to: status })
+    }
+  }
+  seen = { root, statuses: new Map(read.tasks.map(task => [task.id, task.status])) }
+}
+
+/** What to say beside a prompt of the tasks moved, once; nothing when none were. */
+export function takeBacklogMoves(): string | null {
+  if (moved.size === 0) return null
+
+  const list = [...moved].map(([id, { title, from, to }]) => `${id} "${title}" (${from} → ${to})`).join(', ')
+  moved.clear()
+
+  return `Backlog tasks moved since your last look, not by your own backlog commands: ${list}. Tell the user you saw it; do not check criteria or change statuses on this alone.`
 }
 
 /** The card's rows, each column's name over its tasks; null where there is no backlog. */

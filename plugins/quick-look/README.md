@@ -31,7 +31,7 @@ Do not enable it together with openskin: both draw the same components, and Clau
 - While a turn waits on background agents, its footer says which.
 - A delegated agent is a card with its type, its task, and the model and effort when the call names them.
 - A background task's notification is a block, its bar red when the task failed, and the spinner says what the turn is doing.
-- In a project with Backlog.md, a BACKLOG card in the Panel tab lists the tasks of the middle columns and counts the first and last, listing the first one while the middle ones are empty; it only reads.
+- In a project with Backlog.md, a BACKLOG card in the Panel tab lists the tasks of the middle columns and counts the first and last, listing the first one while the middle ones are empty; it only reads. A task moved on the board or in the browser is told to Claude beside your next prompt.
 - Another session's message is a block, and the cross-session notices (held, released, declined) are said in one line.
 
 ## The panel

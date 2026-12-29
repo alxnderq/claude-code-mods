@@ -80,3 +80,55 @@ test('BACKLOG sits above TASKS, each card title under its icon', async ($, on) =
 test('a card title never repeats an icon its rows use', async () => {
   for (const heading of ['PROJECT', 'CHANGES']) expect(Object.values(ICONS)).not.toContain(CARD_ICONS[heading]!)
 })
+
+/** The backlog lines beside a prompt, as the hooks leave it. */
+const told = async ($: Parameters<typeof texts>[0]) => {
+  const result = await $.prompt.submit({ text: 'next', origin: { kind: 'composer' } } as never)
+  return (result.context ?? []).filter(line => line.startsWith('Backlog tasks moved')).join('\n')
+}
+
+const boardWorld = (on: Parameters<typeof world>[0]) => {
+  const w = world(on)
+  on('prompt.submit', (_$, e) => ({ text: e.text, context: e.context }) as never)
+  on('session.surfaces', () => ({ value: ['terminal'] }) as never)
+  w.write(`${ROOT}/config.yml`, CONFIG)
+  w.write(`${ROOT}/tasks/task-2.md`, task(2, 'Por probar', 'Check the phone'))
+  // The agent's own command moves the task as it runs.
+  on('tool.call', (_$, e) => {
+    const [, status] = /backlog task edit 2 -s (\w+)/.exec(String((e as { command?: string }).command)) ?? []
+    if (status) w.write(`${ROOT}/tasks/task-2.md`, task(2, status, 'Check the phone'))
+    return { result: {} } as never
+  })
+  return w
+}
+
+test('a task moved outside the session is said beside the next prompt, once', async ($, on) => {
+  const w = boardWorld(on)
+  await startSession($, w.clock)
+  expect(await told($)).toBe('')
+
+  w.write(`${ROOT}/tasks/task-2.md`, task(2, 'Hecho', 'Check the phone'))
+  expect(await told($)).toContain('TASK-2 "Check the phone" (Por probar → Hecho)')
+  expect(await told($)).toBe('')
+})
+
+test("the agent's own backlog commands are not said, the person's moves around them are", async ($, on) => {
+  const w = boardWorld(on)
+  w.write(`${ROOT}/tasks/task-3.md`, task(3, 'Pendiente', 'Other'))
+  await startSession($, w.clock)
+
+  w.write(`${ROOT}/tasks/task-3.md`, task(3, 'Bloqueado', 'Other'))
+  await $.tool.call({ tool: 'Bash', command: 'backlog task edit 2 -s Hecho' } as never)
+
+  const said = await told($)
+  expect(said).toContain('TASK-3 "Other" (Pendiente → Bloqueado)')
+  expect(said).not.toContain('TASK-2')
+})
+
+test('a project without a backlog adds nothing to a prompt', async ($, on) => {
+  const w = world(on)
+  on('prompt.submit', (_$, e) => ({ text: e.text, context: e.context }) as never)
+  on('session.surfaces', () => ({ value: ['terminal'] }) as never)
+  await startSession($, w.clock)
+  expect(await told($)).toBe('')
+})

@@ -4,6 +4,9 @@ title: 'marketplace: endurecer scripts/shot y los casos borde de la card BACKLOG
 status: Pendiente
 assignee: []
 created_date: '2026-12-29T07:43:11Z'
+updated_date: '2026-12-29T08:51:36Z'
+field_updated_at:
+  status: '2026-12-29T08:51:36.569Z'
 labels:
   - marketplace
 dependencies: []
@@ -11,9 +14,15 @@ references:
   - scripts/shot
 priority: medium
 type: chore
-ordinal: 11000
+ordinal: 1000
 workflow_history:
   - at: '2026-12-29T07:43:11Z'
+    status: Pendiente
+  - at: '2026-12-29T08:51:12Z'
+    from: Pendiente
+    status: Bloqueado
+  - at: '2026-12-29T08:51:36Z'
+    from: Bloqueado
     status: Pendiente
 ---
 

@@ -3,7 +3,7 @@ import type { EngineInterface, On, PluginOptions } from 'claude-code'
 import { agentsSection, countAgents, pollAgents } from './agents'
 import { type BarData, barData, barSpans, noteEffort, pollBar, splitSpans } from './bar'
 import { iconOn, ICONS, CARD_ICONS } from './icons'
-import { BACKLOG_MS, backlogSection, pollBacklog } from './backlog'
+import { BACKLOG_MS, backlogSection, pollBacklog, takeBacklogMoves, trackBacklog } from './backlog'
 import { integrationsSection } from './integrations'
 import { contextSection, measureContext, readThresholds, startContextMeter, stopContextMeter } from './meters/context'
 import { countFailure, countTool, countTurn, startStats, statsSection } from './meters/stats'
@@ -430,7 +430,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       const root = (await projectStatus($))?.root
       if (root) await pollBacklog($, root)
     }
-    void pollProject().then(readBacklog).catch(() => undefined)
+    void pollProject().then(readBacklog).then(() => lookAtBacklog($)).catch(() => undefined)
     // Cards moved elsewhere (the browser, another session) show up while the Panel tab is shown.
     $.clock.every(BACKLOG_MS, () => {
       void shownPaneTab($).then(tab => (tab === 'panel' ? readBacklog() : undefined)).catch(() => undefined)
@@ -486,10 +486,13 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     return next(e)
   })
 
-  on('prompt.submit', ($, e, next) => {
+  on('prompt.submit', async ($, e, next) => {
     stalePrompts()
     void clearFinishedTodo($).catch(() => undefined)
-    return next(e)
+    if (e.command) return next(e)
+    await lookAtBacklog($).catch(() => undefined)
+    const moves = takeBacklogMoves()
+    return next(moves ? { ...e, context: [...(e.context ?? []), moves] } : e)
   })
 
   on('turn.complete', async ($, e, next) => {
@@ -557,12 +560,16 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
   on('tool.call', async ($, e, next) => {
     void countTool($).catch(() => undefined)
     const input = e as Record<string, unknown>
+    // What a backlog command moves is Claude's own doing: the board is looked at on both sides of it.
+    const isBacklog = e.tool === 'Bash' && /\bbacklog\b/.test(String(input.command))
+    if (isBacklog) await lookAtBacklog($).catch(() => undefined)
     const result =
       e.tool === DOCS_TOOL
         ? { result: await callDocsTool($, docsStore, input) }
         : e.tool === TODO_TOOL
           ? { result: await callTodoTool($, input) }
           : await next(e)
+    if (isBacklog) await lookAtBacklog($, true).catch(() => undefined)
     if ((result as { isError?: boolean }).isError) void countFailure($).catch(() => undefined)
     void noteFiles($, e.tool_use_id, (result as { result?: unknown }).result).catch(() => undefined)
     if (MAY_CHANGE_GIT.has(e.tool)) {
@@ -898,6 +905,12 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       </Box>
     )
   })
+}
+
+/** Looks for tasks moved on the project's board; `isOwn` takes them as Claude's own. */
+async function lookAtBacklog($: EngineInterface, isOwn = false) {
+  const root = (await projectStatus($))?.root
+  if (root) await trackBacklog($, root, isOwn)
 }
 
 /** (A function declaration: the engine follows `$` only into one.) Closes the panel, and the mark that empties the status line. */
