@@ -3,15 +3,15 @@ id: TASK-14
 title: >-
   quick-look: avisos de la revisión sobre el aviso de tareas movidas y
   scripts/shot
-status: Por probar
+status: Hecho
 assignee:
   - '@alexander'
 created_date: '2026-12-29T09:33:25Z'
-updated_date: '2026-12-29T10:10:29Z'
+updated_date: '2026-12-29T10:11:06Z'
 field_updated_at:
-  status: '2026-12-29T10:10:29.992Z'
+  status: '2026-12-29T10:11:06.354Z'
   assignee: '2026-12-29T10:10:29.992Z'
-  content: '2026-12-29T10:10:29.992Z'
+  content: '2026-12-29T10:11:06.354Z'
 labels:
   - quick-look
 dependencies: []
@@ -27,6 +27,10 @@ workflow_history:
   - at: '2026-12-29T10:10:29Z'
     from: En curso
     status: Por probar
+  - at: '2026-12-29T10:11:06Z'
+    from: Por probar
+    status: Hecho
+    checked: {ac: [1, 2, 3]}
 ---
 
 ## Description
@@ -42,9 +46,9 @@ Advertencias no bloqueantes de la revisión review-f0ced09d77ddb825.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 (Automated test) Un aviso pendiente no se dice si Claude vuelve a mover esa tarea, y una tarea que falló al leerse se sigue comparando
-- [ ] #2 (Automated test) Un turno sin usage no deja la línea turn anterior, un agente no la cambia y un origin host:/repo no muestra nada
-- [ ] #3 Sin ImageMagick, scripts/shot lo dice y termina; con él captura como antes
+- [x] #1 (Automated test) Un aviso pendiente no se dice si Claude vuelve a mover esa tarea, y una tarea que falló al leerse se sigue comparando
+- [x] #2 (Automated test) Un turno sin usage no deja la línea turn anterior, un agente no la cambia y un origin host:/repo no muestra nada
+- [x] #3 Sin ImageMagick, scripts/shot lo dice y termina; con él captura como antes
 <!-- AC:END -->
 
 ## Comments
@@ -64,6 +68,14 @@ created: 2026-12-29T10:10:29Z
 
 Rama fix/review-follow-ups, commit 096aa2b. 4 pruebas nuevas o ampliadas fallaron primero; ahora 348 pasan, 0 fallan. scripts/shot sin magick: 'no magick command: install ImageMagick', salida 1; con magick: captura, salida 0. Se sacó el comentario suelto de icons.ts.
 Sin corregir: un movimiento tuyo mientras corre un comando git o backlog de Claude se sigue tomando como propio (no se puede distinguir), y los fallos de scripts/shot siguen sin test automatizado.
+
+---
+
+created: 2026-12-29T10:11:06Z
+
+---
+
+Aceptada por el usuario; versión 0.7.10.
 
 ---
 <!-- COMMENTS:END -->
