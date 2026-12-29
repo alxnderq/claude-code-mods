@@ -100,7 +100,7 @@ Tests: `claude plugin test plugins/quick-look`, `claude plugin validate plugins/
 - [x] T39 (S39, inline): RED then GREEN, 315 tests pass, seen in a real session over herdr mobile, confirmed by the user.
 - [x] T40 (S40, inline): RED then GREEN, 317 tests pass; button and panel seen on the phone.
 - [x] T41 (S41, inline): RED then GREEN, 325 tests pass; seen in an already-open portal-cursos session, the rule in its transcript and the pick answered.
-- [x] T42 (S42, inline): RED then GREEN, 328 tests pass; the box seen closing on the phone, confirmed by the user; reopening when widened not yet seen.
+- [x] T42 (S42, inline): RED then GREEN, 328 tests pass; the box seen closing on the phone, confirmed by the user; reopening when widened confirmed by the user on the phone on 2026-12-27.
 
 ## Log
 
