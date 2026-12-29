@@ -1,9 +1,9 @@
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, On, PluginOptions } from 'claude-code'
+import type { On, PluginOptions } from 'claude-code'
 import { agentsSection, countAgents, pollAgents } from './agents'
 import { type BarData, barData, barSpans, noteEffort, pollBar, splitSpans } from '../bar/bar'
-import { iconOn, ICONS, CARD_ICONS } from '../look/icons'
-import { BACKLOG_MS, backlogSection, pollBacklog, takeBacklogMoves, trackBacklog } from './backlog'
+import { ICONS } from '../look/icons'
+import { BACKLOG_MS, backlogSection, pollBacklog, takeBacklogMoves } from './backlog'
 import { integrationsSection } from './integrations'
 import { contextSection, measureContext, readThresholds, startContextMeter, stopContextMeter } from '../bar/meters/context'
 import { countFailure, countTool, countTurn, startStats, statsSection } from '../bar/meters/stats'
@@ -21,7 +21,7 @@ import {
   startDocsView,
 } from '../tabs/docs'
 import { openChanges, refreshChanges, registerChanges } from '../tabs/changes'
-import { cutStart, drawGitTab, gitTabState, startGitView } from '../tabs/git'
+import { drawGitTab, gitTabState, startGitView } from '../tabs/git'
 import { changesSection, GIT_EVERY, inputDir, noteTitle, pollTitle, projectStatus, sessionTitle, shortHome, startProject } from './project'
 import { readSymbol } from '../look/prompt'
 import { drawTabBar, drawTabKeys, showTab, shownTab, tabNamed, TABS } from '../tabs/tabs'
@@ -41,7 +41,10 @@ import {
   taskRows, todoRows,
 } from '../tabs/todo'
 import { readLeftAlone, paint, type Theme } from '../look/theme'
-import type { PanelTab, StatusLines } from '../../types'
+import type { PanelTab } from '../../types'
+import { cardKit, CARD_CHROME, foldedCards, INDENT } from './cards'
+import { closeBoxed, lookAtBacklog, mayMoveTasks, openFocused, PANE, readProjectDir, shownPaneTab } from './pane'
+import { outputLines, panelRows, parseAnsi, type Section, type Span } from './rows'
 
 /**
  * The status panel docked beside the transcript in fullscreen. Claude Code runs the person's
@@ -70,137 +73,18 @@ const MAY_CHANGE_GIT = new Set<string>(['Bash', 'PowerShell', 'Edit', 'Write', '
 const GIT_TAB_MS = 2500
 /** How often the Docs tab reads the index and the open document while it is shown; never while another tab is. */
 const DOCS_TAB_MS = 2500
-const PANE = 'quick-look-status'
 /** The fullscreen terminal's width from which the engine docks a pane beside the transcript. */
 const DOCK_COLUMNS = 110
 /** How long `/panel <tab>` waits after answering before it opens the panel with the keys. */
 const OPEN_DELAY_MS = 100
-const SEPARATOR = / \| /
 
 const statusLines = atom({ plugin: 'quick-look', key: 'statusLines' } as const, [])
-
-/** A run of text in one style, as the ANSI codes before it left the style. */
-export type Span = {
-  text: string
-  color?: string
-  backgroundColor?: string
-  bold?: boolean
-  dimColor?: boolean
-  strikethrough?: boolean
-}
-
-type Style = Omit<Span, 'text'>
-
-/**
- * A card of the panel: a heading, with a `note` at the right edge, over rows of styled spans, each row
- * cut at the panel's edge.
- */
-export type Section = { heading: string; note?: string; rows: Span[][] }
-
-/** The eight standard colors by name, so they follow the terminal's own palette. */
-const STANDARD = ['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white']
-
-/** The eight bright colors, xterm's defaults. */
-const BRIGHT = ['#7f7f7f', '#ff0000', '#00ff00', '#ffff00', '#5c5cff', '#ff00ff', '#00ffff', '#ffffff']
-
-const hex = (...channels: number[]) =>
-  `#${channels.map(c => Math.max(0, Math.min(255, c)).toString(16).padStart(2, '0')).join('')}`
-
-/** A color of the 256-color palette: the 16 basic ones, the 6x6x6 cube, then 24 greys. */
-export const color256 = (n: number): string | undefined => {
-  if (!Number.isInteger(n) || n < 0 || n > 255) return undefined
-  if (n < 8) return STANDARD[n]
-  if (n < 16) return BRIGHT[n - 8]
-  if (n < 232) {
-    const level = (v: number) => (v === 0 ? 0 : 55 + v * 40)
-    const i = n - 16
-    return hex(level(Math.floor(i / 36)), level(Math.floor(i / 6) % 6), level(i % 6))
-  }
-  const grey = 8 + (n - 232) * 10
-  return hex(grey, grey, grey)
-}
-
-/** Applies one SGR sequence's parameters to the style in force. */
-const applySgr = (style: Style, params: number[]): Style => {
-  const next = { ...style }
-  for (let i = 0; i < params.length; i++) {
-    const p = params[i]!
-    if (p === 0) {
-      for (const key of Object.keys(next) as (keyof Style)[]) delete next[key]
-    } else if (p === 1) next.bold = true
-    else if (p === 2) next.dimColor = true
-    else if (p === 22) {
-      delete next.bold
-      delete next.dimColor
-    } else if (p >= 30 && p <= 37) next.color = STANDARD[p - 30]
-    else if (p >= 90 && p <= 97) next.color = BRIGHT[p - 90]
-    else if (p === 39) delete next.color
-    else if (p >= 40 && p <= 47) next.backgroundColor = STANDARD[p - 40]
-    else if (p >= 100 && p <= 107) next.backgroundColor = BRIGHT[p - 100]
-    else if (p === 49) delete next.backgroundColor
-    else if (p === 38 || p === 48) {
-      const key = p === 38 ? 'color' : 'backgroundColor'
-      let value: string | undefined
-      if (params[i + 1] === 5) {
-        value = color256(params[i + 2] ?? -1)
-        i += 2
-      } else if (params[i + 1] === 2) {
-        value = hex(params[i + 2] ?? 0, params[i + 3] ?? 0, params[i + 4] ?? 0)
-        i += 4
-      }
-      if (value) next[key] = value
-    }
-  }
-  return next
-}
-
-/** Every escape sequence: CSI (SGR and the rest), OSC, and two-character escapes. */
-const ESCAPE = /\x1b(?:\[([0-9;:]*)([@-~])|\][^\x07\x1b]*(?:\x07|\x1b\\)|[@-Z\\-_])/g
-
-/**
- * One line of terminal output as styled spans: SGR codes become styles, any other
- * escape sequence or control character is dropped.
- */
-export const parseAnsi = (line: string): Span[] => {
-  const spans: Span[] = []
-  let style: Style = {}
-  let at = 0
-
-  const push = (raw: string) => {
-    const text = raw.replace(/[\x00-\x08\x0b-\x1f\x7f]/g, '')
-    if (!text) return
-    const last = spans[spans.length - 1]
-    const { text: _, ...lastStyle } = last ?? { text: '' }
-    if (last && JSON.stringify(lastStyle) === JSON.stringify(style)) last.text += text
-    else spans.push({ text, ...style })
-  }
-
-  for (const match of line.matchAll(ESCAPE)) {
-    push(line.slice(at, match.index))
-    at = match.index! + match[0].length
-    if (match[2] === 'm') {
-      const params = (match[1] ?? '').split(/[;:]/).map(p => (p === '' ? 0 : Number(p)))
-      style = applySgr(style, params)
-    }
-  }
-  push(line.slice(at))
-  return spans
-}
 
 /** Columns a block adds around its text: both gutters, the bar and the content padding. */
 const BLOCK_CHROME = 2 + 1 + 2 + 2 + 2
 
-/** Columns a card of the panel adds around its rows: the bar and the padding on each side. */
-const CARD_CHROME = 1 + 2
-
-/** How far a card's rows are set in, to start under its title's text rather than its mark. */
-const INDENT = 2
-
 /** A blank that covers what it is drawn over: a plain space lets it through. */
 const SOLID = '\u00a0'
-
-// The cards folded to their title, by heading.
-const folded = atom({ plugin: 'quick-look', key: 'folded' } as const, [] as string[])
 
 // The columns the docked panel is drawn in, for the prompt to leave free; 0 with none docked.
 const docked = atom({ plugin: 'quick-look', key: 'docked' } as const, 0)
@@ -214,48 +98,8 @@ const CELL_END = 2
 /** Columns the bar may lose where it breaks: its longest run without a space. */
 const BREAK = 9
 
-/** The line down a card's left side: longer than any card, which cuts it. */
-const LINE = Array.from({ length: 200 }, () => '▎').join('\n')
-
 /** The clear column between the engine's divider and the cards. */
 const GUTTER = 1
-
-/**
- * Columns a status line takes on screen: its text without escape codes, an emoji
- * counted as two columns, joiners and variation selectors as none.
- */
-export const displayWidth = (line: string): number =>
-  [...parseAnsi(line).map(span => span.text).join('')].reduce(
-    (width, char) =>
-      width + (/[‍︎️]/.test(char) ? 0 : /\p{Extended_Pictographic}/u.test(char) ? 2 : 1),
-    0,
-  )
-
-/** The script's output as lines: trailing blank lines and carriage returns dropped. */
-export const outputLines = (stdout: string): StatusLines => {
-  const lines = stdout.replace(/\r/g, '').split('\n')
-  while (lines.length && !lines[lines.length - 1]!.trim()) lines.pop()
-  return lines
-}
-
-/**
- * The status line's parts the meter sections replace: its 5-hour and weekly windows
- * (Usage) and its context bar, `██░░ 27% (…)` (Context).
- */
-const REPLACED_PART = /^(5h|7d):|^[█░]+\s+\d+%/
-
-/** Text of a row with its escape codes gone. */
-const plain = (row: string) => parseAnsi(row).map(span => span.text).join('')
-
-/**
- * The panel's rows: one per part of the status line, as a sidebar reads (the script's ` | `
- * separators become line breaks), without the parts a meter section shows.
- */
-export const panelRows = (lines: StatusLines): string[] =>
-  lines
-    .flatMap(line => line.split(SEPARATOR))
-    .map(row => row.trim())
-    .filter(row => row && !REPLACED_PART.test(plain(row).trim()))
 
 /** The width the panel asks for when `panelWidth` names none. */
 const PANEL_WIDTH = 48
@@ -735,7 +579,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       read($, statusLines),
       projectStatus($),
       sessionTitle($),
-      read($, folded),
+      foldedCards($),
       shownTab($),
       todoRows({ Box, Button, Text }, $, theme),
       gitTabState($),
@@ -756,63 +600,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       (section): section is Section => section !== null,
     )
 
-    const drawRow = (spans: Span[]) => (
-      <Text wrap="truncate-end">
-        {spans.map(({ text, ...style }) => (
-          <Text {...style}>{text}</Text>
-        ))}
-      </Text>
-    )
-    // Every card of every tab. A press on its title folds it to that row, another opens it; without a
-    // title it is its rows alone, which start where the titles' marks do.
-    const card = (heading: string | null, body: JSX.Element[], note = '') => {
-      const isClosed = heading !== null && closed.includes(heading)
-      const onPress = () =>
-        heading === null
-          ? undefined
-          : update($, folded, now => (now.includes(heading) ? now.filter(name => name !== heading) : [...now, heading]))
-
-      const icon = heading === null ? '' : iconOn(e.surface, CARD_ICONS[heading] ?? '')
-      // Columns the title leaves to the mark, the icon and the note.
-      const taken = (note ? [...note].length + 1 : 0) + (icon ? 2 : 0)
-
-      return (
-        <Box flexDirection="row" alignItems="stretch" marginBottom={1}>
-          {e.surface === 'terminal' ? (
-            <Box width={1} flexShrink={0} backgroundColor={paint(theme.surface)}>
-              <Box position="absolute" top={0} bottom={0} left={0} width={1} overflow="hidden">
-                <Text color={theme.toolBar}>{LINE}</Text>
-              </Box>
-            </Box>
-          ) : (
-            // An app leaves space between lines, which would cut a bar made of glyphs.
-            <Box width={1} flexShrink={0} backgroundColor={theme.toolBar} />
-          )}
-          <Box flexDirection="column" flexGrow={1} flexShrink={1} backgroundColor={paint(theme.surface)} paddingX={1} paddingY={1}>
-            {heading === null ? (
-              body
-            ) : (
-              <Box flexDirection="row" justifyContent="space-between">
-                <Button key={`fold:${heading}`} plain onPress={onPress}>
-                  <Text wrap="truncate-end">
-                    <Text color={theme.muted}>{isClosed ? '▸' : '▾'}</Text> {icon ? <Text color={theme.accent}>{icon}</Text> : null}
-                    {icon ? ' ' : null}
-                    <Text bold>{cutStart(heading, columns - taken)}</Text>
-                  </Text>
-                </Button>
-                {note ? <Text color={theme.muted}>{note}</Text> : null}
-              </Box>
-            )}
-            {heading === null || isClosed ? null : (
-              <Box flexDirection="column" paddingLeft={INDENT}>
-                {body}
-              </Box>
-            )}
-          </Box>
-        </Box>
-      )
-    }
-    const drawSection = ({ heading, note, rows: body }: Section, more: JSX.Element[] = []) => card(heading, [...body.map(row => drawRow(row)), ...more], note)
+    const { drawRow, card, drawSection, fact } = cardKit({ Box, Button, Text }, $, theme, e.surface, closed, columns)
     const viewChanges = (
       <Button key="changes:open" plain onPress={() => openChanges($, gitDir)}>
         <Text color={theme.muted}>▸ view changes</Text>
@@ -829,17 +617,6 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
 
     // The PROJECT card, first in the Panel tab, a row each: the project, the worktree when in one, the directory and
     // the session's title, then the status line's rows, one per part.
-    const fact = (glyph: string, color: string, text: JSX.Element, wrap: 'wrap' | 'truncate-end' | 'truncate-start' = 'truncate-end') => {
-      const icon = iconOn(e.surface, glyph)
-
-      return (
-        <Text wrap={wrap}>
-          {icon ? <Text color={color}>{icon}</Text> : null}
-          {icon ? ' ' : null}
-          {text}
-        </Text>
-      )
-    }
     const header = [
       project ? fact(symbol, theme.accent, <Text bold>{project.name}</Text>) : null,
       project?.worktree ? fact(ICONS.worktree, theme.accent, <Text>{project.worktree}</Text>) : null,
@@ -899,58 +676,4 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       </Box>
     )
   })
-}
-
-/** A backlog or git command, an edit of a backlog file, or a Backlog MCP tool. */
-function mayMoveTasks(tool: string, input: Record<string, unknown>) {
-  if (tool === 'Bash') return /\b(backlog|git)\b/.test(String(input.command))
-  if (tool === 'Edit' || tool === 'Write') return String(input.file_path).includes('/backlog/')
-
-  return tool.startsWith('mcp__backlog__')
-}
-
-/** Looks for tasks moved on the project's board; `isOwn` takes them as Claude's own. */
-async function lookAtBacklog($: EngineInterface, isOwn = false) {
-  const root = (await projectStatus($))?.root
-  if (root) await trackBacklog($, root, isOwn)
-}
-
-/** (A function declaration: the engine follows `$` only into one.) Closes the panel, and the mark that empties the status line. */
-async function closeBoxed($: EngineInterface, mark: string): Promise<void> {
-  await $.ui.close({ id: PANE }).catch(() => undefined)
-  if (mark) await $.process.run(['rm', '-f', mark], { timeoutMs: 5000 }).catch(() => null)
-}
-
-/**
- * (A function declaration: the engine follows `$` past an import only into one.)
- * The directory the session was started in, which the project's docs index and notes are kept under.
- * `cwd` is where the session stands: a subdirectory when the plugin is reloaded from one.
- */
-async function readProjectDir($: EngineInterface, cwd: string): Promise<string> {
-  const env = await $.process.hookEnv().catch((): Record<string, string> => ({}))
-
-  return env.CLAUDE_PROJECT_DIR || cwd
-}
-
-/**
- * (A function declaration: the engine follows `$` past an import only into one.)
- * Opens the panel with the keys. Opening an id that is already open only retitles it and does not
- * grant them: close it first.
- */
-async function openFocused($: EngineInterface, seat: Parameters<EngineInterface['ui']['open']>[0]) {
-  if ((await $.ui.panes()).some(pane => pane.id === PANE)) await $.ui.close({ id: PANE })
-  await $.ui.open({ ...seat, focus: true })
-}
-
-/**
- * (A function declaration: the engine follows `$` past an import only into one.)
- * The tab on screen: the tab picked while the panel is open and shown, else null. A closed panel,
- * or one fullscreen no longer shows, keeps its tab but its Git and Docs tabs read nothing.
- */
-async function shownPaneTab($: EngineInterface): Promise<PanelTab | null> {
-  const tab = await shownTab($)
-  if (tab !== 'panel' && tab !== 'git' && tab !== 'docs') return null
-  const panes = await $.ui.panes().catch(() => [])
-
-  return panes.some(pane => pane.id === PANE && pane.isShown) ? tab : null
 }

@@ -10,7 +10,7 @@ import { readLeftAlone, readSwitches, readTheme } from './look/theme'
 
 export { splitCommands } from './transcript/commands'
 export { formatDuration, formatModel } from './transcript/opencode'
-export { color256, outputLines, panelRows, parseAnsi } from './panel/statusline'
+export { color256, outputLines, panelRows, parseAnsi } from './panel/rows'
 
 /** A reply kept whole, its shell blocks left in the markdown, for when commands are not framed. */
 const asProse = (text: string): Segment[] => (text.trim() ? [{ kind: 'prose', text: text.trim() }] : [])

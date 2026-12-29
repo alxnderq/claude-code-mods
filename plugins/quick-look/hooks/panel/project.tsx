@@ -3,7 +3,7 @@ import type { EngineInterface } from 'claude-code'
 import type { ProjectStatus } from '../../types'
 import { iconOn, ICONS } from '../look/icons'
 import { isSame } from '../same'
-import type { Section } from './statusline'
+import type { Section } from './rows'
 import type { Theme } from '../look/theme'
 
 /**

@@ -11,7 +11,7 @@ import { atom, read, update } from 'claude-code'
 import type { AgentInfo, EngineInterface, TurnCompleteInput } from 'claude-code'
 import type { Stats } from '../../../types'
 import { formatDuration, formatModel } from '../../transcript/opencode'
-import type { Section, Span } from '../../panel/statusline'
+import type { Section, Span } from '../../panel/rows'
 import type { Theme } from '../../look/theme'
 
 export const ZERO: Stats = { session: '', turns: 0, durationMs: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0, tools: 0, failed: 0, models: {}, agents: {}, usd: null }

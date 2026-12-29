@@ -4,7 +4,7 @@ import type { AgentRow } from '../../types'
 import { short } from '../bar/meters/stats'
 import { formatDuration } from '../transcript/opencode'
 import { isSame } from '../same'
-import type { Section, Span } from './statusline'
+import type { Section, Span } from './rows'
 import type { Theme } from '../look/theme'
 
 /**

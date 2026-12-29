@@ -1,5 +1,5 @@
 import type { EngineInterface } from 'claude-code'
-import type { Section, Span } from './statusline'
+import type { Section, Span } from './rows'
 import type { Theme } from '../look/theme'
 
 /** The INTEGRATIONS card: the session's MCP servers and how each one's connection stands. */

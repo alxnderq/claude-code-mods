@@ -5,7 +5,7 @@ import { contextColor, contextFill, type Thresholds } from './meters/context'
 import { money, sessionCost, short } from './meters/stats'
 import { labelOf, readLimits, standing, until, usageColor } from './meters/usage'
 import { formatModel } from '../transcript/opencode'
-import type { Span } from '../panel/statusline'
+import type { Span } from '../panel/rows'
 import type { Theme } from '../look/theme'
 
 /**

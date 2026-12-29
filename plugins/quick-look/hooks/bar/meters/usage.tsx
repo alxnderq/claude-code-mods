@@ -10,7 +10,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, SessionRateLimit } from 'claude-code'
 import type { Limit } from '../../../types'
-import type { Section, Span } from '../../panel/statusline'
+import type { Section, Span } from '../../panel/rows'
 import type { Theme } from '../../look/theme'
 
 const limits = atom({ plugin: 'quick-look', key: 'usageLimits' } as const, [] as Limit[])

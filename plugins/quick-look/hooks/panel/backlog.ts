@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface } from 'claude-code'
 import type { BacklogView } from '../../types'
 import { isSame } from '../same'
-import type { Section, Span } from './statusline'
+import type { Section, Span } from './rows'
 import type { Theme } from '../look/theme'
 
 /**
