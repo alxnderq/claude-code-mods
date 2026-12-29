@@ -1,11 +1,11 @@
 import { atom, read, update } from 'claude-code'
 import type { AgentInfo, EngineInterface } from 'claude-code'
-import type { AgentRow } from '../types'
-import { short } from './meters/stats'
-import { formatDuration } from './opencode'
-import { isSame } from './same'
+import type { AgentRow } from '../../types'
+import { short } from '../bar/meters/stats'
+import { formatDuration } from '../transcript/opencode'
+import { isSame } from '../same'
 import type { Section, Span } from './statusline'
-import type { Theme } from './theme'
+import type { Theme } from '../look/theme'
 
 /**
  * The AGENTS card: the session's agents at work, read on the status panel's timer. The list is

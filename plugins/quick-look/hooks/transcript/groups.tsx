@@ -1,7 +1,7 @@
 import type { Elements, RenderChildren, ToolGroupCall } from 'claude-code'
 import { memoryAction, memoryTarget } from './activity'
 import { ENGINE_GUTTER } from './commands'
-import type { Theme } from './theme'
+import type { Theme } from '../look/theme'
 
 /**
  * The line of a run of tool calls the transcript folds. The engine's counts them (`Ran 1 shell

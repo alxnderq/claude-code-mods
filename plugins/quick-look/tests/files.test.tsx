@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import type { On } from 'claude-code'
-import { changesOf, filesOf } from '../hooks/files'
+import { changesOf, filesOf } from '../hooks/tabs/files'
 import { CWD, pane, press, startSession, world } from './world'
 
 const hunk = (...lines: string[]) => ({ oldStart: 1, oldLines: 1, newStart: 1, newLines: 1, lines })

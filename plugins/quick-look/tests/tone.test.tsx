@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import type { On } from 'claude-code'
-import { THEME_DEFAULTS as D, tint } from '../hooks/theme'
+import { THEME_DEFAULTS as D, tint } from '../hooks/look/theme'
 
 const engine = (on: On) =>
   on('ui.render', ($, e) => {

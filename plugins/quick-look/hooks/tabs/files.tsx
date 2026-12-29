@@ -1,9 +1,9 @@
 import { atom, read, update } from 'claude-code'
 import type { Elements, EngineInterface } from 'claude-code'
-import type { FileChange, FileChanges } from '../types'
+import type { FileChange, FileChanges } from '../../types'
 import { cutStart } from './git'
-import { shortHome } from './project'
-import type { Theme } from './theme'
+import { shortHome } from '../panel/project'
+import type { Theme } from '../look/theme'
 
 /**
  * The Files tab: the files Claude changed in this session, a commit or not. Every tool call that

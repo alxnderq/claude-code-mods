@@ -1,8 +1,8 @@
 import { atom, read, update } from 'claude-code'
 import type { Elements, EngineInterface } from 'claude-code'
-import { isSame } from './same'
-import type { PromptRow } from '../types'
-import type { Theme } from './theme'
+import { isSame } from '../same'
+import type { PromptRow } from '../../types'
+import type { Theme } from '../look/theme'
 
 /**
  * The Prompts tab: what the person sent in this conversation, newest first, each a press away. The

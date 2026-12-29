@@ -1,5 +1,5 @@
 import type { Elements, RenderChildren } from 'claude-code'
-import type { Theme } from './theme'
+import type { Theme } from '../look/theme'
 
 /**
  * Markdown tables in a reply, drawn by quick-look on the terminal. The engine lays a table out for

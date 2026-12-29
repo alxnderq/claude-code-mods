@@ -1,10 +1,10 @@
 import { atom, read, update } from 'claude-code'
 import type { Elements, EngineInterface } from 'claude-code'
 import { CARD_ROWS, type Card, cutStart } from './git'
-import { coalesce } from './project'
-import { isSame } from './same'
-import type { Theme } from './theme'
-import type { DocEntry, DocsIndex, DocsView } from '../types'
+import { coalesce } from '../panel/project'
+import { isSame } from '../same'
+import type { Theme } from '../look/theme'
+import type { DocEntry, DocsIndex, DocsView } from '../../types'
 
 /**
  * The project's docs index: the reference documents (architecture, design, notes, ODD files)

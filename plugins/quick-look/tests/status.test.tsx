@@ -1,9 +1,9 @@
 import { expect, mock, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import type { On } from 'claude-code'
-import { inputDir, parseNumstat, parseStatus, shortHome, titleOf, parseRepo } from '../hooks/project'
-import { ICONS } from '../hooks/icons'
-import { THEME_DEFAULTS } from '../hooks/theme'
+import { inputDir, parseNumstat, parseStatus, shortHome, titleOf, parseRepo } from '../hooks/panel/project'
+import { ICONS } from '../hooks/look/icons'
+import { THEME_DEFAULTS } from '../hooks/look/theme'
 
 const HOME = '/home/test'
 const PANE = {

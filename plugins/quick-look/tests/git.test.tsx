@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
-import { cutStart, diffRows, parseBranchRefs, parseGitStatus, parseLineCounts, parseLog, parseNumstatFiles, parseWorktrees } from '../hooks/git'
-import { THEME_DEFAULTS } from '../hooks/theme'
+import { cutStart, diffRows, parseBranchRefs, parseGitStatus, parseLineCounts, parseLog, parseNumstatFiles, parseWorktrees } from '../hooks/tabs/git'
+import { THEME_DEFAULTS } from '../hooks/look/theme'
 import { type GitAnswer, pane, press, startSession, texts, world } from './world'
 
 const ROOT = '/home/test/projects/app'

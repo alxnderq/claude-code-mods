@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'claude-code/testing'
-import { outputLines, panelRows, parseAnsi } from '../hooks/statusline'
+import { outputLines, panelRows, parseAnsi } from '../hooks/panel/statusline'
 
 /** What `~/.claude/statusline.sh` printed for a real session, escape codes and all. */
 const SCRIPT_OUTPUT =

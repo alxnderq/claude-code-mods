@@ -1,9 +1,9 @@
 import { atom, read, update } from 'claude-code'
 import type { Elements, EngineInterface, RenderChildren } from 'claude-code'
-import type { FileChange } from '../types'
+import type { FileChange } from '../../types'
 import { ENGINE_GUTTER } from './commands'
-import { changesOf } from './files'
-import type { Theme } from './theme'
+import { changesOf } from '../tabs/files'
+import type { Theme } from '../look/theme'
 
 /**
  * A tool's result that shows much code: the diff of an edit, a new file, or every file a shell

@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import type { On } from 'claude-code'
-import { isOwnPrompt } from '../hooks/prompts'
+import { isOwnPrompt } from '../hooks/tabs/prompts'
 import { pane, press, startSession, texts, world } from './world'
 
 type Row = { role: 'user' | 'assistant'; text: string; uuid: string; toolUses: never[] }

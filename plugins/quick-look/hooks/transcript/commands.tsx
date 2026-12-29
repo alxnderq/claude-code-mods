@@ -1,5 +1,5 @@
 import type { Elements, EngineInterface, RenderChildren } from 'claude-code'
-import type { Theme } from './theme'
+import type { Theme } from '../look/theme'
 
 const SHELL_LANGUAGES = new Set(['bash', 'sh', 'zsh', 'shell', 'console', 'fish', 'terminal', 'shellsession'])
 

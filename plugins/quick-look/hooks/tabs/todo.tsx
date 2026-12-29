@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { Elements, EngineInterface } from 'claude-code'
-import type { TodoTask } from '../types'
-import type { Theme } from './theme'
+import type { TodoTask } from '../../types'
+import type { Theme } from '../look/theme'
 
 /**
  * The Todo tab: the plan of the work at hand, which Claude writes and ticks through the `todo` tool.

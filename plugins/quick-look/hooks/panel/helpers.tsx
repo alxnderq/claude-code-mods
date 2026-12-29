@@ -1,9 +1,9 @@
 import { atom, read, update } from 'claude-code'
 import type { Elements, EngineInterface } from 'claude-code'
-import type { HelperRow, HelperView } from '../types'
-import { formatDuration } from './opencode'
-import { isSame } from './same'
-import type { Theme } from './theme'
+import type { HelperRow, HelperView } from '../../types'
+import { formatDuration } from '../transcript/opencode'
+import { isSame } from '../same'
+import type { Theme } from '../look/theme'
 
 /**
  * The agents this terminal started with `hc run` (herdr-core), in the AGENTS card: programs of their

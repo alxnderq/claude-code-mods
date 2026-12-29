@@ -1,9 +1,9 @@
 import { atom, read, update } from 'claude-code'
 import type { Elements, EngineInterface } from 'claude-code'
-import { coalesce, runGit, shortHome } from './project'
-import { isSame } from './same'
-import type { Theme } from './theme'
-import type { GitFile, GitGroup, GitPick, GitView } from '../types'
+import { coalesce, runGit, shortHome } from '../panel/project'
+import { isSame } from '../same'
+import type { Theme } from '../look/theme'
+import type { GitFile, GitGroup, GitPick, GitView } from '../../types'
 
 /**
  * The status panel's Git tab: the repository at a glance, read-only. Status lists the staged,

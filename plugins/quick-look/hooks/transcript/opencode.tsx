@@ -4,7 +4,7 @@ import { drawFence, ENGINE_GUTTER, type CopyContext, type Segment } from './comm
 import { drawGroup } from './groups'
 import { drawResult, isFolded, longResult } from './results'
 import { drawTable, splitTables } from './tables'
-import { paint, type Theme, tint } from './theme'
+import { paint, type Theme, tint } from '../look/theme'
 import { registerNotices } from './notices'
 
 /** The origins of a user row that are the person's own prompt: typed, sent from a phone, or a host app's. */

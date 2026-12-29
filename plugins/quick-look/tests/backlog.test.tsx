@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
-import { parseStatuses, parseTask } from '../hooks/backlog'
-import { CARD_ICONS, ICONS } from '../hooks/icons'
-import { TODO_TOOL } from '../hooks/todo'
+import { parseStatuses, parseTask } from '../hooks/panel/backlog'
+import { CARD_ICONS, ICONS } from '../hooks/look/icons'
+import { TODO_TOOL } from '../hooks/tabs/todo'
 import { CWD, startSession, texts, typed, world } from './world'
 
 const ROOT = `${CWD}/backlog`

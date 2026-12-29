@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
-import { markOf, programOf, tailOf } from '../hooks/helpers'
+import { markOf, programOf, tailOf } from '../hooks/panel/helpers'
 import { pane, press, startSession, texts, world } from './world'
 
 test('how a terminal ended is a failure only when its program left with an error by itself', async () => {

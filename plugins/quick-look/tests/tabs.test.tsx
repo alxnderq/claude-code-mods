@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
-import { readPanelWidth } from '../hooks/statusline'
-import { tabLine } from '../hooks/tabs'
-import { THEME_DEFAULTS } from '../hooks/theme'
+import { readPanelWidth } from '../hooks/panel/statusline'
+import { tabLine } from '../hooks/tabs/tabs'
+import { THEME_DEFAULTS } from '../hooks/look/theme'
 import { HOME, pane, press, startSession, texts, typed, world } from './world'
 
 

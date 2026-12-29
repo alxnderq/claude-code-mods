@@ -9,9 +9,9 @@
  */
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, SessionRateLimit } from 'claude-code'
-import type { Limit } from '../../types'
-import type { Section, Span } from '../statusline'
-import type { Theme } from '../theme'
+import type { Limit } from '../../../types'
+import type { Section, Span } from '../../panel/statusline'
+import type { Theme } from '../../look/theme'
 
 const limits = atom({ plugin: 'quick-look', key: 'usageLimits' } as const, [] as Limit[])
 const tick = atom({ plugin: 'quick-look', key: 'usageTick' } as const, 0) // redraws the countdown

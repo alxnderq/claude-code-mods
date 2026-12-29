@@ -8,9 +8,9 @@
 import { expect, mock, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import type { On, SessionContextUsage, SessionRateLimit } from 'claude-code'
-import { contextColor, contextRow } from '../hooks/meters/context'
-import { THEME_DEFAULTS } from '../hooks/theme'
-import { until, usageColor, usageRow, windowsOf } from '../hooks/meters/usage'
+import { contextColor, contextRow } from '../hooks/bar/meters/context'
+import { THEME_DEFAULTS } from '../hooks/look/theme'
+import { until, usageColor, usageRow, windowsOf } from '../hooks/bar/meters/usage'
 
 const NOW = Date.parse('2026-10-12T10:00:00Z')
 const HOUR = 3_600_000

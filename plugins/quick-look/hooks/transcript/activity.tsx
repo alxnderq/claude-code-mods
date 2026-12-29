@@ -1,6 +1,6 @@
 import { atom, read, update, type Elements, type EngineInterface, type On, type TurnUsage } from 'claude-code'
-import type { TurnSpeed } from '../types'
-import type { Theme } from './theme'
+import type { TurnSpeed } from '../../types'
+import type { Theme } from '../look/theme'
 
 /** What the turn did, in one line each: its speed, its memory calls, the agents it delegates to. */
 

@@ -1,16 +1,16 @@
 import type { Register } from 'claude-code'
-import { registerTurnStats } from './activity'
+import { registerTurnStats } from './transcript/activity'
 import { ASK_CHOICES_RULE, registerAskReminder } from './ask'
-import { drawFramedCommands, SHELL_FENCE_RULE, type CopyContext, type CopyState, splitCommands, type Segment } from './commands'
-import { drawReply, drawSummary, registerOpencode } from './opencode'
-import { registerPrompt } from './prompt'
-import { registerSkin } from './skin'
-import { registerStatusPanel } from './statusline'
-import { readLeftAlone, readSwitches, readTheme } from './theme'
+import { drawFramedCommands, SHELL_FENCE_RULE, type CopyContext, type CopyState, splitCommands, type Segment } from './transcript/commands'
+import { drawReply, drawSummary, registerOpencode } from './transcript/opencode'
+import { registerPrompt } from './look/prompt'
+import { registerSkin } from './look/skin'
+import { registerStatusPanel } from './panel/statusline'
+import { readLeftAlone, readSwitches, readTheme } from './look/theme'
 
-export { splitCommands } from './commands'
-export { formatDuration, formatModel } from './opencode'
-export { color256, outputLines, panelRows, parseAnsi } from './statusline'
+export { splitCommands } from './transcript/commands'
+export { formatDuration, formatModel } from './transcript/opencode'
+export { color256, outputLines, panelRows, parseAnsi } from './panel/statusline'
 
 /** A reply kept whole, its shell blocks left in the markdown, for when commands are not framed. */
 const asProse = (text: string): Segment[] => (text.trim() ? [{ kind: 'prose', text: text.trim() }] : [])

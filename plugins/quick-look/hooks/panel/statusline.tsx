@@ -1,13 +1,13 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, On, PluginOptions } from 'claude-code'
 import { agentsSection, countAgents, pollAgents } from './agents'
-import { type BarData, barData, barSpans, noteEffort, pollBar, splitSpans } from './bar'
-import { iconOn, ICONS, CARD_ICONS } from './icons'
+import { type BarData, barData, barSpans, noteEffort, pollBar, splitSpans } from '../bar/bar'
+import { iconOn, ICONS, CARD_ICONS } from '../look/icons'
 import { BACKLOG_MS, backlogSection, pollBacklog, takeBacklogMoves, trackBacklog } from './backlog'
 import { integrationsSection } from './integrations'
-import { contextSection, measureContext, readThresholds, startContextMeter, stopContextMeter } from './meters/context'
-import { countFailure, countTool, countTurn, startStats, statsSection } from './meters/stats'
-import { measureUsage, startUsageMeter, stopUsageMeter, syncFromStore, usageSection } from './meters/usage'
+import { contextSection, measureContext, readThresholds, startContextMeter, stopContextMeter } from '../bar/meters/context'
+import { countFailure, countTool, countTurn, startStats, statsSection } from '../bar/meters/stats'
+import { measureUsage, startUsageMeter, stopUsageMeter, syncFromStore, usageSection } from '../bar/meters/usage'
 import {
   callDocsTool,
   createDocsStore,
@@ -19,15 +19,15 @@ import {
   DOCS_TOOL_NAME,
   DOCS_TOOL_SCHEMA,
   startDocsView,
-} from './docs'
-import { openChanges, refreshChanges, registerChanges } from './changes'
-import { cutStart, drawGitTab, gitTabState, startGitView } from './git'
+} from '../tabs/docs'
+import { openChanges, refreshChanges, registerChanges } from '../tabs/changes'
+import { cutStart, drawGitTab, gitTabState, startGitView } from '../tabs/git'
 import { changesSection, GIT_EVERY, inputDir, noteTitle, pollTitle, projectStatus, sessionTitle, shortHome, startProject } from './project'
-import { readSymbol } from './prompt'
-import { drawTabBar, drawTabKeys, showTab, shownTab, tabNamed, TABS } from './tabs'
-import { fileRows, noteFiles, pollFiles, staleFiles } from './files'
+import { readSymbol } from '../look/prompt'
+import { drawTabBar, drawTabKeys, showTab, shownTab, tabNamed, TABS } from '../tabs/tabs'
+import { fileRows, noteFiles, pollFiles, staleFiles } from '../tabs/files'
 import { helperRows, pollHelpers } from './helpers'
-import { pollPrompts, promptRows, stalePrompts } from './prompts'
+import { pollPrompts, promptRows, stalePrompts } from '../tabs/prompts'
 import {
   callTodoTool,
   clearFinishedTodo,
@@ -39,9 +39,9 @@ import {
   TODO_TOOL_SCHEMA,
   todoHintOf,
   taskRows, todoRows,
-} from './todo'
-import { readLeftAlone, paint, type Theme } from './theme'
-import type { PanelTab, StatusLines } from '../types'
+} from '../tabs/todo'
+import { readLeftAlone, paint, type Theme } from '../look/theme'
+import type { PanelTab, StatusLines } from '../../types'
 
 /**
  * The status panel docked beside the transcript in fullscreen. Claude Code runs the person's

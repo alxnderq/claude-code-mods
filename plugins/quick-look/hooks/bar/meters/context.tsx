@@ -10,10 +10,10 @@
  */
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, PluginOptions, SessionContextUsage, SessionMeasureInput, Timer } from 'claude-code'
-import type { Fill } from '../../types'
-import { isSame } from '../same'
-import type { Section, Span } from '../statusline'
-import type { Theme } from '../theme'
+import type { Fill } from '../../../types'
+import { isSame } from '../../same'
+import type { Section, Span } from '../../panel/statusline'
+import type { Theme } from '../../look/theme'
 
 const SYNC_MS = 2000
 const WARN_AT = 50

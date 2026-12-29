@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
-import { THEME_DEFAULTS as D } from '../hooks/theme'
+import { THEME_DEFAULTS as D } from '../hooks/look/theme'
 
 /** What the session stores for a notice saying `text`. */
 const stored = async ($: Engine, session: ReturnType<typeof mock.session>, text: string) => {

@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import type { On } from 'claude-code'
-import { longResult } from '../hooks/results'
+import { longResult } from '../hooks/transcript/results'
 
 const CWD = '/home/test/projects/app'
 const lines = (n: number, sign = '+') => Array.from({ length: n }, (_, i) => `${sign}line ${i}`)

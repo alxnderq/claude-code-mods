@@ -1,12 +1,12 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface } from 'claude-code'
-import type { Engine as EngineFacts, Fill, Limit } from '../types'
+import type { Engine as EngineFacts, Fill, Limit } from '../../types'
 import { contextColor, contextFill, type Thresholds } from './meters/context'
 import { money, sessionCost, short } from './meters/stats'
 import { labelOf, readLimits, standing, until, usageColor } from './meters/usage'
-import { formatModel } from './opencode'
-import type { Span } from './statusline'
-import type { Theme } from './theme'
+import { formatModel } from '../transcript/opencode'
+import type { Span } from '../panel/statusline'
+import type { Theme } from '../look/theme'
 
 /**
  * The bar under the prompt, in the status line's place: the model and its effort, the context

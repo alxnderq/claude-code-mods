@@ -1,8 +1,8 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, On } from 'claude-code'
-import type { GitFile, GitGroup, GitPick } from '../types'
+import type { GitFile, GitGroup, GitPick } from '../../types'
 import { cutStart, GROUPS, readDiff, readGitView } from './git'
-import { paint, type Theme } from './theme'
+import { paint, type Theme } from '../look/theme'
 
 /**
  * The changes viewer: what is not committed, over the whole window. The files are at the left and

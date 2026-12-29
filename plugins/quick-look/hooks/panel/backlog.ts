@@ -1,9 +1,9 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface } from 'claude-code'
-import type { BacklogView } from '../types'
-import { isSame } from './same'
+import type { BacklogView } from '../../types'
+import { isSame } from '../same'
 import type { Section, Span } from './statusline'
-import type { Theme } from './theme'
+import type { Theme } from '../look/theme'
 
 /**
  * The BACKLOG card: a project's Backlog.md tasks, read from its files and never written. The

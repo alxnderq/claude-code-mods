@@ -1,9 +1,9 @@
 import { expect, mock, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import type { On } from 'claude-code'
-import { barSpans, splitSpans, type BarData } from '../hooks/bar'
-import { ICONS } from '../hooks/icons'
-import { THEME_DEFAULTS as T } from '../hooks/theme'
+import { barSpans, splitSpans, type BarData } from '../hooks/bar/bar'
+import { ICONS } from '../hooks/look/icons'
+import { THEME_DEFAULTS as T } from '../hooks/look/theme'
 
 const NOW = 1_000_000
 const MINUTE = 60_000

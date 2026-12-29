@@ -1,12 +1,12 @@
 import { expect, mock, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import type { AgentInfo, On } from 'claude-code'
-import { agentRows } from '../hooks/agents'
-import { integrationRows } from '../hooks/integrations'
-import { hitRate, money, short, statsRows, ZERO } from '../hooks/meters/stats'
-import { ICONS } from '../hooks/icons'
-import { changesSection } from '../hooks/project'
-import { THEME_DEFAULTS as T } from '../hooks/theme'
+import { agentRows } from '../hooks/panel/agents'
+import { integrationRows } from '../hooks/panel/integrations'
+import { hitRate, money, short, statsRows, ZERO } from '../hooks/bar/meters/stats'
+import { ICONS } from '../hooks/look/icons'
+import { changesSection } from '../hooks/panel/project'
+import { THEME_DEFAULTS as T } from '../hooks/look/theme'
 
 const NOW = 1_000_000
 const PANE = {

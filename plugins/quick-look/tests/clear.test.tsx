@@ -1,5 +1,5 @@
 import { expect, test } from 'claude-code/testing'
-import { ICONS } from '../hooks/icons'
+import { ICONS } from '../hooks/look/icons'
 import { type GitAnswer, press, startSession, texts, world } from './world'
 
 const ROOT = '/home/test/projects/app'

@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
-import { cutHunks } from '../hooks/changes'
+import { cutHunks } from '../hooks/tabs/changes'
 import { CWD, type GitAnswer, press, startSession, texts, world } from './world'
 
 const STATUS = ['# branch.head main', '1 M. N... 100644 100644 100644 a a src/a.ts', '1 .M N... 100644 100644 100644 a a src/b.ts', '? new.md'].join('\n')

@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import type { On, ToolGroupCall } from 'claude-code'
-import { detailOf, sayCall } from '../hooks/groups'
+import { detailOf, sayCall } from '../hooks/transcript/groups'
 
 const call = (tool: string, input: unknown, more: Partial<ToolGroupCall> = {}): ToolGroupCall => ({
   tool, input, isRunning: false, isErrored: false, isInterrupted: false, ...more,

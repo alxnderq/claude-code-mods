@@ -1,6 +1,6 @@
 import type { EngineInterface } from 'claude-code'
 import type { Section, Span } from './statusline'
-import type { Theme } from './theme'
+import type { Theme } from '../look/theme'
 
 /** The INTEGRATIONS card: the session's MCP servers and how each one's connection stands. */
 type Server = { name: string; scope: string; state: 'connected' | 'pending' | 'failed' | 'needs-auth' | 'disabled' }

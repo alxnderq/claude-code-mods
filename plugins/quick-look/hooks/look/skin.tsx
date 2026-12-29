@@ -2,7 +2,7 @@ import { atom, read, update } from 'claude-code'
 import type { Elements, EngineInterface, On, PluginOptions } from 'claude-code'
 import { catchUp, startFollowing } from './follow'
 import { readMatugen } from './matugen'
-import { drawBlock } from './opencode'
+import { drawBlock } from '../transcript/opencode'
 import { paint, THEME_DEFAULTS, type Theme, UNSKINNED } from './theme'
 
 /**

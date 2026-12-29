@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import type { On } from 'claude-code'
-import { applyTodo, TODO_TOOL } from '../hooks/todo'
+import { applyTodo, TODO_TOOL } from '../hooks/tabs/todo'
 import { pane, press, startSession, texts, world } from './world'
 
 const three = [{ title: 'Read the code', status: 'done' }, { title: 'Write\n the tab', status: 'in_progress', note: 'writing tests' }, { title: 'Commit' }]

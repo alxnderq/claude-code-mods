@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
-import { PRESETS } from '../hooks/skin'
-import { THEME_DEFAULTS, UNSKINNED } from '../hooks/theme'
+import { PRESETS } from '../hooks/look/skin'
+import { THEME_DEFAULTS, UNSKINNED } from '../hooks/look/theme'
 
 const COLOR_FIELDS = Object.keys(THEME_DEFAULTS)
   .filter(field => !(UNSKINNED as readonly string[]).includes(field))

@@ -1,8 +1,8 @@
 import { expect, mock, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import type { On } from 'claude-code'
-import { driftedKeys, ownOptions } from '../hooks/follow'
-import { THEME_DEFAULTS } from '../hooks/theme'
+import { driftedKeys, ownOptions } from '../hooks/look/follow'
+import { THEME_DEFAULTS } from '../hooks/look/theme'
 
 const HOME = '/home/test'
 const SETTINGS = `${HOME}/.claude/settings.json`

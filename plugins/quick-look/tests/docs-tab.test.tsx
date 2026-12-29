@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import type { On } from 'claude-code'
-import { THEME_DEFAULTS } from '../hooks/theme'
+import { THEME_DEFAULTS } from '../hooks/look/theme'
 import { CWD, HOME, pane, press, startSession, texts, typed, world } from './world'
 
 /** The project's docs index. */

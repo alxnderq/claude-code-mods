@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
-import { matugenPreset } from '../hooks/matugen'
+import { matugenPreset } from '../hooks/look/matugen'
 
 const FILE = '/home/test/.local/state/serpantinum/qs_matugen_colors.json'
 const DARK = { base: '#0e0e13', mantle: '#1b1b21', surface1: '#2a292f', sapphire: '#3d4279', blue: '#bec2ff', red: '#ffb4ab', subtext1: '#91909a', peach: '#e7b9d5' }

@@ -1,6 +1,6 @@
 import { atom, read, update } from 'claude-code'
 import type { Elements, EngineInterface } from 'claude-code'
-import type { PanelTab } from '../types'
+import type { PanelTab } from '../../types'
 
 /**
  * The status panel's tabs: Panel (the cards), Prompts (what the person sent), Files (what Claude changed), Git (the repository at a glance), Todo (Claude's
