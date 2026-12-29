@@ -3,15 +3,15 @@ id: TASK-16
 title: >-
   quick-look: cantidad de contexto, flechas en tokens, repo y versión en el
   panel
-status: Por probar
+status: Hecho
 assignee:
   - '@alexander'
 created_date: '2026-12-29T09:41:34Z'
-updated_date: '2026-12-29T09:52:41Z'
+updated_date: '2026-12-29T09:53:09Z'
 field_updated_at:
-  status: '2026-12-29T09:47:03.158Z'
+  status: '2026-12-29T09:53:09.331Z'
   assignee: '2026-12-29T09:47:03.158Z'
-  content: '2026-12-29T09:52:41.868Z'
+  content: '2026-12-29T09:53:09.331Z'
 labels:
   - quick-look
 dependencies: []
@@ -38,6 +38,10 @@ workflow_history:
     checked: {ac: [3]}
   - at: '2026-12-29T09:52:29Z'
     checked: {ac: [6]}
+  - at: '2026-12-29T09:53:09Z'
+    from: Por probar
+    status: Hecho
+    checked: {ac: [4]}
 ---
 
 ## Description
@@ -51,7 +55,7 @@ Ideas tomadas de openskin. Barra: usado/ventana junto al porcentaje. STATS: flec
 - [x] #1 La barra muestra usado y total del contexto junto al porcentaje, por ejemplo 36% · 360k/1M
 - [x] #2 STATS muestra ↑ entrada y ↓ salida con color
 - [x] #3 PROJECT muestra owner/repo del origin; sin origin no muestra nada
-- [ ] #4 (Automated test) Las pruebas cubren los cuatro cambios
+- [x] #4 (Automated test) Las pruebas cubren los cuatro cambios
 - [x] #5 STATS muestra los tokens del último turno: ↑, ↓ y cache
 <!-- AC:END -->
 
@@ -113,6 +117,14 @@ created: 2026-12-29T09:52:41Z
 ---
 
 El usuario pidió quitar la versión de Claude Code de PROJECT; se retiró ese criterio.
+
+---
+
+created: 2026-12-29T09:53:09Z
+
+---
+
+Aceptada por el usuario; versión 0.7.9. Pruebas: 346 pasan, 0 fallan.
 
 ---
 <!-- COMMENTS:END -->
