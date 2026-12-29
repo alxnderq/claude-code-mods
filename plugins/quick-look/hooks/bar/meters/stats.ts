@@ -125,7 +125,7 @@ export const statsRows = (kept: Stats, theme: Theme): Span[][] => {
 
   return [
     row('turns', `${held.turns} · ${formatDuration(held.durationMs)}`),
-    ...(held.last ? [[...tokens('last', held.last.input, held.last.output), { text: ' · cache ', color: 'claude' }, { text: short(held.last.cached) }]] : []),
+    ...(held.last ? [[...tokens('turn', held.last.input, held.last.output), { text: ' · cache ', color: 'claude' }, { text: short(held.last.cached) }]] : []),
     tokens('tokens', held.input, held.output),
     row('cache', `${hitRate(held)}% hit · ${short(held.cacheRead)} read`),
     [...row('tools', `${held.tools} ${held.tools === 1 ? 'call' : 'calls'}`), ...(held.failed > 0 ? [{ text: ` · ${held.failed} failed`, color: 'warning' }] : [])],
