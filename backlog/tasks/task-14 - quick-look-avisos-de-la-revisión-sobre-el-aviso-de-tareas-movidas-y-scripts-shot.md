@@ -3,15 +3,15 @@ id: TASK-14
 title: >-
   quick-look: avisos de la revisión sobre el aviso de tareas movidas y
   scripts/shot
-status: En curso
+status: Por probar
 assignee:
-  - '@claude'
+  - '@alexander'
 created_date: '2026-12-29T09:33:25Z'
-updated_date: '2026-12-29T10:09:37Z'
+updated_date: '2026-12-29T10:10:29Z'
 field_updated_at:
-  status: '2026-12-29T10:09:12.251Z'
-  content: '2026-12-29T09:57:14.795Z'
-  assignee: '2026-12-29T10:09:37.308Z'
+  status: '2026-12-29T10:10:29.992Z'
+  assignee: '2026-12-29T10:10:29.992Z'
+  content: '2026-12-29T10:10:29.992Z'
 labels:
   - quick-look
 dependencies: []
@@ -24,6 +24,9 @@ workflow_history:
   - at: '2026-12-29T10:09:12Z'
     from: Pendiente
     status: En curso
+  - at: '2026-12-29T10:10:29Z'
+    from: En curso
+    status: Por probar
 ---
 
 ## Description
@@ -37,6 +40,13 @@ Advertencias no bloqueantes de la revisión review-f0ced09d77ddb825.
 - icons.ts:36 quedó el comentario del ícono de BOARD (R2-003).
 <!-- SECTION:DESCRIPTION:END -->
 
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 (Automated test) Un aviso pendiente no se dice si Claude vuelve a mover esa tarea, y una tarea que falló al leerse se sigue comparando
+- [ ] #2 (Automated test) Un turno sin usage no deja la línea turn anterior, un agente no la cambia y un origin host:/repo no muestra nada
+- [ ] #3 Sin ImageMagick, scripts/shot lo dice y termina; con él captura como antes
+<!-- AC:END -->
+
 ## Comments
 
 <!-- COMMENTS:BEGIN -->
@@ -45,6 +55,15 @@ created: 2026-12-29T09:57:14Z
 ---
 
 Avisos de la revisión review-7dccedc996804d32 (aprobada): la prueba no demuestra que un agente no toque la línea 'turn' (R3-001, cards.test.tsx:81); un turno sin usage deja la línea anterior (R3-002); un origin 'host:/repo' mostraría '/repo' (R3-003).
+
+---
+
+created: 2026-12-29T10:10:29Z
+
+---
+
+Rama fix/review-follow-ups, commit 096aa2b. 4 pruebas nuevas o ampliadas fallaron primero; ahora 348 pasan, 0 fallan. scripts/shot sin magick: 'no magick command: install ImageMagick', salida 1; con magick: captura, salida 0. Se sacó el comentario suelto de icons.ts.
+Sin corregir: un movimiento tuyo mientras corre un comando git o backlog de Claude se sigue tomando como propio (no se puede distinguir), y los fallos de scripts/shot siguen sin test automatizado.
 
 ---
 <!-- COMMENTS:END -->
