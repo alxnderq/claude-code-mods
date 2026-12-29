@@ -1,15 +1,15 @@
 ---
 id: TASK-18
 title: 'quick-look: partir panel/statusline.tsx'
-status: Por probar
+status: Hecho
 assignee:
   - '@alexander'
 created_date: '2026-12-29T09:59:41Z'
-updated_date: '2026-12-29T10:20:04Z'
+updated_date: '2026-12-29T10:20:33Z'
 field_updated_at:
-  status: '2026-12-29T10:20:04.244Z'
+  status: '2026-12-29T10:20:33.423Z'
   assignee: '2026-12-29T10:20:04.244Z'
-  content: '2026-12-29T10:20:04.306Z'
+  content: '2026-12-29T10:20:33.424Z'
 labels:
   - quick-look
 dependencies: []
@@ -25,6 +25,10 @@ workflow_history:
   - at: '2026-12-29T10:20:04Z'
     from: En curso
     status: Por probar
+  - at: '2026-12-29T10:20:33Z'
+    from: Por probar
+    status: Hecho
+    checked: {ac: [1, 2]}
 ---
 
 ## Description
@@ -35,8 +39,8 @@ Pendiente tras TASK-15: panel/statusline.tsx sigue siendo el archivo grande (~97
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 El panel y sus cards se ven y se pliegan como antes
-- [ ] #2 (Automated test) Las pruebas pasan igual que antes de partir el archivo
+- [x] #1 El panel y sus cards se ven y se pliegan como antes
+- [x] #2 (Automated test) Las pruebas pasan igual que antes de partir el archivo
 <!-- AC:END -->
 
 ## Comments
@@ -53,6 +57,14 @@ Rama refactor/split-statusline (sobre fix/failed-task-listing). statusline.tsx p
 | task-18-ac1.png | Panel y cards dibujadas desde cards.tsx | Parcial: no muestra plegar una card; probalo con un clic en el título |
 
 ![panel tras partir el archivo](/assets/task-18-ac1.png)
+
+---
+
+created: 2026-12-29T10:20:33Z
+
+---
+
+Aceptada por el usuario; versión 0.7.12.
 
 ---
 <!-- COMMENTS:END -->
