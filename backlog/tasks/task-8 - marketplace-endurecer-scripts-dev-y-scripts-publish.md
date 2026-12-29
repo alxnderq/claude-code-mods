@@ -1,12 +1,15 @@
 ---
 id: TASK-8
 title: 'marketplace: endurecer scripts/dev y scripts/publish'
-status: En curso
-assignee: []
+status: Por probar
+assignee:
+  - '@alexander'
 created_date: '2026-12-29T06:45:45Z'
-updated_date: '2026-12-29T10:09:11Z'
+updated_date: '2026-12-29T10:14:55Z'
 field_updated_at:
-  status: '2026-12-29T10:09:11.284Z'
+  status: '2026-12-29T10:14:55.220Z'
+  assignee: '2026-12-29T10:14:55.220Z'
+  content: '2026-12-29T10:14:55.220Z'
 labels:
   - marketplace
 dependencies: []
@@ -25,6 +28,9 @@ workflow_history:
   - at: '2026-12-29T10:09:11Z'
     from: Pendiente
     status: En curso
+  - at: '2026-12-29T10:14:55Z'
+    from: En curso
+    status: Por probar
 ---
 
 ## Description
@@ -38,3 +44,25 @@ Hallazgos no bloqueantes de la revisión nativa (review-9c3096ff6b3c798c) sobre 
 - scripts/publish: desde un worktree de rama calcula mal la ruta estable y falla con un error crudo de git.
 - docs/context.md: no dice cómo crear la carpeta estable ni registrar el marketplace.
 <!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 scripts/dev con un nombre de mod mal escrito lo dice y no abre la sesión
+- [ ] #2 scripts/dev avisa si settings.json no se puede leer
+- [ ] #3 scripts/publish usa el tag aunque haya una rama con el mismo nombre
+- [ ] #4 scripts/publish no toca la carpeta estable si tiene cambios, y lo dice
+- [ ] #5 scripts/publish funciona desde un worktree de rama, y sin carpeta estable explica cómo crearla
+- [ ] #6 docs/context.md dice cómo crear la carpeta estable y registrar el marketplace
+<!-- AC:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-29T10:14:55Z
+
+---
+
+Rama fix/harden-scripts. No hay tests automatizados para los scripts: probé cada caso en un repositorio y un HOME temporales, con un claude falso. Antes del cambio se reprodujeron los fallos; después: nombre mal escrito sale con 'no mod quik-look'; settings ilegible avisa; una rama homónima del tag ya no gana; carpeta estable con cambios se rechaza; desde un worktree funciona; sin carpeta estable muestra el comando para crearla. scripts/shot sigue capturando una sesión real. Límite: solo se detecta el error de tipeo si el primer argumento es una palabra suelta.
+
+---
+<!-- COMMENTS:END -->
