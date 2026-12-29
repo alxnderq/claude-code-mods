@@ -3,10 +3,15 @@ id: TASK-16
 title: >-
   quick-look: cantidad de contexto, flechas en tokens, repo y versión en el
   panel
-status: En curso
+status: Por probar
 assignee:
-  - '@claude'
+  - '@alexander'
 created_date: '2026-12-29T09:41:34Z'
+updated_date: '2026-12-29T09:43:20Z'
+field_updated_at:
+  status: '2026-12-29T09:43:20.991Z'
+  assignee: '2026-12-29T09:43:20.991Z'
+  content: '2026-12-29T09:43:20.991Z'
 labels:
   - quick-look
 dependencies: []
@@ -16,6 +21,9 @@ ordinal: 16000
 workflow_history:
   - at: '2026-12-29T09:41:34Z'
     status: En curso
+  - at: '2026-12-29T09:43:20Z'
+    from: En curso
+    status: Por probar
 ---
 
 ## Description
@@ -32,3 +40,25 @@ Ideas tomadas de openskin. Barra: usado/ventana junto al porcentaje. STATS: flec
 - [ ] #4 PROJECT muestra la versión de Claude Code
 - [ ] #5 (Automated test) Las pruebas cubren los cuatro cambios
 <!-- AC:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+created: 2026-12-29T09:43:20Z
+
+---
+
+Rama feat/openskin-status-details.
+
+| # | Evidencia | Qué mirar | Cubre |
+|---|---|---|---|
+| 1 | task-16-ac1.png | Barra: 68.9k/1M junto al porcentaje | Sí |
+| 2 | task-16-ac1.png | STATS: ↑ y ↓ | Sí (con ceros) |
+| 3 | task-16-ac1.png | PROJECT: alxnderq/claude-code-mods | Parcial: el caso sin origin lo cubre una prueba |
+| 4 | task-16-ac1.png | PROJECT: Claude Code v2.1.358 | Sí |
+| 5 | claude plugin test | 345 pasan, 0 fallan | Sí |
+
+![barra y panel](/assets/task-16-ac1.png)
+
+---
+<!-- COMMENTS:END -->
