@@ -7,11 +7,11 @@ status: Por probar
 assignee:
   - '@alexander'
 created_date: '2026-12-29T09:41:34Z'
-updated_date: '2026-12-29T09:47:03Z'
+updated_date: '2026-12-29T09:51:29Z'
 field_updated_at:
   status: '2026-12-29T09:47:03.158Z'
   assignee: '2026-12-29T09:47:03.158Z'
-  content: '2026-12-29T09:47:03.158Z'
+  content: '2026-12-29T09:51:29.155Z'
 labels:
   - quick-look
 dependencies: []
@@ -90,6 +90,14 @@ created: 2026-12-29T09:47:03Z
 ---
 
 Sumada la línea 'last' en STATS (commit 9f05575); 346 pasan. scripts/shot no la muestra: la sesión capturada no tiene ningún turno. Probar a mano: en una sesión de scripts/dev, mandar un mensaje y mirar STATS.
+
+---
+
+created: 2026-12-29T09:51:29Z
+
+---
+
+La línea 'last' de STATS ahora se llama 'turn' (pedido del usuario); el usuario confirmó que la línea se ve. 346 pasan.
 
 ---
 <!-- COMMENTS:END -->
