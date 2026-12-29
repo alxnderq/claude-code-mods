@@ -17,6 +17,6 @@ This project uses Backlog.md. Run `backlog agent-instructions` before working wi
 - `--milestone`: only a milestone the user has defined.
 - Before moving a task to "Por probar", write yes/no acceptance criteria (`--ac`) taken from the request and the spec. Those the user cannot check by hand start with "(Automated test)", with the observed result in a comment.
 - Do not check criteria (`--check-ac`) without the user's confirmation, and do not use `--force`. If one fails, note what was seen and move the task back to "En curso".
-- When a task needs images (bug, feature, etc.), copy them to `backlog/assets/` and reference them in the task's Markdown as `![description](/assets/<file>)`; they render in `backlog browser`, not in the terminal. Commit them with the task; keep them small and free of sensitive data.
+- When a task needs images (bug, feature, etc.), copy them to `backlog/assets/` and reference them in the task's Markdown as `![description](/assets/<file>)`; they render in `backlog browser`, not in the terminal. Commit them with the task; keep them small and free of sensitive data. An image the user sends that ends up in a task (a bug or any other type) is saved in that task as evidence, without waiting to be asked.
 - The backlog holds project tasks that can wait for another session. The Todo list holds the steps of the task at hand, never future work.
 - Work you notice and do not do now goes to the backlog.
