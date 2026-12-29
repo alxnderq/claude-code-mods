@@ -25,14 +25,14 @@ const line = (columns: number, data = DATA) => barSpans(data, columns, THRESHOLD
 
 test('the bar reads model, effort, context, cost and usage', async () => {
   expect(line(200)).toBe(
-    'Opus 5.6 · medium │ ctx ▰▱▱▱▱▱▱▱ 12% (117.0k to compact) │ ≈ $0.38 │ usage 5h ▱▱▱▱▱▱▱▱ 4% ↻ 57m · week ▱▱▱▱▱▱▱▱ 1% ↻ 6d 19h',
+    'Opus 5.6 · medium │ ctx ▰▱▱▱▱▱▱▱ 12% · 120k/1M (117.0k to compact) │ ≈ $0.38 │ usage 5h ▱▱▱▱▱▱▱▱ 4% ↻ 57m · week ▱▱▱▱▱▱▱▱ 1% ↻ 6d 19h',
   )
 })
 
 test('a narrower bar drops the reset times first, then the compaction, the meters, the cost and the week', async () => {
   const steps = [
-    'Opus 5.6 · medium │ ctx ▰▱▱▱▱▱▱▱ 12% (117.0k to compact) │ ≈ $0.38 │ usage 5h ▱▱▱▱▱▱▱▱ 4% · week ▱▱▱▱▱▱▱▱ 1%',
-    'Opus 5.6 · medium │ ctx ▰▱▱▱▱▱▱▱ 12% │ ≈ $0.38 │ usage 5h ▱▱▱▱▱▱▱▱ 4% · week ▱▱▱▱▱▱▱▱ 1%',
+    'Opus 5.6 · medium │ ctx ▰▱▱▱▱▱▱▱ 12% · 120k/1M (117.0k to compact) │ ≈ $0.38 │ usage 5h ▱▱▱▱▱▱▱▱ 4% · week ▱▱▱▱▱▱▱▱ 1%',
+    'Opus 5.6 · medium │ ctx ▰▱▱▱▱▱▱▱ 12% · 120k/1M │ ≈ $0.38 │ usage 5h ▱▱▱▱▱▱▱▱ 4% · week ▱▱▱▱▱▱▱▱ 1%',
     'Opus 5.6 · medium │ ctx 12% │ ≈ $0.38 │ usage 5h 4% · week 1%',
     'Opus 5.6 · medium │ ctx 12% │ usage 5h 4% · week 1%',
     'Opus 5.6 · medium │ ctx 12% │ usage 5h 4%',
@@ -47,7 +47,7 @@ test('what is not known yet is left out', async () => {
   expect(line(200, bare)).toBe('Opus 5.6')
   expect(line(200, { ...bare, model: '' })).toBe('')
   // Past the threshold there is nothing left to count down.
-  expect(line(200, { ...DATA, compactAt: 100_000 })).toContain('12% (compacts next) │')
+  expect(line(200, { ...DATA, compactAt: 100_000 })).toContain('12% · 120k/1M (compacts next) │')
 })
 
 test('the meters warn in the colors of the panel', async () => {
@@ -124,7 +124,7 @@ test('the bar takes the status line\'s place: the branch at the left, the rest a
 
   const all = await drawn($)
   expect(all[0]).toBe(`${ICONS.branch} main`)
-  expect(all).toContain('Opus 5.6 · high │ ctx ▰▱▱▱▱▱▱▱ 12% (117.0k to compact) │ ≈ $0.38 │ usage 5h ▱▱▱▱▱▱▱▱ 4% ↻ 57m · week ▱▱▱▱▱▱▱▱ 1% ↻ 6d 19h')
+  expect(all).toContain('Opus 5.6 · high │ ctx ▰▱▱▱▱▱▱▱ 12% · 120k/1M (117.0k to compact) │ ≈ $0.38 │ usage 5h ▱▱▱▱▱▱▱▱ 4% ↻ 57m · week ▱▱▱▱▱▱▱▱ 1% ↻ 6d 19h')
   expect(all.some(text => text.includes('engine'))).toBe(false)
 
   // The threshold is counted once for a model, and again when it changes.
@@ -197,6 +197,6 @@ test('beside a docked panel the bar goes on under it, across the whole window', 
   expect(all[0]).toBe(`${ICONS.branch} main`)
   const left = all.find(text => text.startsWith('Opus 5.6')) ?? ''
   expect(`${left} ${right}`).toBe(
-    'Opus 5.6 │ ctx ▰▱▱▱▱▱▱▱ 12% (117.0k to compact) │ ≈ $0.38 │ usage 5h ▱▱▱▱▱▱▱▱ 4% ↻ 57m · week ▱▱▱▱▱▱▱▱ 1% ↻ 6d 19h',
+    'Opus 5.6 │ ctx ▰▱▱▱▱▱▱▱ 12% · 120k/1M (117.0k to compact) │ ≈ $0.38 │ usage 5h ▱▱▱▱▱▱▱▱ 4% ↻ 57m · week ▱▱▱▱▱▱▱▱ 1% ↻ 6d 19h',
   )
 })

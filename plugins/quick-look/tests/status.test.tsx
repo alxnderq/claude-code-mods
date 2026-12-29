@@ -1,7 +1,7 @@
 import { expect, mock, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import type { On } from 'claude-code'
-import { inputDir, parseNumstat, parseStatus, shortHome, titleOf, parseRepo } from '../hooks/panel/project'
+import { inputDir, parseNumstat, parseRemote, parseStatus, shortHome, titleOf, parseRepo } from '../hooks/panel/project'
 import { ICONS } from '../hooks/look/icons'
 import { THEME_DEFAULTS } from '../hooks/look/theme'
 
@@ -31,7 +31,7 @@ type Git = { status: string; numstat: string; exitCode?: number }
  */
 function world(on: On, git: Git = { status: STATUS_DIRTY, numstat: NUMSTAT_DIRTY }) {
   const clock = mock.clock(on, { now: 0 })
-  const state = { git, input: { text: '{"workspace":{"current_dir":"/home/test/projects/app"}}', mtimeMs: 1 }, repo: '' }
+  const state = { git, input: { text: '{"workspace":{"current_dir":"/home/test/projects/app"}}', mtimeMs: 1 }, repo: '', remote: '' }
   const gitRuns: string[][] = []
   // The conversation's file, none until a test gives its path.
   const transcript = { path: '', size: 0, text: '', reads: 0 }
@@ -52,12 +52,14 @@ function world(on: On, git: Git = { status: STATUS_DIRTY, numstat: NUMSTAT_DIRTY
     if (argv[0] !== 'git') return { value: { exitCode: 0, stdout: '[Opus 5.5] | v2.1\n', stderr: '' } as never }
     gitRuns.push(argv)
     if (argv.includes('--git-common-dir')) return { value: { exitCode: state.repo ? 0 : 128, stdout: state.repo, stderr: '' } as never }
+    if (argv.includes('get-url')) return { value: { exitCode: state.remote ? 0 : 2, stdout: state.remote, stderr: '' } as never }
     const { status, numstat, exitCode = 0 } = state.git
     const stdout = argv.includes('status') ? status : numstat
     return { value: { exitCode, stdout: exitCode === 0 ? stdout : '', stderr: '' } as never }
   })
   on('command.register', () => ({ value: { command: 'panel' } }))
   on('store.get', () => ({ value: undefined }))
+  on('session.version', () => ({ value: { version: '2.1.358', base: '2.1.358' } }) as never)
   on('session.start', ($, e) => ({ cwd: e.cwd }))
   on('session.usage', () => ({ value: { startedAt: 0, context: { window: 200_000 }, rateLimits: [] } }))
 
@@ -228,6 +230,29 @@ test("inside the repository the path stays the repository's, cut at its start", 
   const row = (await ui.findAll({ type: 'Text' })).find(text => text.text === `${ICONS.folder} ~/projects`)
   expect(row?.props.wrap).toBe('truncate-start')
   await ui.unmount()
+})
+
+test('the origin remote reads as owner/repo, whatever its address form, without credentials', async () => {
+  expect(parseRemote('git@github.com:owner/app.git\n')).toBe('owner/app')
+  expect(parseRemote('https://user:secret@github.com/owner/app\n')).toBe('owner/app')
+  expect(parseRemote('ssh://git@host:22/group/sub/app.git')).toBe('sub/app')
+  expect(parseRemote('/srv/git/app.git')).toBe(null)
+  expect(parseRemote('')).toBe(null)
+})
+
+test('the panel names the origin repository and the Claude Code version', async ($, on) => {
+  const { clock, state } = world(on)
+  state.remote = 'git@github.com:owner/app.git\n'
+  await startSession($, clock)
+  const all = await texts($)
+  expect(all).toContain(`${ICONS.remote} owner/app`)
+  expect(all).toContain(`${ICONS.version} Claude Code v2.1.358`)
+})
+
+test('with no origin the panel has no repository row', async ($, on) => {
+  const { clock } = world(on)
+  await startSession($, clock)
+  expect((await texts($)).some(text => text.startsWith(`${ICONS.remote} `))).toBe(false)
 })
 
 test('in a worktree the panel names the repository, then the worktree', async ($, on) => {

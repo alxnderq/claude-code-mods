@@ -245,12 +245,13 @@ test('the Git tab is read-only: every git it runs reads, with no optional locks'
   await press($, 'file:staged:hooks/tabs.tsx')
   await press($, 'file:untracked:notes.txt')
 
-  const READS = new Set(['rev-parse', 'status', 'diff', 'for-each-ref', 'worktree', 'log', 'grep'])
+  const READS = new Set(['rev-parse', 'status', 'diff', 'for-each-ref', 'worktree', 'log', 'grep', 'remote'])
   for (const argv of gitRuns) {
     expect(argv.slice(0, 2)).toEqual(['git', '--no-optional-locks'])
     const command = argv.slice(4).find(arg => !arg.startsWith('-') && !arg.includes('='))
     expect(READS.has(command ?? '')).toBe(true)
     if (command === 'worktree') expect(argv).toContain('list')
+    if (command === 'remote') expect(argv).toContain('get-url')
   }
   for (const word of ['add', 'commit', 'checkout', 'switch', 'reset', 'stash', 'restore', 'push', 'fetch', 'pull', 'merge', 'rm']) {
     expect(gitRuns.some(argv => argv.slice(4).includes(word))).toBe(false)

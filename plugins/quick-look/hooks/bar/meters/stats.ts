@@ -114,7 +114,13 @@ export const statsRows = (kept: Stats, theme: Theme): Span[][] => {
 
   return [
     row('turns', `${held.turns} · ${formatDuration(held.durationMs)}`),
-    row('tokens', `in ${short(held.input)} · out ${short(held.output)}`),
+    [
+      { text: 'tokens '.padEnd(7), color: theme.muted },
+      { text: '↑ ', color: 'suggestion' },
+      { text: `${short(held.input)} · ` },
+      { text: '↓ ', color: 'success' },
+      { text: short(held.output) },
+    ],
     row('cache', `${hitRate(held)}% hit · ${short(held.cacheRead)} read`),
     [...row('tools', `${held.tools} ${held.tools === 1 ? 'call' : 'calls'}`), ...(held.failed > 0 ? [{ text: ` · ${held.failed} failed`, color: 'warning' }] : [])],
     ...(agents.length > 0 ? [row('agents', `${agents.length} ${agents.length === 1 ? 'run' : 'runs'} · ${short(used)} · ≈ ${money(usd)}`)] : []),

@@ -6,6 +6,10 @@ export const ICONS = {
   worktree: '\uf1bb',
   /** nf-md-folder */
   folder: '\u{f024b}',
+  /** nf-fa-github */
+  remote: '\uf09b',
+  /** nf-fa-tag */
+  version: '\uf02b',
   /** nf-md-message_text */
   title: '\u{f0369}',
   /** nf-md-git */

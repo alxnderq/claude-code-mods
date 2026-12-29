@@ -840,10 +840,13 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
         </Text>
       )
     }
+    const engine = (await $.session.version().catch(() => null))?.version
     const header = [
       project ? fact(symbol, theme.accent, <Text bold>{project.name}</Text>) : null,
       project?.worktree ? fact(ICONS.worktree, theme.accent, <Text>{project.worktree}</Text>) : null,
       project ? fact(ICONS.folder, theme.muted, <Text color={theme.muted}>{shortHome(project.root, homeDir)}</Text>, 'truncate-start') : null,
+      project?.remote ? fact(ICONS.remote, theme.muted, <Text color={theme.muted}>{project.remote}</Text>) : null,
+      engine ? fact(ICONS.version, theme.muted, <Text color={theme.muted}>Claude Code v{engine}</Text>) : null,
       title ? fact(ICONS.title, theme.accent, <Text>{title}</Text>, 'wrap') : null,
       ...rows.map(row => drawRow(parseAnsi(row))),
     ].filter((row): row is JSX.Element => row !== null)

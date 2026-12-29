@@ -32,6 +32,9 @@ const CELLS = 8
 /** What the bar gives up as the row narrows, one more thing at each step. */
 const STEPS = ['reset', 'compact', 'meters', 'cost', 'week'] as const
 
+/** A token count as the bar writes it: "120k", "1M". */
+const compact = (n: number) => short(n).replace('.0', '')
+
 const widthOf = (spans: readonly Span[]) => spans.reduce((sum, span) => sum + [...span.text].length, 0)
 
 /** The bar as styled spans, with as much as `columns` holds. */
@@ -59,12 +62,13 @@ export const barSpans = (data: BarData, columns: number, { warnAt, dangerAt }: T
     }
 
     if (data.fill) {
-      const { value, isEstimate, tokens } = data.fill
+      const { value, isEstimate, tokens, window } = data.fill
       const left = data.compactAt === null || tokens === undefined ? null : data.compactAt - tokens
       parts.push([
         quiet('ctx '),
         ...(dropped.has('meters') ? [] : meter(value, contextColor(value, warnAt, dangerAt, theme))),
         { text: `${isEstimate ? '~' : ''}${Math.round(value)}%` },
+        ...(tokens === undefined || window === undefined || dropped.has('meters') ? [] : [quiet(` · ${compact(tokens)}/${compact(window)}`)]),
         ...(left === null || dropped.has('compact') ? [] : [quiet(left > 0 ? ` (${short(left)} to compact)` : ' (compacts next)')]),
       ])
     }

@@ -85,7 +85,7 @@ test('STATS sums the turns of the session, with its cost', async ($, on) => {
   expect(all).toContain('STATS')
   expect(all).toContain('≈ $0.38')
   expect(all).toContain('turns  1 · 1m 1s')
-  expect(all).toContain('tokens in 2.0k · out 1.0k')
+  expect(all).toContain('tokens ↑ 2.0k · ↓ 1.0k')
   expect(all).toContain('cache  80% hit · 16.0k read')
 
   // The same session started again (a plugin reload) goes on; another one starts over.

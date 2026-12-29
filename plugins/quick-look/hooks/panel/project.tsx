@@ -113,21 +113,33 @@ export const parseRepo = (stdout: string, dir: string): { name: string; worktree
 }
 
 /**
+ * The `owner/repo` of a remote's address, `git@host:owner/repo.git` or a URL; null for a local path.
+ * Only those two names are kept, so credentials written in the address are never shown.
+ */
+export const parseRemote = (stdout: string): string | null => {
+  const found = /^(?:[a-z+]+:\/\/[^/]+\/|[^/\s]+@[^/:\s]+:)(.+?)(?:\.git)?\/?$/.exec(stdout.trim())
+  const names = found?.[1]?.split('/') ?? []
+  return names.length < 2 ? null : names.slice(-2).join('/')
+}
+
+/**
  * Reads git in `dir`. Untracked files count as changed files, their lines not counted (numstat
  * against HEAD knows tracked files only). A repository with no commit yet has a branch and files
  * but no line counts; outside a work tree, or with no git at all, only the directory is known.
  */
 async function readGit($: EngineInterface, dir: string): Promise<ProjectStatus> {
   const git = (args: string[]) => runGit($, dir, args)
-  const [status, numstat, repo] = await Promise.all([
+  const [status, numstat, repo, origin] = await Promise.all([
     git(['status', '--porcelain=v2', '--branch', '--untracked-files=all']),
     git(['diff', '--numstat', 'HEAD']),
     git(['rev-parse', '--path-format=absolute', '--git-dir', '--git-common-dir', '--show-toplevel']),
+    git(['remote', 'get-url', 'origin']),
   ])
   const { branch, files } = status?.exitCode === 0 ? parseStatus(status.stdout) : { branch: null, files: 0 }
   const { added, deleted } = branch !== null && numstat?.exitCode === 0 ? parseNumstat(numstat.stdout) : { added: 0, deleted: 0 }
 
-  return { dir, ...parseRepo(repo?.exitCode === 0 ? repo.stdout : '', dir), branch, files: branch === null ? 0 : files, added, deleted }
+  const remote = origin?.exitCode === 0 ? parseRemote(origin.stdout) : null
+  return { dir, ...parseRepo(repo?.exitCode === 0 ? repo.stdout : '', dir), remote, branch, files: branch === null ? 0 : files, added, deleted }
 }
 
 /**
