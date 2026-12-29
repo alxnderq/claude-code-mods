@@ -236,6 +236,8 @@ test('the origin remote reads as owner/repo, whatever its address form, without 
   expect(parseRemote('git@github.com:owner/app.git\n')).toBe('owner/app')
   expect(parseRemote('https://user:secret@github.com/owner/app\n')).toBe('owner/app')
   expect(parseRemote('ssh://git@host:22/group/sub/app.git')).toBe('sub/app')
+  expect(parseRemote('github-work:owner/app.git')).toBe('owner/app')
+  expect(parseRemote('file:///srv/git/app.git')).toBe(null)
   expect(parseRemote('/srv/git/app.git')).toBe(null)
   expect(parseRemote('')).toBe(null)
 })

@@ -117,7 +117,7 @@ export const parseRepo = (stdout: string, dir: string): { name: string; worktree
  * Only those two names are kept, so credentials written in the address are never shown.
  */
 export const parseRemote = (stdout: string): string | null => {
-  const found = /^(?:[a-z+]+:\/\/[^/]+\/|[^/\s]+@[^/:\s]+:)(.+?)(?:\.git)?\/?$/.exec(stdout.trim())
+  const found = /^(?:[a-z+]+:\/\/[^/]+\/|(?:[^/@\s]+@)?[^/:\s]{2,}:(?!\/\/))(.+?)(?:\.git)?\/?$/.exec(stdout.trim())
   const names = found?.[1]?.split('/') ?? []
   return names.length < 2 ? null : names.slice(-2).join('/')
 }
