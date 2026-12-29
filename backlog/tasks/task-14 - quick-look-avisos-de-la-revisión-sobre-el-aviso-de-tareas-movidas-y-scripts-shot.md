@@ -7,11 +7,11 @@ status: Hecho
 assignee:
   - '@alexander'
 created_date: '2026-12-29T09:33:25Z'
-updated_date: '2026-12-29T10:11:06Z'
+updated_date: '2026-12-29T10:13:25Z'
 field_updated_at:
   status: '2026-12-29T10:11:06.354Z'
   assignee: '2026-12-29T10:10:29.992Z'
-  content: '2026-12-29T10:11:06.354Z'
+  content: '2026-12-29T10:13:25.696Z'
 labels:
   - quick-look
 dependencies: []
@@ -76,6 +76,14 @@ created: 2026-12-29T10:11:06Z
 ---
 
 Aceptada por el usuario; versión 0.7.10.
+
+---
+
+created: 2026-12-29T10:13:25Z
+
+---
+
+La revisión review-5a34d5b9801b1c3b halló que la 0.7.10 no olvidaba las tareas borradas; corregido en 8a832a3, publicado en 0.7.11 con el visto bueno del usuario.
 
 ---
 <!-- COMMENTS:END -->
