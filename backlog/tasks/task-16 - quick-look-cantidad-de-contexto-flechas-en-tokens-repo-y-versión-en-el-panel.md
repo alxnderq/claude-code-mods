@@ -3,15 +3,15 @@ id: TASK-16
 title: >-
   quick-look: cantidad de contexto, flechas en tokens, repo y versión en el
   panel
-status: En curso
+status: Por probar
 assignee:
-  - '@claude'
+  - '@alexander'
 created_date: '2026-12-29T09:41:34Z'
-updated_date: '2026-12-29T09:46:08Z'
+updated_date: '2026-12-29T09:47:03Z'
 field_updated_at:
-  status: '2026-12-29T09:46:08.745Z'
-  assignee: '2026-12-29T09:46:08.745Z'
-  content: '2026-12-29T09:46:08.745Z'
+  status: '2026-12-29T09:47:03.158Z'
+  assignee: '2026-12-29T09:47:03.158Z'
+  content: '2026-12-29T09:47:03.158Z'
 labels:
   - quick-look
 dependencies: []
@@ -27,6 +27,9 @@ workflow_history:
   - at: '2026-12-29T09:46:08Z'
     from: Por probar
     status: En curso
+  - at: '2026-12-29T09:47:03Z'
+    from: En curso
+    status: Por probar
 ---
 
 ## Description
@@ -79,6 +82,14 @@ created: 2026-12-29T09:46:08Z
 ---
 
 El usuario pidió sumar los tokens del último turno (como openskin) antes de aprobar.
+
+---
+
+created: 2026-12-29T09:47:03Z
+
+---
+
+Sumada la línea 'last' en STATS (commit 9f05575); 346 pasan. scripts/shot no la muestra: la sesión capturada no tiene ningún turno. Probar a mano: en una sesión de scripts/dev, mandar un mensaje y mirar STATS.
 
 ---
 <!-- COMMENTS:END -->
