@@ -7,11 +7,11 @@ status: Por probar
 assignee:
   - '@alexander'
 created_date: '2026-12-29T09:41:34Z'
-updated_date: '2026-12-29T09:52:29Z'
+updated_date: '2026-12-29T09:52:41Z'
 field_updated_at:
   status: '2026-12-29T09:47:03.158Z'
   assignee: '2026-12-29T09:47:03.158Z'
-  content: '2026-12-29T09:52:29.253Z'
+  content: '2026-12-29T09:52:41.868Z'
 labels:
   - quick-look
 dependencies: []
@@ -51,9 +51,8 @@ Ideas tomadas de openskin. Barra: usado/ventana junto al porcentaje. STATS: flec
 - [x] #1 La barra muestra usado y total del contexto junto al porcentaje, por ejemplo 36% · 360k/1M
 - [x] #2 STATS muestra ↑ entrada y ↓ salida con color
 - [x] #3 PROJECT muestra owner/repo del origin; sin origin no muestra nada
-- [ ] #4 PROJECT muestra la versión de Claude Code
-- [ ] #5 (Automated test) Las pruebas cubren los cuatro cambios
-- [x] #6 STATS muestra los tokens del último turno: ↑, ↓ y cache
+- [ ] #4 (Automated test) Las pruebas cubren los cuatro cambios
+- [x] #5 STATS muestra los tokens del último turno: ↑, ↓ y cache
 <!-- AC:END -->
 
 ## Comments
@@ -106,6 +105,14 @@ created: 2026-12-29T09:51:29Z
 ---
 
 La línea 'last' de STATS ahora se llama 'turn' (pedido del usuario); el usuario confirmó que la línea se ve. 346 pasan.
+
+---
+
+created: 2026-12-29T09:52:41Z
+
+---
+
+El usuario pidió quitar la versión de Claude Code de PROJECT; se retiró ese criterio.
 
 ---
 <!-- COMMENTS:END -->
