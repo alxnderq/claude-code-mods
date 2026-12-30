@@ -46,7 +46,7 @@
     "statusPanel": {
       "type": "boolean",
       "title": "Status panel",
-      "description": "In fullscreen, a panel beside the transcript with your status line script's output, one row per part, and the context window fill, each turn's tokens and your subscription usage under it. Tabs show a read-only Git view (status, branches, the last commits, a file's diff), Claude's todo list, and the project's reference documents, which Claude lists through a docs tool. Off leaves the status line to Claude Code.",
+      "description": "In fullscreen, a panel beside the transcript with tabs: Panel (project, backlog, todo, agents, changes, session stats and MCP servers), Prompts, Files, Git, Todo (Claude's plan) and Docs (the project's reference documents). Claude keeps the last two through tools the mod gives it. Off also turns off the status bar and leaves the status line to Claude Code.",
       "default": true
     },
     "statusBar": {
@@ -88,13 +88,13 @@
     "contextWarnAt": {
       "type": "number",
       "title": "Context warning fill",
-      "description": "The context window fill, in percent, from which the status panel's ◔ Context section turns yellow: a good moment for /compact.",
+      "description": "The context window fill, in percent, from which the context meter (in the status bar, or the panel's Context card without one) turns yellow: a good moment for /compact.",
       "default": 50
     },
     "contextDangerAt": {
       "type": "number",
       "title": "Context danger fill",
-      "description": "The context window fill, in percent, from which the status panel's ◔ Context section turns red: compact now or start a new session.",
+      "description": "The context window fill, in percent, from which the context meter turns red: compact now or start a new session.",
       "default": 75
     },
     "accent": {

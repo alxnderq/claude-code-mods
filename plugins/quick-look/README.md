@@ -26,12 +26,25 @@ Do not enable it together with openskin: both draw the same components, and Clau
 - A folded run of tool calls says which command or file it was, such as `Ran git log`. For several, it is the engine's count with the last call, or the one that failed. A click still opens it.
 - A result with ten lines of code or more, such as a diff, ends in `▾ hide 45 lines`. A click leaves a row for each file with its lines added and removed, and another brings the code back. `ctrl+o` shows everything, and errors always show whole. Turn `foldResults` on to start with them hidden.
 - The bar beside a tool call is yellow while it runs and red when it failed, with a slightly red background. A folded line turns red when any of its calls failed.
-- The footer that closes a turn says its time, speed and tokens. Turn `turnStats` off to keep the time alone.
+- The footer that closes a turn says its time, speed and tokens, such as `▣ 6.7s · 42 tok/s · out 281 · in 3.1k · cache 58k/1.2k · total 62.6k`. `cache` is what was read from the prompt cache and what was written to it. Turn `turnStats` off to keep the time alone.
+- The spinner says `Thinking`, `Preparing`, `Working` or `Writing` in place of Claude Code's random word.
+- What a slash command prints comes in a block, red when the command failed.
+- The `[copy]` button and the click that hides a result need the fullscreen layout.
+- The mod changes colors, spacing and marks, never the font, which is your terminal's.
 - Engram memory calls are a short line each, with a second one for the result. `ctrl+o` and failed calls show them whole.
 - While a turn waits on background agents, its footer says which.
 - A delegated agent is a card with its type, its task, and the model and effort when the call names them.
 - A background task's notification is a block, its bar red when the task failed, and the spinner says what the turn is doing.
 - Another session's message is a block, and the cross-session notices (held, released, declined) are said in one line.
+
+## The prompt
+
+The input box itself stays Claude Code's. The mod changes what is around it:
+
+- In a new session the empty prompt reads `type, or / for commands`. `placeholder` changes the text, and empty keeps Claude Code's own.
+- With the panel docked, the prompt ends where the panel starts, and takes the width back when the panel closes. `narrowPrompt` turns this off.
+- Under 110 columns, the `[ Panel ]` button and the idle line sit over it (see below).
+- The [bar](#the-bar) goes under it.
 
 ## The panel
 
@@ -41,7 +54,7 @@ In a fullscreen terminal too narrow for the dock (under 110 columns, such as a p
 
 | Tab | Key | What it shows |
 | --- | --- | --- |
-| Panel | `p` | The project, the step of the plan at work, the agents running, uncommitted changes, the session's turns, tokens, failed tool calls, what its agents used and the estimated cost, and the MCP servers, listed only when one is not connected. |
+| Panel | `p` | The [cards](#cards): project, backlog, tasks, agents, changes, stats and MCP servers. |
 | Prompts | `r` | What you sent, newest first. Press one to go back to it. |
 | Files | `f` | The files Claude changed in this session, committed or not. |
 | Git | `g` | Status, branches and the last commits, read only. Press a file to see its diff. |
@@ -53,6 +66,32 @@ In a fullscreen terminal too narrow for the dock (under 110 columns, such as a p
 ![The narrow view: the idle message and the Panel button over the prompt, the bar in two rows under it](../../docs/images/quick-look-narrow.png)
 
 *At about 72 columns, as on a phone.*
+
+### Cards
+
+A card shows only when it has something to say; `AGENTS` and `STATS` always show.
+
+| Card | What it shows |
+| --- | --- |
+| `PROJECT` | The repository's name, the linked worktree, the directory, the origin's `owner/repo`, the package name and version, and the session's title. The package comes from the first of `package.json`, `.claude-plugin/plugin.json`, `Cargo.toml`, `pyproject.toml`, `pom.xml` or `go.mod` at the root that names one. |
+| `BACKLOG` | The project's [Backlog.md tasks](#backlog). |
+| `TASKS` | The short version of [Claude's todo list](#todo). |
+| `AGENTS` | Up to four agents at work, each with its task, time and tokens, or `none running`. |
+| `CHANGES` | The branch, how many files are not committed and the lines added and deleted, or `clean`. `▸ view changes` opens [the whole window](#changes-over-the-whole-window). |
+| `STATS` | Turns and their time, the last turn's and the session's tokens (`↑` input, `↓` output), the share of input served by the cache, tool calls and how many failed, what agents used, tokens by model when more than one answered, and the estimated cost. |
+| `INTEGRATIONS` | How many MCP servers are connected, such as `2 of 2`, and a row for each one that is not: failed, needs sign-in or connecting. |
+
+With `statusBar` off, two more cards, `CONTEXT` and `USAGE`, show what the bar would.
+
+#### Your status line script
+
+If `~/.claude/statusline.sh` exists, its output can be part of the `PROJECT` card, one row for each part separated by ` | `. Its context bar and its `5h:` and `7d:` parts are left out, since the mod draws its own. It is optional, and the script has to take part:
+
+1. Each time Claude Code runs it, it saves the JSON it gets on stdin to `~/.cache/quick-look/sessions/<session_id>.json`. The panel runs it again with that input when the file changes.
+2. The panel runs it with `QUICK_LOOK_PANEL=1`, and only then does it need to print for the panel.
+3. While `~/.cache/quick-look/docked/<session_id>` exists and that variable is not set, it can print nothing, so the status line does not repeat the panel.
+
+The directory named in that input is also the one git is read in. Without the script, the panel reads the directory the session started in.
 
 ### Backlog
 
@@ -97,11 +136,31 @@ If your terminal belongs to herdr-core, the agents it started with `hc run` are 
 
 ## The bar
 
-Under the prompt, in the status line's place: branch, model and effort, context window, estimated cost and subscription usage. Your own status line command keeps running, but its text is not drawn. The cost is an estimate at API prices, not your bill. Under 110 columns, such as on a phone, a bar that does not fit one row takes two: model and context, then cost and usage.
+Under the prompt, in the status line's place:
+
+```text
+ main     Opus 5.6 · high │ ctx ▰▰▱▱▱▱▱▱ 27% · 270k/1M (697.0k to compact) │ ≈ $1.20 │ usage 5h ▰▱▱▱▱▱▱▱ 15% ↻ 3h 5m · week ▰▱▱▱▱▱▱▱ 7% ↻ 2d 4h
+```
+
+| Part | What it says |
+| --- | --- |
+| Branch | The git branch, at the left. |
+| Model and effort | The effort shows after the first tool call or the end of the first turn. |
+| `ctx` | The context window's fill, the tokens in use and, with automatic compaction on, what is left before it. `~` marks an estimate, shown until the first response of a new, resumed or compacted session. |
+| `≈ $` | The session's cost, an estimate at API prices and not your bill. |
+| `usage` | The subscription's 5-hour and weekly windows, with the time until each one resets. Off a subscription it is left out. |
+
+The context meter turns yellow from `contextWarnAt` (50%) and red from `contextDangerAt` (75%). The usage meters turn yellow from 75% and red from 90%.
+
+As the row narrows, the bar gives up, in this order: the reset times, what is left to compact, the meters, the cost and the weekly window. Under 110 columns, such as on a phone, a bar that does not fit one row takes two: model and context, then cost and usage.
+
+The bar needs the panel: with `statusPanel` off there is no bar either, and the status line stays Claude Code's. With the bar on, your own status line command keeps running, but its text is not drawn there.
 
 ## Colors
 
-`/skin` opens a picker with a sample of the preset the keys are on (arrows to move, Enter to apply, Esc to leave) and `/skin plum` applies one directly: `default`, `tokyonight`, `catppuccin-mocha`, `catppuccin-latte`, `gruvbox-dark`, `nord`, `rose-pine`, `rose-pine-dawn`, `kanagawa-wave`, `everforest`, `one-dark`, `plum`, `obsidian` and `obsidian-light`. A preset also sets Claude Code's own light or dark theme.
+`/skin` opens a picker with a sample of the preset the keys are on (arrows to move, Enter to apply, Esc to leave) and `/skin plum` applies one directly: `default`, `tokyonight`, `catppuccin-mocha`, `catppuccin-latte`, `gruvbox-dark`, `nord`, `rose-pine`, `rose-pine-dawn`, `kanagawa-wave`, `everforest`, `one-dark`, `plum`, `obsidian` and `obsidian-light`. A preset also sets Claude Code's own light or dark theme. `/skin` saves the colors as the mod's options, all but `panelBackground`, which stays yours.
+
+When `settings.json` changes outside the session, such as through another session or a dotfiles tool, the mod runs `/reload-plugins` by itself to take the new options and theme. If `/skin` finds the session behind that file, it writes nothing, reloads and asks you to run it again.
 
 Where Serpantinum's palette file exists (`~/.local/state/serpantinum/qs_matugen_colors.json`) there is also `matugen`: the colors Matugen takes from the wallpaper, applied again when they change, until another preset is chosen.
 
