@@ -18,9 +18,9 @@ type Style = Omit<Span, 'text'>
 
 /**
  * A card of the panel: a heading, with a `note` at the right edge, over rows of styled spans, each row
- * cut at the panel's edge.
+ * cut at the panel's edge. `foldedNote` is the note of the card folded to its title.
  */
-export type Section = { heading: string; note?: string; rows: Span[][] }
+export type Section = { heading: string; note?: string; foldedNote?: string; rows: Span[][] }
 
 /** The eight standard colors by name, so they follow the terminal's own palette. */
 const STANDARD = ['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white']

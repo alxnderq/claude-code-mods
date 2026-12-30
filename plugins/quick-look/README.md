@@ -48,9 +48,9 @@ The input box itself stays Claude Code's. The mod changes what is around it:
 
 ## The panel
 
-`/panel` opens it, and `/panel git` opens it on one tab. Click a tab to show it, or press its letter while the panel has the keys. Press a card's title to fold it.
+`/panel` opens it, and `/panel git` opens it on one tab. Click a tab to show it, or press its letter while the panel has the keys. Press a card's title to fold it: a folded `BACKLOG` keeps how many tasks each listed column holds, and `PROJECT` the repository's name.
 
-In a fullscreen terminal too narrow for the dock (under 110 columns, such as a phone), a `[ Panel ]` button over the prompt opens the panel whole; `esc` or a press on `×` returns. Beside it, while Claude is idle, a line says what waits for you: a blocked or open todo step, a backlog task, uncommitted files, or a clean tree. A panel left boxed over the prompt, as after picking up a wide session on a phone, closes and comes back with the width.
+In a fullscreen terminal too narrow for the dock (under 110 columns, such as a phone), a `[ Panel ]` button over the prompt opens the panel whole; `esc` or a press on `×` returns. There the cards drop the blank row above and below their content. Beside it, while Claude is idle, a line says what waits for you: a blocked or open todo step, a backlog task, uncommitted files, or a clean tree. A panel left boxed over the prompt, as after picking up a wide session on a phone, closes and comes back with the width.
 
 | Tab | Key | What it shows |
 | --- | --- | --- |

@@ -624,7 +624,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       (section): section is Section => section !== null,
     )
 
-    const { drawRow, card, drawSection, fact } = cardKit({ Box, Button, Text }, $, theme, e.surface, closed, columns)
+    const { drawRow, card, drawSection, fact } = cardKit({ Box, Button, Text }, $, theme, e.surface, closed, columns, e.surface === 'terminal' && (e.viewport?.columns ?? DOCK_COLUMNS) < DOCK_COLUMNS)
     const viewChanges = (
       <Button key="changes:open" plain onPress={() => openChanges($, gitDir)}>
         <Text color={theme.muted}>▸ view changes</Text>
@@ -674,7 +674,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     } else {
       // The plan's step at work, whole in the Todo tab.
       const tasks = await taskRows({ Box, Button, Text }, $, theme, () => showTab($, 'todo'))
-      body = [...(header.length > 0 ? [card('PROJECT', header)] : []), ...(backlogCard ? [drawSection(backlogCard)] : []), ...(tasks ? [card('TASKS', tasks.rows, tasks.note)] : []), ...sections.map(section => (section === agents ? drawAgents(section) : drawSection(section, section === changed && project?.files ? [viewChanges] : [])))]
+      body = [...(header.length > 0 ? [card('PROJECT', header, '', project?.name)] : []), ...(backlogCard ? [drawSection(backlogCard)] : []), ...(tasks ? [card('TASKS', tasks.rows, tasks.note)] : []), ...sections.map(section => (section === agents ? drawAgents(section) : drawSection(section, section === changed && project?.files ? [viewChanges] : [])))]
     }
 
     return (

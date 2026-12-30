@@ -139,16 +139,18 @@ export async function backlogSection($: EngineInterface, theme: Theme): Promise<
   const board = await read($, backlog)
   if (!board) return null
 
-  const rows: Span[][] = board.columns
-    .filter(column => column.tasks.length > 0)
+  const listed = board.columns.filter(column => column.tasks.length > 0)
+  const counts = board.counts.map(({ status, count }) => `${count} ${status}`).join(' · ')
+  const rows: Span[][] = listed
     .flatMap(({ status, tasks }) => [
       [{ text: `${status} ${tasks.length}`, color: theme.accent }],
       ...tasks.slice(0, SHOWN).map(task => [{ text: `  ${task.id} ${task.title}` }]),
       ...(tasks.length > SHOWN ? [[{ text: `  … ${tasks.length - SHOWN} more`, color: theme.muted }]] : []),
     ])
-  rows.push([{ text: board.counts.map(({ status, count }) => `${count} ${status}`).join(' · '), color: theme.muted }])
+  rows.push([{ text: counts, color: theme.muted }])
+  const foldedNote = listed.map(({ status, tasks }) => `${tasks.length} ${status}`).join(' · ') || counts
 
-  return { heading: 'BACKLOG', note: '', rows }
+  return { heading: 'BACKLOG', foldedNote, rows }
 }
 
 /** The board as last read; null where there is no backlog. */
