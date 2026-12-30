@@ -5,6 +5,7 @@ import { type BarData, barData, barSpans, noteEffort, pollBar, splitSpans } from
 import { ICONS } from '../look/icons'
 import { BACKLOG_MS, backlogSection, pollBacklog, takeBacklogMoves } from './backlog'
 import { readIdleMessage } from './idle'
+import { TEXT_INDENT } from '../transcript/opencode'
 import { integrationsSection } from './integrations'
 import { contextSection, measureContext, readThresholds, startContextMeter, stopContextMeter } from '../bar/meters/context'
 import { countFailure, countTool, countTurn, startStats, statsSection } from '../bar/meters/stats'
@@ -542,7 +543,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     return (
       <Box flexDirection="column">
         {await next(e)}
-        <Box flexDirection="row" justifyContent={message === null ? 'flex-end' : 'space-between'} paddingX={1} gap={2}>
+        <Box flexDirection="row" justifyContent={message === null ? 'flex-end' : 'space-between'} paddingLeft={TEXT_INDENT} paddingRight={1} gap={2}>
           {message === null ? null : (
             <Text wrap="truncate-end" color={theme.muted}>
               {`✿ ${message}`}

@@ -1,3 +1,4 @@
+import { speedText } from '../hooks/transcript/activity'
 import { expect, test, type Engine } from 'claude-code/testing'
 import type { On } from 'claude-code'
 
@@ -36,7 +37,7 @@ const footer = (requestId: string, durationMs = 18_600) => ({
   props: { word: 'Baked', durationMs },
 })
 
-const SPEED = '31.6 tok/s · out 587 · in 826 · cache 263,689/0 · total 265,102'
+const SPEED = '32 tok/s · out 587 · in 826 · cache 264k/0 · total 265k'
 
 const startTurn = ($: Engine, turnId: string) => $.turn.start({ turnId, text: 'go' })
 
@@ -64,7 +65,7 @@ test('each footer keeps the speed of its own turn', async ($, on) => {
   const first = await $.ui.mount(footer('f1'))
   await startTurn($, 't2')
   await $.turn.complete({ ...turn, turnId: 't2', usage: { ...USAGE, output_tokens: 186 } })
-  expect(await drawn(await $.ui.mount(footer('f2')))).toContain('10.0 tok/s')
+  expect(await drawn(await $.ui.mount(footer('f2')))).toContain('10 tok/s')
   expect(await drawn(first)).toContain(SPEED)
 })
 
@@ -103,4 +104,9 @@ test('a delegated agent is a card with its type, model, effort and task', async 
   expect(all).toContain('Delegating')
   expect(all).toContain('Explore · sonnet · medium')
   expect(all).toContain('Map the panel')
+})
+
+test('token counts are shortened: a decimal under 100k, then whole thousands, then millions', async () => {
+  const text = speedText({ output_tokens: 4146, input_tokens: 14, cache_read_input_tokens: 999_600, cache_creation_input_tokens: 2000 }, 1000)
+  expect(text).toBe('4146 tok/s · out 4.1k · in 14 · cache 1M/2k · total 1M')
 })

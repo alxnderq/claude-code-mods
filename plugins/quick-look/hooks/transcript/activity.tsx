@@ -6,7 +6,13 @@ import type { Theme } from '../look/theme'
 
 type Ui = Pick<Elements['terminal'], 'Box' | 'Text'>
 
-const count = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+// A decimal under 100k, then whole thousands, then millions; a trailing ".0" is left out.
+const count = (n: number) => {
+  if (n < 1000) return `${n}`
+  const [value, unit] = n < 999_500 ? [n / 1000, 'k'] : [n / 1_000_000, 'M']
+
+  return `${value.toFixed(unit === 'k' && value >= 99.95 ? 0 : 1).replace(/\.0$/, '')}${unit}`
+}
 
 /** A turn's speed and tokens, for its footer; null for a turn that generated nothing. */
 export const speedText = (usage: TurnUsage | undefined, durationMs: number): string | null => {
@@ -16,7 +22,7 @@ export const speedText = (usage: TurnUsage | undefined, durationMs: number): str
   const read = usage.cache_read_input_tokens ?? 0
   const written = usage.cache_creation_input_tokens ?? 0
 
-  return `${(output / (durationMs / 1000)).toFixed(1)} tok/s · out ${count(output)} · in ${count(input)} · cache ${count(read)}/${count(written)} · total ${count(input + output + read + written)}`
+  return `${(output / (durationMs / 1000)).toFixed(0)} tok/s · out ${count(output)} · in ${count(input)} · cache ${count(read)}/${count(written)} · total ${count(input + output + read + written)}`
 }
 
 const speeds = atom({ plugin: 'quick-look', key: 'speeds' } as const, [] as TurnSpeed[])

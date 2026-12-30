@@ -62,7 +62,7 @@ export type Air = { above: number; top: number; bottom: number }
 const GUTTER = 2
 
 /** Where a block's text starts (gutter, bar, content padding); replies and the footer start there too. */
-const TEXT_INDENT = GUTTER + 1 + 2
+export const TEXT_INDENT = GUTTER + 1 + 2
 
 /**
  * A full-width block: a one-column bar in `bar` down the left edge (it stretches to
@@ -321,7 +321,7 @@ export const registerOpencode = (on: On, theme: Theme, isLeftAlone: (surface: st
     const speed = await footerSpeed($, e.requestId)
 
     return (
-      <Box paddingLeft={TEXT_INDENT} marginTop={1}>
+      <Box paddingLeft={TEXT_INDENT} marginTop={1} marginBottom={1}>
         <Text>
           <Text color={theme.accent}>▣</Text>{' '}
           <Text color={theme.muted}>{[formatDuration(e.props.durationMs), speed].filter(Boolean).join(' · ')}</Text>
