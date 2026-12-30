@@ -362,20 +362,35 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
       const branch = project?.branch ? `${ICONS.branch} ${project.branch}` : ''
       lastFooter = e.props.columns - (branch ? [...branch].length + 2 : 0)
       const known = await read($, footer)
-      const { left } = cutBar(await barData($), known > 0 ? await read($, docked) : 0, known > 0 ? known : lastFooter)
-
-      return (
+      const data = await barData($)
+      const drawn = (spans: readonly Span[]) => (
+        <Text wrap="truncate-end">
+          {spans.map(({ text, ...style }) => (
+            <Text {...style}>{text}</Text>
+          ))}
+        </Text>
+      )
+      const firstRow = (spans: readonly Span[]) => (
         <Box flexDirection="row" justifyContent="space-between" width={e.props.columns} gap={2}>
           <Text bold wrap="truncate-end">
             {branch}
           </Text>
-          <Text wrap="truncate-end">
-            {left.map(({ text, ...style }) => (
-              <Text {...style}>{text}</Text>
-            ))}
-          </Text>
+          {drawn(spans)}
         </Box>
       )
+
+      // Under the dock width, as on a phone, a bar that one row would cut takes two.
+      const isCut = [...barSpans(data, Infinity, thresholds, theme).map(span => span.text).join('')].length > lastFooter
+      if (isCut && e.props.columns < DOCK_COLUMNS && e.props.maxRows >= 2) {
+        return (
+          <Box flexDirection="column">
+            {firstRow(barSpans({ ...data, usd: null, limits: [] }, lastFooter, thresholds, theme))}
+            {drawn(barSpans({ ...data, model: '', fill: null }, e.props.columns, thresholds, theme))}
+          </Box>
+        )
+      }
+
+      return firstRow(cutBar(data, known > 0 ? await read($, docked) : 0, known > 0 ? known : lastFooter).left)
     }).catch(($, e, next) => next(e))
   }
 

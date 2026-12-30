@@ -90,7 +90,7 @@ If your terminal belongs to herdr-core, the agents it started with `hc run` are 
 
 ## The bar
 
-Under the prompt, in the status line's place: branch, model and effort, context window, estimated cost and subscription usage. Your own status line command keeps running, but its text is not drawn. The cost is an estimate at API prices, not your bill.
+Under the prompt, in the status line's place: branch, model and effort, context window, estimated cost and subscription usage. Your own status line command keeps running, but its text is not drawn. The cost is an estimate at API prices, not your bill. Under 110 columns, such as on a phone, a bar that does not fit one row takes two: model and context, then cost and usage.
 
 ## Colors
 

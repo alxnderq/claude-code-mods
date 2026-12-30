@@ -136,6 +136,25 @@ test('the bar takes the status line\'s place: the branch at the left, the rest a
   expect((await drawn($)).some(text => text.startsWith('Sonnet 5.6 · high'))).toBe(true)
 })
 
+test('under the dock width a bar that would be cut takes two rows: the context, then cost and usage', async ($, on) => {
+  const { clock } = world(on)
+  await start($, clock)
+  const at = async (columns: number, maxRows = 5) => {
+    const ui = await $.ui.mount({ ...STATUS_LINE, props: { ...STATUS_LINE.props, columns, maxRows } })
+    const all = (await ui.findAll({ type: 'Text' })).map(text => text.text ?? '')
+    await ui.unmount()
+    return all
+  }
+
+  const narrow = await at(72)
+  expect(narrow).toContain(`${ICONS.branch} main`)
+  expect(narrow).toContain('Opus 5.6 │ ctx ▰▱▱▱▱▱▱▱ 12% · 120k/1M (117.0k to compact)')
+  expect(narrow).toContain('≈ $0.38 │ usage 5h ▱▱▱▱▱▱▱▱ 4% ↻ 57m · week ▱▱▱▱▱▱▱▱ 1% ↻ 6d 19h')
+
+  // With room for one row only, and from the dock width on, the bar stays one row.
+  for (const one of [await at(72, 1), await at(110)]) expect(one.find(text => text.startsWith('Opus'))).toContain('usage 5h')
+})
+
 test('with statusBar off the status line stays the engine\'s', { options: { statusBar: false } }, async ($, on) => {
   const { clock } = world(on)
   await start($, clock)
