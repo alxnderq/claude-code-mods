@@ -8,7 +8,7 @@ Mods for the [Claude Code](https://claude.com/claude-code) CLI: small plugins th
 
 | Mod | What it does |
 | --- | --- |
-| [quick-look](plugins/quick-look) | Redraws the transcript and adds a status panel with your project, prompts, changed files, git, Claude's todo list and reference documents. |
+| [quick-look](plugins/quick-look) | Redraws the transcript and adds a status panel with your project, prompts, changed files, git, Claude's todo list and reference documents, and a bar under the prompt with model, context, cost and usage. It adapts to narrow terminals, such as a phone's. |
 | [guardrails](plugins/guardrails) | Asks you before Claude runs a shell command that can destroy work, in every permission mode. |
 
 ## Install
