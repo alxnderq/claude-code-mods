@@ -63,6 +63,8 @@ In a fullscreen terminal too narrow for the dock (under 110 columns, such as a p
 
 ![The Git tab, with changed files, the branch and the last commits](../../docs/images/quick-look-git.png)
 
+![The Prompts, Files and Docs tabs side by side](../../docs/images/quick-look-tabs.png)
+
 ![The narrow view: the idle message and the Panel button over the prompt, the bar in two rows under it](../../docs/images/quick-look-narrow.png)
 
 *At about 72 columns, as on a phone.*
@@ -70,6 +72,8 @@ In a fullscreen terminal too narrow for the dock (under 110 columns, such as a p
 ### Cards
 
 A card shows only when it has something to say; `AGENTS` and `STATS` always show.
+
+![The Panel tab with the PROJECT, BACKLOG, TASKS, AGENTS, CHANGES, STATS and INTEGRATIONS cards](../../docs/images/quick-look-panel.png)
 
 | Card | What it shows |
 | --- | --- |
@@ -82,6 +86,8 @@ A card shows only when it has something to say; `AGENTS` and `STATS` always show
 | `INTEGRATIONS` | How many MCP servers are connected, such as `2 of 2`, and a row for each one that is not: failed, needs sign-in or connecting. |
 
 With `statusBar` off, two more cards, `CONTEXT` and `USAGE`, show what the bar would.
+
+![The CONTEXT and USAGE cards](../../docs/images/quick-look-context-usage.png)
 
 #### Your status line script
 
@@ -100,6 +106,8 @@ In a project with Backlog.md, a BACKLOG card in the Panel tab lists the tasks of
 ### Changes over the whole window
 
 `/changes`, or `▸ view changes` in the Panel tab, shows what is not committed: the files on the left and the diff of the picked one on the right. It only reads.
+
+![The changes view: three changed files and the diff of the picked one](../../docs/images/quick-look-changes.png)
 
 | Key | What it does |
 | --- | --- |
@@ -159,6 +167,8 @@ The bar needs the panel: with `statusPanel` off there is no bar either, and the 
 ## Colors
 
 `/skin` opens a picker with a sample of the preset the keys are on (arrows to move, Enter to apply, Esc to leave) and `/skin plum` applies one directly: `default`, `tokyonight`, `catppuccin-mocha`, `catppuccin-latte`, `gruvbox-dark`, `nord`, `rose-pine`, `rose-pine-dawn`, `kanagawa-wave`, `everforest`, `one-dark`, `plum`, `obsidian` and `obsidian-light`. A preset also sets Claude Code's own light or dark theme. `/skin` saves the colors as the mod's options, all but `panelBackground`, which stays yours.
+
+![The /skin picker, previewing the default preset and catppuccin-latte](../../docs/images/quick-look-skin.png)
 
 When `settings.json` changes outside the session, such as through another session or a dotfiles tool, the mod runs `/reload-plugins` by itself to take the new options and theme. If `/skin` finds the session behind that file, it writes nothing, reloads and asks you to run it again.
 
