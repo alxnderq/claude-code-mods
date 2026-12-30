@@ -150,3 +150,8 @@ export async function backlogSection($: EngineInterface, theme: Theme): Promise<
 
   return { heading: 'BACKLOG', note: '', rows }
 }
+
+/** The board as last read; null where there is no backlog. */
+export async function boardNow($: EngineInterface) {
+  return read($, backlog)
+}

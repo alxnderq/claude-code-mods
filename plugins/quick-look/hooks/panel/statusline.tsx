@@ -4,6 +4,7 @@ import { agentsSection, countAgents, pollAgents } from './agents'
 import { type BarData, barData, barSpans, noteEffort, pollBar, splitSpans } from '../bar/bar'
 import { ICONS } from '../look/icons'
 import { BACKLOG_MS, backlogSection, pollBacklog, takeBacklogMoves } from './backlog'
+import { readIdleMessage } from './idle'
 import { integrationsSection } from './integrations'
 import { contextSection, measureContext, readThresholds, startContextMeter, stopContextMeter } from '../bar/meters/context'
 import { countFailure, countTool, countTurn, startStats, statsSection } from '../bar/meters/stats'
@@ -273,7 +274,8 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     void pollProject().then(readBacklog).then(() => lookAtBacklog($)).catch(() => undefined)
     // Cards moved elsewhere (the browser, another session) show up while the Panel tab is shown.
     $.clock.every(BACKLOG_MS, () => {
-      void shownPaneTab($).then(tab => (tab === 'panel' ? readBacklog() : undefined)).catch(() => undefined)
+      // On a narrow terminal the message over the prompt reads them too.
+      void shownPaneTab($).then(tab => (tab === 'panel' || isNarrow() ? readBacklog() : undefined)).catch(() => undefined)
     })
     $.clock.every(REFRESH_MS, async () => {
       await followSession()
@@ -535,11 +537,17 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     // hears a click.
     if (columns === 0 || columns >= DOCK_COLUMNS) return next(e)
     const { Box, Button, Text } = $.ui.resolve(e)
+    const message = e.props.isWorking ? null : await readIdleMessage($)
 
     return (
       <Box flexDirection="column">
         {await next(e)}
-        <Box flexDirection="row" justifyContent="flex-end" paddingRight={1}>
+        <Box flexDirection="row" justifyContent={message === null ? 'flex-end' : 'space-between'} paddingX={1} gap={2}>
+          {message === null ? null : (
+            <Text wrap="truncate-end" color={theme.muted}>
+              {`✿ ${message}`}
+            </Text>
+          )}
           <Button key="panel:open" plain onPress={() => void $.ui.open(whole())}>
             <Text color={theme.accent}>[ Panel ]</Text>
           </Button>

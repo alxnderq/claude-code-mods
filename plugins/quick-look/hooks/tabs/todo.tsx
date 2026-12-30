@@ -227,3 +227,8 @@ export async function taskRows(ui: RowUi, $: EngineInterface, theme: Theme, onPr
 
   return { rows, note: noteOf(tasks) }
 }
+
+/** The list as it stands. */
+export async function planNow($: EngineInterface) {
+  return read($, plan)
+}
