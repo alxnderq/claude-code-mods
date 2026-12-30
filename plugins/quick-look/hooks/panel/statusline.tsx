@@ -542,7 +542,7 @@ export const registerStatusPanel = (on: On, theme: Theme, options: PluginOptions
     return (
       <Box flexDirection="column">
         {await next(e)}
-        <Box flexDirection="row" justifyContent={message === null ? 'flex-end' : 'space-between'} paddingX={1} gap={2}>
+        <Box flexDirection="row" justifyContent={message === null ? 'flex-end' : 'space-between'} marginTop={1} paddingX={1} gap={2}>
           {message === null ? null : (
             <Text wrap="truncate-end" color={theme.muted}>
               {`✿ ${message}`}
